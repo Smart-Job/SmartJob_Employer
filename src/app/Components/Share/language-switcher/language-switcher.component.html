@@ -1,0 +1,42 @@
+<div class="language-switcher" role="group">
+  <ng-container *ngFor="let language of languages">
+    <button type="button"
+            class="language-button"
+            [class.active]="language === currentLanguage"
+            [attr.aria-pressed]="language === currentLanguage"
+            [title]="'language.' + language | translate"
+            (click)="onChangeLanguage(language)">
+
+      <span class="flag" [ngSwitch]="language">
+
+        <!-- Việt Nam -->
+        <svg *ngSwitchCase="'vi'" viewBox="0 0 30 20" aria-hidden="true">
+          <rect width="30" height="20" fill="#DA251D"/>
+          <path d="M15 4.2 16.34 8.16 20.52 8.21 17.17 10.7 18.41 14.69 15 12.28 11.59 14.69 12.83 10.7 9.48 8.21 13.66 8.16Z"
+                fill="#FFCD00"/>
+        </svg>
+
+        <!-- Anh -->
+        <svg *ngSwitchCase="'en'" viewBox="0 0 30 20" aria-hidden="true">
+          <rect width="30" height="20" fill="#012169"/>
+          <path d="M0 0 30 20M30 0 0 20" stroke="#fff" stroke-width="4"/>
+          <path d="M0 0 30 20M30 0 0 20" stroke="#C8102E" stroke-width="2"/>
+          <path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.5"/>
+          <path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.9"/>
+        </svg>
+
+        <!-- Ngôn ngữ khác thêm sau: quả địa cầu làm mặc định -->
+        <svg *ngSwitchDefault viewBox="0 0 30 20" aria-hidden="true">
+          <rect width="30" height="20" fill="#E2E8DA"/>
+          <g fill="none" stroke="#4A5540" stroke-width="1.4">
+            <circle cx="15" cy="10" r="6"/>
+            <path d="M9 10h12M15 4c1.8 1.8 1.8 10.2 0 12M15 4c-1.8 1.8-1.8 10.2 0 12"/>
+          </g>
+        </svg>
+
+      </span>
+
+      <span class="code">{{ language.toUpperCase() }}</span>
+    </button>
+  </ng-container>
+</div>

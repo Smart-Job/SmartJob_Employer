@@ -1,0 +1,50 @@
+body {
+  font-family: "Times New Roman", serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+app-root > *:not(router-outlet):not(app-toast) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+app-end-page {
+  margin-top: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .3s;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+// Thẻ form và thanh đầu trang mang cùng tên ở cả /login lẫn /register, nên
+// trình duyệt nối chúng làm một: thẻ chỉ co giãn chiều cao khi đổi trang chứ
+// không nháy đi rồi hiện lại.
+::view-transition-group(auth-card),
+::view-transition-group(auth-top) {
+  animation-duration: .45s;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

@@ -1,0 +1,51 @@
+<div class="toast-stack" role="status" aria-live="polite">
+
+  <div *ngFor="let toast of toastService.toasts(); trackBy: trackById"
+       class="toast"
+       [ngClass]="'toast--' + toast.type"
+       [class.toast--leaving]="toast.leaving"
+       (mouseenter)="toastService.pause(toast.id)"
+       (mouseleave)="toastService.resume(toast.id)">
+
+    <span class="toast-icon" [ngSwitch]="toast.type">
+      <img *ngSwitchCase="'success'" class="toast-mascot"
+           src="assets/mascot/robot-toast-success.svg" alt="" width="30" height="40"/>
+      <img *ngSwitchCase="'error'" class="toast-mascot"
+           src="assets/mascot/robot-toast-error.svg" alt="" width="30" height="40"/>
+      <svg *ngSwitchCase="'warning'" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+           stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 4.2 2.6 16.4h14.8Z"/>
+        <path d="M10 9v2.6"/>
+        <circle cx="10" cy="14" r=".8" fill="currentColor" stroke="none"/>
+      </svg>
+      <svg *ngSwitchDefault viewBox="0 0 20 20" fill="none" stroke="currentColor"
+           stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.4"/>
+        <path d="M10 9.2v4.4"/>
+        <circle cx="10" cy="6.6" r=".85" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+
+    <div class="toast-body">
+      <p class="toast-message">{{ toast.message }}</p>
+      <ul class="toast-details" *ngIf="toast.details.length">
+        <li *ngFor="let line of toast.details">{{ line }}</li>
+      </ul>
+    </div>
+
+    <button type="button"
+            class="toast-close"
+            [attr.aria-label]="'common.close' | translate"
+            (click)="toastService.dismiss(toast.id)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" aria-hidden="true">
+        <path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/>
+      </svg>
+    </button>
+
+    <span class="toast-timer"
+          *ngIf="toast.duration > 0"
+          [style.animation-duration.ms]="toast.duration"></span>
+  </div>
+
+</div>

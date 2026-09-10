@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jobi">
+  <defs>
+    <linearGradient id="rbAvatar" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes rbBlink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.06)}}
+    .rb-eye{transform-box:fill-box;transform-origin:center;animation:rbBlink 4.4s ease-in-out infinite}
+    @media (prefers-reduced-motion:reduce){.rb-eye{animation:none}}
+  </style>
+
+  <circle cx="32" cy="32" r="32" fill="url(#rbAvatar)"/>
+  <path d="M32 20v-4" stroke="#1E40AF" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M32 7c.276 3.342 1.658 4.724 5 5-3.342.276-4.724 1.658-5 5-.276-3.342-1.658-4.724-5-5 3.342-.276 4.724-1.658 5-5Z" fill="#1E40AF"/>
+  <ellipse cx="32" cy="38" rx="21" ry="18" fill="#F1F6FE"/>
+  <g class="rb-eye">
+    <circle cx="24" cy="36" r="5.2" fill="#101B2E"/>
+    <circle cx="25.6" cy="34" r="1.9" fill="#fff"/>
+  </g>
+  <g class="rb-eye">
+    <circle cx="40" cy="36" r="5.2" fill="#101B2E"/>
+    <circle cx="41.6" cy="34" r="1.9" fill="#fff"/>
+  </g>
+  <ellipse cx="16.5" cy="43" rx="3.4" ry="2.1" fill="#2563EB" fill-opacity=".38"/>
+  <ellipse cx="47.5" cy="43" rx="3.4" ry="2.1" fill="#2563EB" fill-opacity=".38"/>
+  <path d="M28 44.5q4 4 8 0" stroke="#101B2E" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+</svg>

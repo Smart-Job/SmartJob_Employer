@@ -1,0 +1,11 @@
+@use '../auth-shared' as *;
+
+/* ============================================================
+ * Dang ky. Bo cuc chung nam het trong _auth-shared.scss.
+ * ============================================================ */
+
+// Bon o nhap cong bon dong bao loi, noi them be ngang cho the do cao.
+// view-transition se noi be ngang nay voi the dang nhap khi chuyen trang.
+.auth-card {
+  width: 424px;
+}

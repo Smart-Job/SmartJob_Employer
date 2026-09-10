@@ -1,0 +1,112 @@
+@use '../../../../styles/tokens' as *;
+
+// Thanh gạt: cả cụm là một viên thuốc, mục đang chọn là con trượt trắng bên trong.
+.language-switcher {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  font-family: $sans;
+  background-color: $track;
+  border: 1px solid $line;
+  border-radius: 999px;
+}
+
+.language-button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 11px 5px 7px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: .02em;
+  color: $muted;
+  background-color: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, box-shadow .15s;
+
+  &:hover:not(.active) {
+    color: $ink;
+    background-color: rgba(255, 255, 255, .65);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.active {
+    color: $ink;
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgba($ink, .1), 0 2px 6px rgba($ink, .07);
+  }
+}
+
+.flag {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 3px;
+  // Viền trong mảnh, để phần trắng của lá cờ Anh không tan vào nền sáng.
+  box-shadow: inset 0 0 0 1px rgba($ink, .16);
+  // Cờ của mục chưa chọn xám lại, nên mắt bắt ngay mục đang chọn.
+  filter: grayscale(.85) opacity(.6);
+  transition: filter .15s;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.language-button.active .flag,
+.language-button:hover .flag {
+  filter: none;
+}
+
+/* ---------- Bản cho nền tối ---------- */
+
+// Trang dang nhap / dang ky co nen navy. Style cua component con bi dong goi
+// rieng nen trang cha khong voi vao sua duoc; :host-context la duong duy nhat
+// de doi bo mau theo noi component duoc dat.
+:host-context(.auth-top) {
+  .language-switcher {
+    background-color: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .12);
+  }
+
+  .language-button {
+    color: $on-dark-muted;
+
+    &:hover:not(.active) {
+      color: $on-dark;
+      background-color: rgba(255, 255, 255, .1);
+    }
+
+    &:focus-visible {
+      outline-color: $brand-light;
+    }
+
+    &.active {
+      color: $panel-top;
+      background-color: $on-dark;
+      box-shadow: 0 1px 2px rgba($shadow, .3), 0 2px 8px rgba($shadow, .25);
+    }
+  }
+
+  .flag {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-button,
+  .flag {
+    transition: none;
+  }
+}

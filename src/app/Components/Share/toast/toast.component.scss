@@ -1,0 +1,257 @@
+@use '../../../../styles/tokens' as *;
+
+// Nen dac theo trang thai, chu trang. Moi trang thai la mot dai chuyen mau nhe
+// thay vi mau phang, cho khoi do bet.
+//
+// Ban cu buoc CA 'success' LAN 'info' vao mau thuong hieu (xanh chuoi). Ban
+// doanh nghiep lay xanh duong lam mau thuong hieu, ma xanh duong chinh la mau
+// quy uoc cua 'info', nen tach ra: success di mau xanh la, info di mau
+// thuong hieu. Nguoi dung nhin mau la biet ngay day la bao thanh cong hay
+// chi la mot ghi chu.
+$success-from: #14532D;
+$success-to: #15803D;
+$success-shadow: rgba(20, 83, 45, .38);
+
+$error-from: #B3271A;
+$error-to: #D14436;
+$error-shadow: rgba(179, 39, 26, .34);
+
+$warning-from: #B45309;
+$warning-to: #D97706;
+$warning-shadow: rgba(180, 83, 9, .34);
+
+$info-from: $brand-deep;
+$info-to: $brand-mid;
+$info-shadow: rgba($brand-deep, .34);
+
+// Component nay khong chiem cho trong bo cuc: ca chong thong bao dung
+// position: fixed. display: contents khien the <app-toast> khong sinh ra hop
+// nao, nen du bi quy tac bo cuc nao tom trung cung khong day trang ra.
+:host {
+  display: contents;
+}
+
+// Cot dung o goc tren phai, thong bao moi noi xuong duoi.
+// top de 78px chu khong phai 22px: goc tren phai dang co nut doi ngon ngu
+// (top: 22px) va thanh menu o cac trang khac, de sat qua se de len chung.
+.toast-stack {
+  position: fixed;
+  right: 22px;
+  top: 78px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+  font-family: $sans;
+  // Ca khung khong chan chuot, chi tung thong bao moi nhan.
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 360px;
+  max-width: calc(100vw - 44px);
+  padding: 15px 14px 16px 16px;
+  overflow: hidden;
+  color: #fff;
+  border-radius: 14px;
+  pointer-events: auto;
+  animation: toast-in .34s cubic-bezier(.22, 1, .36, 1) both;
+
+  // Anh sang mem hat tu goc tren trai, cho khoi mau co chieu sau.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 90% at 8% 0%, rgba(255, 255, 255, .22), transparent 62%);
+    pointer-events: none;
+  }
+}
+
+// Hieu ung bien mat. Thoi luong phai khop EXIT_MS trong toastService.ts.
+.toast--leaving {
+  animation: toast-out .22s cubic-bezier(.4, 0, 1, 1) both;
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(28px) scale(.96); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(24px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+// Icon nam trong dia trang mo, khong phai nen trang dac - de no thuoc ve
+// khoi mau chu khong dan len tren.
+.toast-icon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 44px;
+  color: #fff;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// Khong co khung nen phai co do bong rieng, neu khong linh vat dinh vao nen.
+.toast-mascot {
+  display: block;
+  width: 32px;
+  height: 42px;
+  filter: drop-shadow(0 2px 3px rgba($shadow, .3));
+}
+
+.toast-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.toast-message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -.005em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.toast-details {
+  margin: 6px 0 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .88);
+
+  li {
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.toast-close {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 -2px 0 0;
+  padding: 0;
+  color: rgba(255, 255, 255, .75);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, .18);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, .8);
+    outline-offset: 1px;
+  }
+}
+
+// Vach chay het be ngang cho biet con bao lau nua thi tu tat.
+.toast-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+  background-color: rgba(255, 255, 255, .55);
+  animation: toast-countdown linear both;
+}
+
+// Re chuot vao thi dung dem nguoc, khop voi pause() ben service.
+.toast:hover .toast-timer {
+  animation-play-state: paused;
+}
+
+@keyframes toast-countdown {
+  from { width: 100%; }
+  to { width: 0; }
+}
+
+/* ---------- Bon trang thai ---------- */
+
+.toast--success {
+  background: linear-gradient(135deg, $success-from 0%, $success-to 100%);
+  box-shadow: 0 4px 12px $success-shadow, 0 12px 32px rgba($ink, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+
+.toast--error {
+  background: linear-gradient(135deg, $error-from 0%, $error-to 100%);
+  box-shadow: 0 4px 12px $error-shadow, 0 12px 32px rgba($ink, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+
+.toast--warning {
+  background: linear-gradient(135deg, $warning-from 0%, $warning-to 100%);
+  box-shadow: 0 4px 12px $warning-shadow, 0 12px 32px rgba($ink, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+
+.toast--info {
+  background: linear-gradient(135deg, $info-from 0%, $info-to 100%);
+  box-shadow: 0 4px 12px $info-shadow, 0 12px 32px rgba($ink, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+
+@media (max-width: 600px) {
+  .toast-stack {
+    right: 12px;
+    left: 12px;
+    top: 68px;
+    max-height: calc(100vh - 80px);
+  }
+
+  .toast {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast--leaving {
+    animation: none;
+  }
+
+  .toast-timer {
+    display: none;
+  }
+
+  .toast-close {
+    transition: none;
+  }
+}

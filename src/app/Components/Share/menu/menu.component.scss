@@ -1,0 +1,370 @@
+@use '../../../../styles/tokens' as *;
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  font-family: $sans;
+  background-color: #fff;
+  border-bottom: 1px solid $line;
+}
+
+.header-inner {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.brand {
+  flex: none;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-decoration: none;
+
+  img {
+    display: block;
+    width: auto;
+    height: 34px;
+  }
+}
+
+// Nhãn phân biệt cổng doanh nghiệp với cổng ứng viên. Hai bản dùng chung bộ
+// logo nên nếu không có nhãn này thì mở nhầm tab cũng không nhận ra.
+.brand-tag {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 999px;
+}
+
+/* ---------- Điều hướng ---------- */
+
+.main-nav {
+  flex: none;
+
+  ul {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    list-style: none;
+  }
+}
+
+.nav-item {
+  position: relative;
+
+  // Menu con mở bằng hover và focus-within, không cần JavaScript.
+  &:hover .submenu,
+  &:focus-within .submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+.nav-link {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: $ink;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .15s, background-color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+}
+
+.nav-caret {
+  width: 14px;
+  height: 14px;
+  color: $muted;
+}
+
+.submenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  min-width: 210px;
+  padding: 6px;
+  list-style: none;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba($ink, .07), 0 12px 32px rgba($ink, .1);
+
+  // Ẩn bằng opacity thay vì display:none để có hiệu ứng mở.
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .16s, transform .16s, visibility .16s;
+}
+
+.submenu-link {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: $ink;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+}
+
+/* ---------- Ô tìm kiếm ---------- */
+
+// Jobi dung canh o tim kiem. Dat trong cung mot cum de hai thu di lien nhau,
+// khong phai hai vat roi rac tren thanh menu.
+.header-find {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  max-width: 400px;
+  margin-left: auto;
+}
+
+.header-mascot {
+  flex: none;
+  width: 56px;
+  height: 49px;
+}
+
+.header-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: color .15s;
+  }
+
+  input {
+    width: 100%;
+    padding: 9px 14px 9px 39px;
+    font: inherit;
+    font-size: 14px;
+    color: $ink;
+    background-color: $field;
+    border: 1px solid $line;
+    border-radius: 999px;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+
+    &::placeholder {
+      color: $faint;
+    }
+
+    &:hover {
+      border-color: $line-hover;
+    }
+
+    &:focus {
+      outline: none;
+      background-color: #fff;
+      border-color: $brand;
+      box-shadow: 0 0 0 3px rgba($brand, .18);
+    }
+  }
+
+  &:focus-within svg {
+    color: $brand-dark;
+  }
+}
+
+/* ---------- Ngôn ngữ, đăng nhập, đăng xuất ---------- */
+
+.header-actions {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+// Trên cổng doanh nghiệp, việc doanh nghiệp cần làm là ĐĂNG TIN chứ không
+// phải đăng nhập, nên nút đặc dành cho đăng tin còn đăng nhập hạ xuống nút viền.
+.header-post {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, $brand-dark 0%, $brand-mid 100%);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba($brand-dark, .22);
+  transition: box-shadow .15s, filter .15s;
+  white-space: nowrap;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 5px 14px rgba($brand-dark, .3);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-deep;
+    outline-offset: 2px;
+  }
+}
+
+.header-login,
+.header-logout {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px 15px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: $ink;
+  text-decoration: none;
+  background: none;
+  border: 1px solid $line;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s, background-color .15s;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+    border-color: $line-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Màn hẹp ---------- */
+
+// Dưới 1080px: ô tìm kiếm xuống hàng riêng, điều hướng cuộn ngang.
+// Làm vậy thì không cần nút hamburger, tức là không cần thêm state trong TS.
+@media (max-width: 1080px) {
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding: 12px 16px;
+  }
+
+  .main-nav {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    // Ẩn thanh cuộn nhưng vẫn vuốt được.
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    ul {
+      width: max-content;
+    }
+  }
+
+  .header-find {
+    order: 2;
+    max-width: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .header-find {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  // Duoi 700px thanh menu da chat, bo linh vat di.
+  .header-mascot {
+    display: none;
+  }
+
+  .main-nav {
+    order: 4;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .brand img {
+    height: 30px;
+  }
+
+  // Thanh menu da chat, nhan doanh nghiep nhuong cho cho nut dang tin.
+  .brand-tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submenu,
+  .nav-link,
+  .submenu-link,
+  .header-post,
+  .header-login,
+  .header-logout,
+  .header-search input,
+  .header-search svg {
+    transition: none;
+  }
+}

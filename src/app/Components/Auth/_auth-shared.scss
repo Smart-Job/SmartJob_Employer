@@ -1,0 +1,572 @@
+// ============================================================
+// Style dùng chung cho trang Đăng nhập và Đăng ký.
+// Nạp bằng:  @use '../auth-shared' as *;
+// Component style của Angular bị đóng gói riêng nên mỗi trang
+// sẽ có một bản sao của các rule này — đó là điều mong muốn.
+//
+// BỐ CỤC: nền đêm gần như đen, ba quầng neon trôi phía sau một
+// lớp lưới mảnh, chữ bên trái và thẻ kính bên phải.
+// ============================================================
+
+// Bang mau va font lay tu file token dung chung. @forward de login/register
+// chi can @use file nay la co ca token lan style ben duoi.
+@forward '../../../styles/tokens';
+@use '../../../styles/tokens' as *;
+
+/* ---------- Hiệu ứng ---------- */
+
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes auth-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// Ba quầng neon trôi lệch pha nhau. Bản gốc có kèm rotate(360deg), nhưng
+// quầng là hình tròn một màu nên xoay không đổi lấy một điểm ảnh — bỏ đi để
+// đỡ bắt GPU vẽ lại liên tục, nhìn vẫn y hệt.
+@keyframes auth-chaos {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(80px, -60px) scale(1.2); }
+  100% { transform: translate(-50px, 50px) scale(.9); }
+}
+
+@keyframes auth-glitch {
+  0%, 100% { text-shadow: 0 0 10px $neon-cyan; }
+  20% { text-shadow: -2px 2px $neon-pink, 2px -2px $neon-cyan; transform: skewX(-2deg); }
+  21% { transform: skewX(0deg); }
+  60% { text-shadow: 2px -1px $neon-purple, -2px 1px $neon-pink; }
+}
+
+/* ---------- Khung trang ---------- */
+
+.auth-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px;
+  font-family: $sans;
+  color: $on-dark;
+  background-color: $night;
+}
+
+// Lớp nền tách riêng và dùng position: fixed. Nếu để quầng sáng nằm thẳng
+// trong .auth-page rồi cắt bằng overflow: hidden thì thẻ đăng ký cao hơn màn
+// hình sẽ bị cắt cụt theo, cuộn xuống cũng không thấy.
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .6;
+  animation: auth-chaos 8s infinite alternate ease-in-out;
+}
+
+.orb-1 {
+  top: -10%;
+  left: -5%;
+  width: 350px;
+  height: 350px;
+  background-color: $neon-cyan;
+}
+
+.orb-2 {
+  right: -5%;
+  bottom: -10%;
+  width: 400px;
+  height: 400px;
+  background-color: $neon-purple;
+  animation-delay: -4s;
+}
+
+.orb-3 {
+  top: 40%;
+  left: 45%;
+  width: 250px;
+  height: 250px;
+  background-color: $neon-pink;
+  animation-duration: 5s;
+}
+
+// Lưới mảnh vắt lên trên quầng sáng, cho nền có phương hướng thay vì loang lổ.
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ---------- Thanh đầu trang ---------- */
+
+.auth-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  view-transition-name: auth-top;
+  animation: auth-fade .5s ease-out both;
+}
+
+.auth-logo {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-decoration: none;
+
+  img {
+    display: block;
+    width: auto;
+    height: 32px;
+  }
+}
+
+// Nhãn phân biệt cổng doanh nghiệp với cổng ứng viên.
+.auth-logo-tag {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  color: $neon-cyan;
+  background-color: rgba($neon-cyan, .12);
+  border: 1px solid rgba($neon-cyan, .32);
+  border-radius: 999px;
+}
+
+/* ---------- Hai cột ---------- */
+
+.auth-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  gap: 56px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.auth-intro {
+  flex: 1;
+  min-width: 0;
+  animation: auth-rise .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.auth-tagline {
+  font-size: clamp(28px, 3.4vw, 45px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 0 10px rgba($neon-cyan, .6);
+  animation: auth-glitch 3s infinite;
+}
+
+.auth-points {
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    font-size: .95rem;
+    line-height: 1.45;
+    color: #CBD5E1;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  svg {
+    flex: none;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    padding: 5px;
+    color: #fff;
+    background-color: $brand;
+    border-radius: 50%;
+    box-shadow: 0 0 12px $brand;
+  }
+}
+
+/* ---------- Thẻ kính chứa form ---------- */
+
+.auth-card {
+  position: relative;
+  flex: none;
+  width: 380px;
+  max-width: 100%;
+  padding: 2.5rem;
+  background: $card-night;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px;
+  box-shadow: 0 0 40px rgba($brand, .25);
+
+  // Ten de trinh duyet nhan ra day la CUNG mot khoi o ca hai trang, tu do noi
+  // chuyen dong khi thẻ cao lên hoặc thấp xuống.
+  view-transition-name: auth-card;
+  animation: auth-rise .6s cubic-bezier(.22, 1, .36, 1) .1s both;
+
+  h2 {
+    margin-bottom: .5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+// Chỉ hiện ở màn hẹp, khi thanh đầu trang thu gọn.
+.auth-card-logo {
+  display: none;
+}
+
+.auth-sub {
+  margin-bottom: 1.8rem;
+  font-size: .85rem;
+  line-height: 1.55;
+  color: $on-dark-muted;
+}
+
+/* ---------- Ô nhập ---------- */
+
+.form-group {
+  margin-bottom: 1.2rem;
+
+  label {
+    display: block;
+    margin-bottom: .4rem;
+    font-size: .8rem;
+    color: $on-dark-muted;
+  }
+}
+
+// Hàng nhãn có thêm liên kết nép bên phải, dùng cho "Quên mật khẩu?".
+.form-label-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-link {
+  margin-bottom: .4rem;
+  font-size: .75rem;
+  color: $on-dark-muted;
+  text-decoration: none;
+  transition: color .2s;
+
+  &:hover {
+    color: $neon-cyan;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $neon-cyan;
+    outline-offset: 2px;
+  }
+}
+
+.input-wrap {
+  position: relative;
+
+  input {
+    width: 100%;
+    padding: .75rem 2.75rem .75rem 1rem;
+    font: inherit;
+    font-size: 15px;
+    color: #fff;
+    background: $field-night;
+    border: 1px solid $field-line;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .3s ease, box-shadow .3s ease;
+
+    &::placeholder {
+      color: $on-dark-faint;
+    }
+
+    &:focus {
+      border-color: $neon-cyan;
+      box-shadow: 0 0 15px rgba($neon-cyan, .4);
+    }
+
+    // Trinh duyet to nen trang cho o da tu dien, tren nen toi thanh mot vet
+    // choi loi. Khong co thuoc tinh nao doi duoc mau do, chi co cach phu mot
+    // lop box-shadow day dac len va ep lai mau chu.
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: #fff;
+      -webkit-box-shadow: inset 0 0 0 1000px #1B2740;
+      caret-color: #fff;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+  }
+}
+
+// Nút con mắt bật/tắt hiện mật khẩu.
+.input-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: $on-dark-faint;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    color: $neon-cyan;
+    background-color: rgba(255, 255, 255, .07);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $neon-cyan;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Nút chính ---------- */
+
+.auth-button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: .8rem;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, $brand, #7C3AED);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba($brand, .4);
+  transition: box-shadow .3s ease, transform .3s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    box-shadow: 0 0 30px rgba(124, 58, 237, .8);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $neon-cyan;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Chân thẻ ---------- */
+
+.auth-footer {
+  margin-top: 1.5rem;
+  font-size: .8rem;
+  text-align: center;
+  color: $on-dark-muted;
+
+  a {
+    font-weight: 600;
+    color: $neon-cyan;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* ---------- Báo lỗi trả về từ backend ---------- */
+
+.form-alert {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin-bottom: 1.2rem;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  color: $danger-on-dark;
+  background-color: $danger-bg-dark;
+  border: 1px solid $danger-line-dark;
+  border-radius: 8px;
+  animation: auth-rise .3s ease-out both;
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+
+  ul {
+    margin: 6px 0 0;
+    padding-left: 17px;
+  }
+}
+
+// O dang co loi: vien do thay vi vien xam.
+.form-group.has-error {
+  .input-wrap input {
+    border-color: $danger-line-dark;
+
+    &:focus {
+      border-color: $danger-on-dark;
+      box-shadow: 0 0 15px rgba(220, 38, 38, .35);
+    }
+  }
+
+  label {
+    color: $danger-on-dark;
+  }
+}
+
+// Dong chu do ngay duoi o.
+.field-error {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: $danger-on-dark;
+
+  svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+}
+
+/* ---------- Màn hẹp ---------- */
+
+// Dưới 960px hai cột hết chỗ: xuống một cột, thẻ lên trước phần chữ giới
+// thiệu để ô nhập không bị đẩy khỏi màn hình đầu tiên.
+@media (max-width: 960px) {
+  .auth-main {
+    flex-direction: column;
+    gap: 32px;
+    max-width: 420px;
+  }
+
+  .auth-intro {
+    order: 2;
+    width: 100%;
+  }
+
+  .auth-card {
+    order: 1;
+    width: 100%;
+  }
+
+  .auth-tagline {
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .auth-page {
+    padding: 18px 16px;
+  }
+
+  // Duoi 720px thanh dau trang chi con nut doi ngon ngu, logo chuyen vao
+  // trong the de khong phai xep hai hang.
+  .auth-top {
+    justify-content: flex-end;
+  }
+
+  .auth-logo {
+    display: none;
+  }
+
+  .auth-card-logo {
+    display: block;
+    width: auto;
+    height: 40px;
+    margin: 0 auto 20px;
+  }
+
+  .auth-card {
+    padding: 1.75rem 1.4rem;
+  }
+}
+
+// Quầng sáng xoay trôi và chữ giật liên tục ngay cạnh ô nhập là thứ dễ gây
+// khó chịu nhất trong bố cục này, nên tắt hết khi người dùng đã báo là không
+// muốn chuyển động.
+@media (prefers-reduced-motion: reduce) {
+  .glow-orb,
+  .auth-top,
+  .auth-intro,
+  .auth-tagline,
+  .auth-card,
+  .form-alert {
+    animation: none;
+  }
+
+  .auth-tagline {
+    text-shadow: 0 0 10px rgba($neon-cyan, .6);
+  }
+
+  .auth-button,
+  .input-toggle,
+  .input-wrap input,
+  .form-link {
+    transition: none;
+  }
+
+  .auth-button:hover {
+    transform: none;
+  }
+}

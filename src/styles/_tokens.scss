@@ -1,0 +1,79 @@
+// ============================================================
+// Bảng màu và token dùng chung — SmartJob bản DOANH NGHIỆP.
+//
+// Bản dành cho người tìm việc dùng tông xanh chuối. Bản này dùng xanh
+// dương để nhà tuyển dụng nhìn vào là biết ngay đang ở cổng doanh
+// nghiệp, không nhầm với cổng ứng viên.
+//
+// Đổi nhận diện thì SỬA DUY NHẤT FILE NÀY, mọi màn hình sẽ theo.
+// Nạp bằng:  @use '<đường dẫn tương đối>/tokens' as *;
+// ============================================================
+
+/* ---------- Màu thương hiệu ---------- */
+
+$brand: #2563EB; // xanh dương chủ đạo
+$brand-light: #60A5FA; // xanh nhạt, dùng trên nền tối
+$brand-mid: #1D4ED8;
+$brand-dark: #1E40AF; // dùng cho nút
+$brand-deep: #1E3A8A; // đậm nhất, dùng cho chữ
+
+/* ---------- Màu trung tính ---------- */
+
+$ink: #0B1220; // chữ chính
+$muted: #64748B; // chữ phụ
+$faint: #94A3B8; // placeholder, chữ mờ nhất
+$line: #E2E8F0; // viền
+$line-hover: #CBD5E1;
+$field: #F8FAFC; // nền ô nhập
+$tint: #EFF6FF; // nền nhấn nhẹ theo thương hiệu
+$tint-strong: #DBEAFE; // nền chip, nhãn
+$ground: #F5F8FC; // nền trang
+$track: $tint; // nền rãnh nút gạt, tên cũ bên language-switcher
+
+/* ---------- Nền tối: mảng thương hiệu, dải kêu gọi ---------- */
+
+$panel-top: #0B1220;
+$panel-bottom: #1E3A8A;
+$on-dark: #F8FAFC; // chữ trên nền tối
+$shadow: #020617; // gốc của bóng đổ dưới khối nền tối
+
+/* ---------- Nền đêm + neon: riêng cho trang đăng nhập / đăng ký ---------- */
+
+// Chỉ hai màn hình này dùng bộ màu neon. Trang chủ và thanh menu vẫn đi
+// xanh dương thuần ở trên, nên đừng mang mấy biến dưới đây ra ngoài.
+$night: #050714; // nền trang
+$neon-cyan: #06B6D4;
+$neon-purple: #8B5CF6;
+$neon-pink: #EC4899;
+$card-night: rgba(15, 23, 42, .65); // nền thẻ kính
+$field-night: rgba(30, 41, 59, .7); // nền ô nhập
+$field-line: #334155; // viền ô nhập
+
+/* ---------- Bề mặt kính đặt trên nền tối ---------- */
+
+// Dùng cho trang đăng nhập / đăng ký: cả trang nền navy, thẻ form là một
+// tấm kính mờ nổi lên. Các giá trị đều là trắng đục theo alpha chứ không
+// phải màu đặc, để quầng sáng phía sau vẫn ánh qua được.
+$glass: rgba(255, 255, 255, .055);
+$glass-strong: rgba(255, 255, 255, .09);
+$glass-line: rgba(255, 255, 255, .12);
+$glass-line-hover: rgba(255, 255, 255, .24);
+$on-dark-muted: #A3B2C7; // chữ phụ trên nền tối
+$on-dark-faint: #6B7C96; // placeholder trên nền tối
+
+/* ---------- Trạng thái ---------- */
+
+$danger: #C0392B;
+$danger-bg: #FDF2F0;
+$danger-line: #F3D3CD;
+
+// Đỏ trên nền sáng quá tối để đọc trên navy, nên nền tối dùng bộ riêng.
+$danger-on-dark: #FCA5A5;
+$danger-bg-dark: rgba(220, 38, 38, .13);
+$danger-line-dark: rgba(248, 113, 113, .32);
+
+/* ---------- Chữ ---------- */
+
+// styles.scss đặt font toàn cục là Times New Roman nên mọi màn hình phải
+// khai lại sans-serif, nếu không giao diện bị kéo về cảm giác văn bản Word.
+$sans: "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;

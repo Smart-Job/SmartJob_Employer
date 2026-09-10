@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 132" width="150" height="132" role="img" aria-label="Jobi đang xử lý">
+  <defs>
+    <linearGradient id="rbSkin" x1="26" y1="18" x2="96" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <radialGradient id="rbShade">
+      <stop offset="0" stop-color="#0B1220" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#0B1220" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    @keyframes rbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes rbShadow{0%,100%{transform:scaleX(1);opacity:.1}50%{transform:scaleX(.85);opacity:.06}}
+    .rb-shadow{transform-box:fill-box;transform-origin:center;animation:rbShadow 3.2s ease-in-out infinite}
+    .rb-scene{animation:rbFloat 3.2s ease-in-out infinite}
+    @keyframes rbSpin{to{transform:rotate(360deg)}}
+    .rb-gear{transform-origin:118px 30px;animation:rbSpin 5s linear infinite}
+    @keyframes rbPuff{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1)}}
+    .rb-puff{transform-box:fill-box;transform-origin:center;animation:rbPuff 2s ease-in-out infinite}
+    .rb-puff-b{animation-delay:-.6s}
+    @media (prefers-reduced-motion:reduce){*{animation:none !important}}
+  </style>
+
+  <ellipse class="rb-shadow" cx="54" cy="124" rx="32" ry="7" fill="url(#rbShade)"/>
+
+  <g class="rb-scene">
+    <g transform="translate(-6 0)">
+      <g>
+        <path d="M60 20v-6" stroke="#1E40AF" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M60 1c.332 4.011 1.991 5.67 6 6-4.011.332-5.67 1.991-6 6-.332-4.011-1.991-5.67-6-6 4.011-.332 5.67-1.991 6-6Z" fill="#1E40AF"/>
+      </g>
+      <path d="M44 96q-9 5-9 12" fill="none" stroke="#1E40AF" stroke-width="8" stroke-linecap="round"/>
+      <path d="M76 94q2-11-6-16" fill="none" stroke="#1E40AF" stroke-width="8" stroke-linecap="round"/>
+      <rect x="14" y="47" width="9" height="18" rx="3.5" fill="#1E40AF"/>
+      <rect x="97" y="47" width="9" height="18" rx="3.5" fill="#1E40AF"/>
+      <rect x="42" y="84" width="36" height="28" rx="9" fill="url(#rbSkin)"/>
+      <rect x="46" y="86.5" width="13" height="3" rx="1.5" fill="#fff" fill-opacity=".28"/>
+      <rect x="51" y="91" width="18" height="13" rx="4" fill="#fff" fill-opacity=".95"/>
+      <path d="M58 96v-.9a1.3 1.3 0 0 1 1.3-1.3h1.4a1.3 1.3 0 0 1 1.3 1.3v.9"
+            fill="none" stroke="#1E40AF" stroke-width="1.2" stroke-linecap="round"/>
+      <rect x="55" y="96" width="10" height="5.5" rx="1.6" fill="#1E40AF"/>
+      <rect x="48" y="18" width="24" height="7" rx="3" fill="#1E40AF"/>
+      <rect x="21" y="21" width="78" height="68" rx="24" fill="url(#rbSkin)"/>
+      <path d="M35 30h26" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
+      <rect x="32" y="34.6" width="56" height="43" rx="16" fill="#D3DFEE"/>
+      <rect x="32" y="36" width="56" height="43" rx="16" fill="#F1F6FE"/>
+      <path d="M43 52q6 9 12 0" stroke="#101B2E" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <path d="M65 52q6 9 12 0" stroke="#101B2E" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="39.5" cy="64" rx="4.6" ry="2.9" fill="#2563EB" fill-opacity=".38"/>
+      <ellipse cx="80.5" cy="64" rx="4.6" ry="2.9" fill="#2563EB" fill-opacity=".38"/>
+      <path d="M55.5 66h9" stroke="#101B2E" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <circle class="rb-puff rb-puff-b" cx="88" cy="66" r="3.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <circle class="rb-puff" cx="97" cy="54" r="5.4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="118" cy="30" r="22" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+    <g class="rb-gear" fill="none" stroke="#1D4ED8" stroke-width="3.4" stroke-linecap="round">
+      <circle cx="118" cy="30" r="7.5"/>
+      <path d="M118 18.5v-4M118 45.5v-4M129.5 30h4M102.5 30h4M126.1 21.9l2.8-2.8M107.1 40.9l2.8-2.8M126.1 38.1l2.8 2.8M107.1 19.1l2.8 2.8"/>
+    </g>
+  </g>
+</svg>
