@@ -1,46 +1,95 @@
 @use '../../../../styles/tokens' as *;
 
-// Thanh gạt: cả cụm là một viên thuốc, mục đang chọn là con trượt trắng bên trong.
 .language-switcher {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+  position: relative;
   font-family: $sans;
-  background-color: $track;
-  border: 1px solid $line;
-  border-radius: 999px;
 }
 
-.language-button {
+// Nút bấm chỉ có cờ đang chọn và mũi tên — cố tình không hiện mã ngôn ngữ,
+// vì nó đứng cạnh nút thu gọn trong một cột hẹp.
+.language-trigger {
   display: flex;
-  gap: 7px;
+  gap: 4px;
   align-items: center;
-  padding: 5px 11px 5px 7px;
+  padding: 5px 6px 5px 7px;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: .02em;
   color: $muted;
-  background-color: transparent;
-  border: none;
-  border-radius: 999px;
+  background: none;
+  border: 1px solid $line;
+  border-radius: 9px;
   cursor: pointer;
-  transition: color .15s, background-color .15s, box-shadow .15s;
+  transition: color .15s, border-color .15s, background-color .15s;
 
-  &:hover:not(.active) {
-    color: $ink;
-    background-color: rgba(255, 255, 255, .65);
+  &:hover,
+  &.is-open {
+    color: $brand-deep;
+    background-color: $tint;
+    border-color: $line-hover;
   }
 
   &:focus-visible {
     outline: 2px solid $brand;
     outline-offset: 1px;
   }
+}
 
-  &.active {
-    color: $ink;
-    background-color: #fff;
-    box-shadow: 0 1px 2px rgba($ink, .1), 0 2px 6px rgba($ink, .07);
+.language-caret {
+  width: 13px;
+  height: 13px;
+  transition: transform .15s;
+}
+
+.language-trigger.is-open .language-caret {
+  transform: rotate(180deg);
+}
+
+/* ---------- Danh sách xổ xuống ---------- */
+
+// Canh phải: nút nằm sát mép phải của cột nên xổ sang trái mới đủ chỗ.
+.language-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 152px;
+  padding: 5px;
+  list-style: none;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 11px;
+  box-shadow: 0 4px 12px rgba($ink, .07), 0 12px 32px rgba($ink, .1);
+}
+
+.language-option {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: left;
+  color: $ink;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover {
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+
+  &.is-active {
+    color: $brand-deep;
+    background-color: $tint-strong;
   }
 }
 
@@ -53,9 +102,6 @@
   border-radius: 3px;
   // Viền trong mảnh, để phần trắng của lá cờ Anh không tan vào nền sáng.
   box-shadow: inset 0 0 0 1px rgba($ink, .16);
-  // Cờ của mục chưa chọn xám lại, nên mắt bắt ngay mục đang chọn.
-  filter: grayscale(.85) opacity(.6);
-  transition: filter .15s;
 
   svg {
     display: block;
@@ -64,38 +110,45 @@
   }
 }
 
-.language-button.active .flag,
-.language-button:hover .flag {
-  filter: none;
-}
-
 /* ---------- Bản cho nền tối ---------- */
 
-// Trang dang nhap / dang ky co nen navy. Style cua component con bi dong goi
-// rieng nen trang cha khong voi vao sua duoc; :host-context la duong duy nhat
-// de doi bo mau theo noi component duoc dat.
+// Trang đăng nhập / đăng ký có nền navy. Style của component con bị đóng gói
+// riêng nên trang cha không với vào sửa được; :host-context là đường duy nhất
+// để đổi bộ màu theo nơi component được đặt.
 :host-context(.auth-top) {
-  .language-switcher {
-    background-color: rgba(255, 255, 255, .06);
-    border-color: rgba(255, 255, 255, .12);
-  }
-
-  .language-button {
+  .language-trigger {
     color: $on-dark-muted;
+    border-color: rgba(255, 255, 255, .12);
 
-    &:hover:not(.active) {
+    &:hover,
+    &.is-open {
       color: $on-dark;
       background-color: rgba(255, 255, 255, .1);
+      border-color: rgba(255, 255, 255, .24);
     }
 
     &:focus-visible {
-      outline-color: $brand-light;
+      outline-color: $neon-cyan;
+    }
+  }
+
+  .language-menu {
+    background-color: #111C33;
+    border-color: rgba(255, 255, 255, .12);
+    box-shadow: 0 12px 32px rgba($shadow, .5);
+  }
+
+  .language-option {
+    color: $on-dark-muted;
+
+    &:hover {
+      color: $on-dark;
+      background-color: rgba(255, 255, 255, .08);
     }
 
-    &.active {
-      color: $panel-top;
-      background-color: $on-dark;
-      box-shadow: 0 1px 2px rgba($shadow, .3), 0 2px 8px rgba($shadow, .25);
+    &.is-active {
+      color: $on-dark;
+      background-color: rgba($neon-cyan, .16);
     }
   }
 
@@ -105,8 +158,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .language-button,
-  .flag {
+  .language-trigger,
+  .language-option,
+  .language-caret {
     transition: none;
   }
 }

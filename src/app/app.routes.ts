@@ -1,14 +1,72 @@
 import {Routes} from '@angular/router';
-import {LoginComponent} from './Components/Auth/login/login.component';
-import {RegisterComponent} from './Components/Auth/register/register.component';
-import {HomeComponent} from './Components/Home/home/home.component';
-import {UpdateCompanyInfoComponent} from './Components/Company/update-company-info/update-company-info.component';
 
-// Khai báo route của dự án mới tại đây, theo đúng kiểu của dự án cũ.
+import {authGuard} from './Services/authGuard';
+
+/**
+ * Mọi màn hình đều nạp LƯỜI bằng loadComponent.
+ *
+ * Import thẳng component vào đây thì cả bảy màn hình nằm trong một gói duy
+ * nhất: mở trang đăng nhập cũng phải tải kèm biểu mẫu tạo tin, màn chi tiết,
+ * hồ sơ doanh nghiệp... Gói ban đầu đã vượt ngưỡng 500 kB vì chuyện đó. Tách ra
+ * thì mỗi route là một tệp riêng, chỉ tải khi người dùng thật sự đi tới.
+ *
+ * Dùng được cách này vì toàn bộ component trong dự án là standalone — không
+ * phải khai NgModule trung gian nào.
+ */
 export const routes: Routes = [
-  {path: 'login', component: LoginComponent},
-  {path: 'register', component: RegisterComponent},
-  {path: 'home', component: HomeComponent},
-  {path: 'update-company-info', component: UpdateCompanyInfoComponent},
+  {
+    path: 'login',
+    loadComponent: () => import('./Components/Auth/login/login.component')
+      .then(m => m.LoginComponent)
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./Components/Auth/register/register.component')
+      .then(m => m.RegisterComponent)
+  },
+
+  // Các màn dưới đây gọi API cần đăng nhập, phải có guard chặn trước.
+  {
+    path: 'update-company-info',
+    loadComponent: () => import('./Components/Company/update-company-info/update-company-info.component')
+      .then(m => m.UpdateCompanyInfoComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'posts',
+    loadComponent: () => import('./Components/Post/post-list/post-list.component')
+      .then(m => m.PostListComponent),
+    canActivate: [authGuard]
+  },
+  // Sửa bài dùng LẠI CreatePostComponent: trong OpenAPI của backend, body của
+  // PUT giống body của POST từng trường một, nên hai chế độ dùng chung một form.
+  // Route edit phải khai TRƯỚC 'posts/:id', nếu không ':id' ăn luôn khúc sau.
+  {
+    path: 'posts/:id/edit',
+    loadComponent: () => import('./Components/Post/create-post/create-post.component')
+      .then(m => m.CreatePostComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'posts/:id',
+    loadComponent: () => import('./Components/Post/post-detail/post-detail.component')
+      .then(m => m.PostDetailComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'create-post',
+    loadComponent: () => import('./Components/Post/create-post/create-post.component')
+      .then(m => m.CreatePostComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./Components/Profile/profile/profile.component')
+      .then(m => m.ProfileComponent),
+    canActivate: [authGuard]
+  },
+
+  // Bỏ trang home nên mở gốc là vào thẳng đăng nhập. Đổi lại khi có màn hình
+  // bảng điều khiển của doanh nghiệp.
   {path: '', redirectTo: '/login', pathMatch: 'full'},
 ];

@@ -1,0 +1,94 @@
+// Bài đăng tuyển dụng của doanh nghiệp.
+
+import {HttpClient} from '@angular/common/http';
+import {Observable} from 'rxjs';
+
+import {API_URL} from '../app.config';
+import {CreatePostRequest, UpdatePostRequest} from '../DTO/Request/createPostRequest';
+import {SearchPostRequest} from '../DTO/Request/searchPostRequest';
+import {PostStatus} from '../Models/post';
+import {ResponseBackend} from '../Models/response';
+import {buildHeaders} from './apiHeader';
+import {TokenService} from './tokenService';
+
+export class PostService {
+  constructor(private http: HttpClient) {
+  }
+
+  apiUrl: string | undefined;
+  idToken: string | undefined;
+  tokenService: TokenService = new TokenService();
+
+  createPost(request: CreatePostRequest): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts';
+    this.idToken = this.tokenService.getToken();
+    return this.http.post<ResponseBackend>(this.apiUrl, request, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Danh sách bài đăng của chính tài khoản đang đăng nhập.
+   *
+   * Trạng thái rỗng bị LOẠI khỏi body chứ không gửi đi: backend đọc nó thành
+   * enum nên chuỗi rỗng sẽ trả 'Invalid request body' thay vì hiểu là lấy hết.
+   */
+  searchPosts(request: SearchPostRequest): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/search';
+    this.idToken = this.tokenService.getToken();
+
+    const body: Record<string, unknown> = {
+      keyword: request.keyword,
+      page: request.page,
+      size: request.size
+    };
+    if (request.status) {
+      body['status'] = request.status;
+    }
+
+    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+  }
+
+  /** Một bài đăng kèm đầy đủ chi tiết — dùng cho màn xem/sửa. */
+  getPost(postId: number): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId;
+    this.idToken = this.tokenService.getToken();
+    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Cập nhật bài đăng. Là PUT nên body phải ĐẦY ĐỦ như lúc tạo — gửi thiếu
+   * trường nào thì backend hiểu là xoá giá trị cũ của trường đó, không phải giữ
+   * nguyên. Vì vậy màn sửa luôn phải tải bài về trước rồi mới cho sửa.
+   */
+  updatePost(postId: number, request: UpdatePostRequest): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId;
+    this.idToken = this.tokenService.getToken();
+    return this.http.put<ResponseBackend>(this.apiUrl, request, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Chuyển trạng thái bài đăng (PATCH .../status).
+   *
+   * Đây là cách "hạ" một bài mà vẫn giữ nguyên dữ liệu: đặt CLOSED thì bài
+   * không còn hiển thị với người tìm việc nhưng vẫn nằm trong danh sách và
+   * bật lại ACTIVE được. Khác hẳn deletePost() — cái đó xoá hẳn.
+   */
+  updateStatus(postId: number, status: PostStatus): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId + '/status';
+    this.idToken = this.tokenService.getToken();
+    return this.http.patch<ResponseBackend>(this.apiUrl, {status: status}, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Xoá hẳn một bài đăng.
+   *
+   * Backend KHÔNG xoá mềm: enum trạng thái không có giá trị 'DELETED' nào và
+   * không có API nào liệt kê bài đã xoá, nên bản ghi mất là mất, không lấy lại
+   * được. Vì vậy màn hình buộc phải hỏi lại trước khi gọi, và nếu người dùng
+   * chỉ muốn ngừng tuyển thì nên dùng updateStatus(id, 'CLOSED').
+   */
+  deletePost(postId: number): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId;
+    this.idToken = this.tokenService.getToken();
+    return this.http.delete<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+  }
+}

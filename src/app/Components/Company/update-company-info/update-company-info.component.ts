@@ -194,7 +194,8 @@ export class UpdateCompanyInfoComponent {
         this.code = response.statusCode;
         if (response.success) {
           this.toast.success(response.message);
-          // this.router.navigate(['/home']);
+          // Chua co man hinh nao de di tiep sau khi luu, nen o lai day.
+          // Trang home da bi xoa, dung tro lai route do nua.
         } else {
           this.toast.error(response.message);
         }

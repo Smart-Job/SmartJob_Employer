@@ -25,6 +25,8 @@ $faint: #94A3B8; // placeholder, chữ mờ nhất
 $line: #E2E8F0; // viền
 $line-hover: #CBD5E1;
 $field: #F8FAFC; // nền ô nhập
+$field-off: #F1F5F9; // nền ô nhập đang khoá — xám trung tính, KHÔNG phải $tint:
+                     // nền ngả xanh đọc ra là ô đang được chọn chứ không phải bị khoá
 $tint: #EFF6FF; // nền nhấn nhẹ theo thương hiệu
 $tint-strong: #DBEAFE; // nền chip, nhãn
 $ground: #F5F8FC; // nền trang
@@ -36,6 +38,20 @@ $panel-top: #0B1220;
 $panel-bottom: #1E3A8A;
 $on-dark: #F8FAFC; // chữ trên nền tối
 $shadow: #020617; // gốc của bóng đổ dưới khối nền tối
+
+/* ---------- Kích thước bố cục ---------- */
+
+// Thanh menu là một cột dọc ghim bên trái màn hình. Nó dùng position: fixed
+// nên không tự đẩy nội dung ra, trang nào có <app-menu> phải tự chừa đúng
+// khoảng này ở mép trái. Để ở đây cho cả hai bên cùng đọc một con số.
+$sidebar-width: 320px;
+
+// Lúc thu gọn chỉ còn một rãnh hẹp: logo thu về dấu hiệu, mục menu còn icon.
+$sidebar-width-collapsed: 76px;
+
+// Dưới ngưỡng này thanh menu quay về dạng ngang trên đầu trang: cột dọc cộng
+// nội dung biểu mẫu hai cột thì không đủ bề ngang.
+$sidebar-breakpoint: 1080px;
 
 /* ---------- Nền đêm + neon: riêng cho trang đăng nhập / đăng ký ---------- */
 

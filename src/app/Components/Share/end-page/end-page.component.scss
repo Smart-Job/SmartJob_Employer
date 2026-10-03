@@ -1,12 +1,22 @@
 @use '../../../../styles/tokens' as *;
 
+// Footer nằm dưới nội dung, mà thanh menu là cột dọc position: fixed bên trái
+// nên footer sẽ chui xuống dưới nó nếu không chừa chỗ — giống .company-page.
 .footer {
   padding: 24px 16px;
+  padding-left: calc(var(--sidebar-w) + 16px);
+  transition: padding-left .22s ease;
   font-family: $sans;
   font-size: 14px;
   color: $muted;
   background-color: $ground;
   border-top: 1px solid $line;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .footer {
+    padding-left: 16px;
+  }
 }
 
 .footer-content {

@@ -1,0 +1,321 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Danh sách bài đăng. Bộ .card / .btn-primary / ô nhập nằm trong
+ * styles/_forms.scss (toàn cục); file này giữ phần riêng: thanh lọc, bảng và
+ * phân trang.
+ * ============================================================ */
+
+.list-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .list-page {
+    padding-left: 24px;
+  }
+}
+
+.list-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+// Tiêu đề bên trái, nút tạo bài bên phải trên cùng một hàng.
+.list-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* ---------- Thanh lọc ---------- */
+
+.filters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    padding-left: 39px;
+  }
+}
+
+.status-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-tab {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: $muted;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(.is-on) {
+    color: $ink;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: $brand-deep;
+    background-color: $tint-strong;
+    border-color: rgba($brand, .25);
+  }
+}
+
+/* ---------- Bảng ---------- */
+
+// Thẻ bọc đã có viền và bo góc nên bảng bỏ padding của thẻ, tự trải sát mép.
+.post-table {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 14px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $tint;
+  }
+
+  .num {
+    text-align: right;
+  }
+}
+
+.post-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+/* ---------- Trạng thái rỗng và lỗi ---------- */
+
+.no-post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 44px 24px;
+  text-align: center;
+
+  b {
+    font-size: 16px;
+  }
+
+  p {
+    font-size: 14px;
+    color: $muted;
+  }
+
+  .btn-ghost {
+    margin-top: 8px;
+  }
+}
+
+/* ---------- Phân trang ---------- */
+
+.pager {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.pager-btn {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: $ink;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(:disabled) {
+    color: $brand-deep;
+    background-color: $tint;
+    border-color: $line-hover;
+  }
+
+  &:disabled {
+    color: $faint;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+.pager-info {
+  font-size: 13.5px;
+  color: $muted;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 720px) {
+  .list-page {
+    padding: 22px 16px 16px;
+  }
+
+  .list-head {
+    flex-direction: column;
+  }
+
+  .search {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-tab,
+  .btn-ghost,
+  .pager-btn,
+  .row-delete,
+  .title-link {
+    transition: none;
+  }
+}
+
+/* ---------- Nút xoá trong dòng ---------- */
+
+// Chỉ hiện mờ, đậm lên khi rê vào dòng — xoá là việc hiếm, không nên là thứ
+// bắt mắt nhất trong bảng.
+.row-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: $faint;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    color: $danger;
+    background-color: #FEE2E2;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $danger;
+    outline-offset: 1px;
+  }
+}
+
+tbody tr:hover .row-delete {
+  color: $muted;
+}
+
+/* ---------- Tiêu đề bài đăng bấm được ---------- */
+
+// Cả dòng không biến thành link: trong dòng còn nút xoá, lồng nút vào link là
+// sai HTML. Chỉ tiêu đề mở được trang chi tiết.
+.title-link {
+  display: block;
+  padding: 0;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: $ink;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+

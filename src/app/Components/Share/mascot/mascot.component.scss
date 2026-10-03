@@ -1,0 +1,182 @@
+@use '../../../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.mascot {
+  display: block;
+  flex: none;
+  padding: 0;
+  background: none;
+  border: none;
+  appearance: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    // Đầu nghiêng và tay giơ lên đều thò ra ngoài viewBox một chút.
+    overflow: visible;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 4px;
+    border-radius: 14px;
+  }
+}
+
+/* ---------- Trôi nổi và bóng đổ ---------- */
+
+// Cú nảy khi bị chọc chạy bằng Web Animations API, đặt trên .rb-scene. Nhịp
+// trôi lên xuống đặt trên .rb-float ở trong. Chung một thẻ thì hai transform
+// đè nhau, nhân vật đang nảy sẽ bị giật về.
+.rb-scene {
+  transform-box: fill-box;
+  // Nảy quanh chân chứ không quanh tâm hình, nếu không nó phình ra hai đầu
+  // như quả bóng chứ không giống đang bật lên khỏi mặt đất.
+  transform-origin: 50% 86%;
+}
+
+@keyframes rbFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes rbShadow {
+  0%, 100% { transform: scaleX(1); opacity: .18; }
+  50% { transform: scaleX(.85); opacity: .11; }
+}
+
+.rb-float {
+  animation: rbFloat 3.2s ease-in-out infinite;
+}
+
+.rb-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rbShadow 3.2s ease-in-out infinite;
+}
+
+/* ---------- Đầu ---------- */
+
+// transform-box: view-box cho phép ghi thẳng toạ độ của viewBox làm tâm xoay,
+// khỏi phải quy ra phần trăm của hộp bao.
+.rb-head {
+  transform-box: view-box;
+  transform-origin: 60px 90px;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- Ăng-ten ---------- */
+
+@keyframes rbTwinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(.72); opacity: .5; }
+}
+
+.rb-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.rb-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rbTwinkle 2.4s ease-in-out infinite;
+}
+
+/* ---------- Mắt ---------- */
+
+// Con ngươi dời theo con trỏ. JS ghi thẳng transform vào đây mỗi khung hình;
+// transition ngắn làm chuyển động mượt và hơi trễ một nhịp, nên mắt có cảm
+// giác đuổi theo chứ không dính cứng vào con trỏ.
+.rb-eye {
+  transition: transform .16s cubic-bezier(.22, 1, .36, 1);
+}
+
+// Chớp mắt tự động. Đây là thứ làm nhân vật trông còn sống nhất khi người
+// dùng không đụng vào gì cả.
+@keyframes rbBlink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(.06); }
+}
+
+.rb-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rbBlink 4.4s ease-in-out infinite;
+}
+
+.rb-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .11s ease-out;
+}
+
+// Má dùng thuộc tính fill-opacity chứ không phải opacity, nên phải chuyển sắc
+// đúng thuộc tính đó. Thuộc tính CSS đè lên thuộc tính trình bày trong SVG.
+.rb-cheek {
+  transition: fill-opacity .18s ease-out;
+}
+
+/* ---------- Lúc bị chọc ---------- */
+
+.mascot.is-booping {
+  // Nhắm tịt mắt.
+  .rb-lid {
+    transform: scaleY(.12);
+  }
+
+  // Vai và tay dính liền một nét nên nhấc cả cụm lên, thành cái nhún vai.
+  // Nhấc riêng hai bàn tay thì chúng rời khỏi nét vai, nhìn như gãy.
+  .rb-arms {
+    transform: translateY(-7px);
+  }
+
+  // Má ửng lên và tia sáng loé một cái.
+  .rb-cheek {
+    fill-opacity: .85;
+  }
+
+  .rb-spark {
+    transform: scale(1.55);
+  }
+}
+
+.rb-arms {
+  transition: transform .26s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+// Nét vai chỉ là gợi ý cái thân đang khuất phía sau, nên để rất mờ. Vẽ đặc
+// như hai bàn tay thì nó thành một đường kẻ vắt ngang, thô và rối.
+.rb-shoulders {
+  stroke-opacity: .18;
+}
+
+/* ---------- Không muốn chuyển động ---------- */
+
+// TS đã không gắn sự kiện dõi mắt khi người dùng bật giảm chuyển động, phần
+// này tắt nốt mấy hiệu ứng chạy bằng CSS.
+@media (prefers-reduced-motion: reduce) {
+  .rb-float,
+  .rb-shadow,
+  .rb-blink,
+  .rb-twinkle {
+    animation: none;
+  }
+
+  .rb-head,
+  .rb-eye,
+  .rb-lid,
+  .rb-arms,
+  .rb-cheek,
+  .rb-spark {
+    transition: none;
+  }
+}

@@ -12,7 +12,16 @@ export class LanguageService {
   init(): void {
     this.translate.addLangs([...SUPPORTED_LANGUAGES]);
     this.translate.setDefaultLang(DEFAULT_LANGUAGE);
-    this.translate.use(this.getCurrentLanguage());
+
+    const language = this.getCurrentLanguage();
+    this.translate.use(language);
+
+    // Ghi lại ngay cả khi ngôn ngữ suy ra từ trình duyệt chứ không phải người
+    // dùng tự chọn. buildHeaders() chỉ đọc được localStorage, không gọi được
+    // hàm này — không ghi thì lần đầu vào bằng trình duyệt tiếng Anh sẽ ra
+    // giao diện tiếng Anh nhưng Accept-Language lại gửi 'vi', và dữ liệu từ
+    // API (tên kỹ năng, phúc lợi...) trả về tiếng Việt lẫn vào giao diện Anh.
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
   }
 
   getCurrentLanguage(): string {

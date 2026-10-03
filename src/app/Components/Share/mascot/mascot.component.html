@@ -1,0 +1,98 @@
+<button #button type="button" class="mascot" (click)="boop()"
+        [class.is-booping]="booping"
+        [style.width.px]="size"
+        [attr.aria-label]="'common.mascotBoop' | translate">
+
+  <!-- Jobi bản chuyên cho tương tác: mặt chính diện, HAI mắt cân xứng, không
+       cầm đạo cụ nào. Bản cũ (robot-search.svg) cầm kính lúp che mất một bên
+       nên hai mắt dõi theo con trỏ trông lệch hẳn.
+       Bảng màu giữ đúng bộ linh vật cũ. -->
+  <svg viewBox="0 0 120 112" width="120" height="112" aria-hidden="true">
+    <defs>
+      <linearGradient id="jobiSkin" x1="20" y1="20" x2="100" y2="120" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#1D4ED8"/>
+        <stop offset="1" stop-color="#60A5FA"/>
+      </linearGradient>
+      <radialGradient id="jobiShade">
+        <stop offset="0" stop-color="#0B1220" stop-opacity=".2"/>
+        <stop offset="1" stop-color="#0B1220" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <ellipse class="rb-shadow" cx="60" cy="105" rx="26" ry="4.6" fill="url(#jobiShade)"/>
+
+    <!-- .rb-scene nhận cú nảy khi bị chọc, .rb-float nhận nhịp trôi lên xuống.
+         Tách hai thẻ vì cả hai đều là transform, chung một thẻ là đè nhau. -->
+    <g #scene class="rb-scene">
+      <g class="rb-float">
+
+        <!-- Một nét duy nhất làm vai, hai đầu nét là hai bàn tay. Nét vồng lên
+             ở giữa nên khúc đó nằm lọt sau đầu, chỉ còn hai vai trồi ra hai
+             bên — thành ra có thân mà thân bị che, khỏi phải vẽ cả cái thân.
+             Vẽ TRƯỚC nhóm đầu thì đầu mới đè lên được. -->
+        <g class="rb-arms">
+          <path class="rb-shoulders" d="M24 85 Q60 97 96 85" fill="none"
+                stroke="#1E40AF" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="22" cy="84" r="8.5" fill="#1E40AF"/>
+          <circle cx="98" cy="84" r="8.5" fill="#1E40AF"/>
+        </g>
+
+        <!-- Cả đầu nghiêng nhẹ theo con trỏ. JS đặt rotate lên nhóm này, tâm
+             xoay ở chân cổ nên đầu đổ người chứ không xoay tại chỗ. -->
+        <g #head class="rb-head">
+
+          <!-- Ngoài loé khi bị chọc, trong nhấp nháy đều — lại là chuyện hai
+               thứ cùng ghi vào transform nên phải tách tầng. -->
+          <g class="rb-spark">
+            <g class="rb-twinkle">
+              <path d="M60 1c.332 4.011 1.991 5.67 6 6-4.011.332-5.67 1.991-6 6-.332-4.011-1.991-5.67-6-6 4.011-.332 5.67-1.991 6-6Z"
+                    fill="#1E40AF"/>
+            </g>
+          </g>
+          <path d="M60 21v-7" stroke="#1E40AF" stroke-width="3.4" stroke-linecap="round"/>
+
+          <rect x="9" y="46" width="9" height="18" rx="3.5" fill="#1E40AF"/>
+          <rect x="102" y="46" width="9" height="18" rx="3.5" fill="#1E40AF"/>
+          <rect x="48" y="17" width="24" height="8" rx="3" fill="#1E40AF"/>
+
+          <rect x="18" y="20" width="84" height="68" rx="26" fill="url(#jobiSkin)"/>
+          <path d="M33 32h22" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>
+
+          <rect x="30" y="30.6" width="60" height="46" rx="17" fill="#D3DFEE"/>
+          <rect x="30" y="32" width="60" height="46" rx="17" fill="#F1F6FE"/>
+
+          <!-- Ba tầng lồng nhau, mỗi tầng một thứ điều khiển, vì cả ba đều ghi
+               vào transform: ngoài cùng dõi theo con trỏ (JS), giữa là nhịp
+               chớp mắt tự động (CSS), trong cùng là cú chớp khi bị chọc (CSS). -->
+          <g #eyeLeft class="rb-eye">
+            <g class="rb-blink">
+              <g class="rb-lid">
+                <circle cx="47" cy="51" r="8.2" fill="#101B2E"/>
+                <circle cx="49.4" cy="48.2" r="2.9" fill="#fff"/>
+                <circle cx="44.4" cy="54" r="1.45" fill="#fff" fill-opacity=".7"/>
+              </g>
+            </g>
+          </g>
+
+          <g #eyeRight class="rb-eye">
+            <g class="rb-blink">
+              <g class="rb-lid">
+                <circle cx="73" cy="51" r="8.2" fill="#101B2E"/>
+                <circle cx="75.4" cy="48.2" r="2.9" fill="#fff"/>
+                <circle cx="70.4" cy="54" r="1.45" fill="#fff" fill-opacity=".7"/>
+              </g>
+            </g>
+          </g>
+
+          <ellipse class="rb-cheek" cx="36" cy="65" rx="5" ry="3.1" fill="#2563EB" fill-opacity=".38"/>
+          <ellipse class="rb-cheek" cx="84" cy="65" rx="5" ry="3.1" fill="#2563EB" fill-opacity=".38"/>
+
+          <!-- Bị chọc thì cười to hơn. -->
+          <path [attr.d]="booping ? 'M50 63q10 9 20 0' : 'M52 65q8 6 16 0'"
+                stroke="#101B2E" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </g>
+
+      </g>
+    </g>
+  </svg>
+</button>

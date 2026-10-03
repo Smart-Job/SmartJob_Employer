@@ -1,3 +1,16 @@
+@use './styles/tokens' as *;
+@use './styles/forms';
+@use './styles/post-ui';
+
+// Bề ngang thanh menu phải đổi được LÚC CHẠY (bấm nút thu gọn), mà biến SCSS
+// thì cố định lúc biên dịch — nên đưa ra biến CSS. Thanh menu ghi lại
+// --sidebar-w mỗi lần thu/mở, trang nội dung và footer cứ thế ăn theo.
+:root {
+  --sidebar-expanded: #{$sidebar-width};
+  --sidebar-collapsed: #{$sidebar-width-collapsed};
+  --sidebar-w: var(--sidebar-expanded);
+}
+
 body {
   font-family: "Times New Roman", serif;
 }

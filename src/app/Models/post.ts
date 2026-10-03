@@ -1,0 +1,117 @@
+// Bài đăng tuyển dụng trả về từ employer/posts/search và employer/posts/{id}.
+
+import {Lookup, Province, Ward} from './lookup';
+
+/**
+ * Lấy từ OpenAPI của backend (https://api.phhjob.click/v3/api-docs), schema
+ * EmployerPostResponse / EmployerPostFilterRequest / UpdateEmployerPostStatusRequest
+ * — cả ba đều dùng đúng bốn giá trị này, nên đây là danh sách ĐẦY ĐỦ.
+ *
+ * Chú ý: KHÔNG có trạng thái 'DELETED'. Xoá bài là xoá hẳn, không phải đổi
+ * trạng thái, nên không có đường lấy lại. Muốn ẩn bài mà vẫn giữ dữ liệu thì
+ * chuyển sang CLOSED bằng postService.updateStatus().
+ */
+export const POST_STATUSES = ['DRAFT', 'ACTIVE', 'CLOSED', 'EXPIRED'] as const;
+
+export type PostStatus = typeof POST_STATUSES[number];
+
+/** Cách tính lương. RANGE dùng min/max, FIXED dùng amount, NEGOTIABLE bỏ trống cả ba. */
+export type SalaryMode = 'NEGOTIABLE' | 'RANGE' | 'FIXED';
+
+/** Lương tính cho một người hay cho cả nhóm. */
+export type SalaryTarget = 'PERSON' | 'GROUP';
+
+/** EmployerSalaryResponse. */
+export interface PostSalaryResponse {
+  id?: number;
+  min?: number;
+  max?: number;
+  amount?: number;
+  currency?: string;
+  period?: string;
+  salaryMode?: SalaryMode;
+  salaryTarget?: SalaryTarget;
+}
+
+/** AddressResponse — khác PostLocation của request: ward/province là object, không phải mã. */
+export interface PostAddressResponse {
+  id?: number;
+  detailAddress?: string;
+  longitude?: number;
+  latitude?: number;
+  ward?: Ward;
+  province?: Province;
+}
+
+/** EmployerPostCompanyResponse. */
+export interface PostCompanyResponse {
+  id?: number;
+  name?: string;
+  tradeName?: string;
+  logoUrl?: string;
+  verificationStatus?: 'NOT_SUBMITTED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
+}
+
+/**
+ * Một bài đăng. Tên trường khớp schema EmployerPostResponse.
+ *
+ * Schema không khai `required` cho trường nào cả, nên tất cả đều để tuỳ chọn và
+ * màn hình phải tự chịu được khi thiếu. Riêng `id` thì bắt buộc — không có nó
+ * thì không gọi được API xoá hay sửa.
+ *
+ * Mỗi trường mã (`...Code`) đều có một object `LookupValueResponse` đi kèm để
+ * lấy tên hiển thị: `jobPositionCode` ↔ `jobPosition.name`.
+ */
+export interface PostSummary {
+  id: number;
+  employerId?: number;
+  company?: PostCompanyResponse;
+  location?: PostAddressResponse;
+
+  title?: string;
+  workType?: string;
+  jobType?: string;
+  description?: string;
+  salary?: PostSalaryResponse;
+  positions?: number;
+
+  minExperience?: number;
+  maxExperience?: number;
+  experienceLevelCode?: string;
+  experienceLevel?: Lookup;
+
+  skillCodes?: string[];
+  skills?: Lookup[];
+  benefitCodes?: string[];
+  benefits?: Lookup[];
+
+  jobPositionCode?: string;
+  jobPosition?: Lookup;
+
+  receiveNotifyNewApplication?: boolean;
+  showContactInformation?: boolean;
+
+  /** Cả ba đều là date-time ISO, không phải date trơn. */
+  activeDate?: string;
+  expireDate?: string;
+  createdAt?: string;
+  /** Tên là lastModifiedAt, KHÔNG phải updatedAt. */
+  lastModifiedAt?: string;
+
+  status?: PostStatus;
+}
+
+/**
+ * Vỏ phân trang của Spring. API trả nguyên cả `pageable`, `sort`... nhưng màn
+ * hình chỉ cần mấy trường dưới đây.
+ */
+export interface PageResult<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+  empty: boolean;
+}

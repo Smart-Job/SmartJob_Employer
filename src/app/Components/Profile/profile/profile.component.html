@@ -1,0 +1,114 @@
+<app-menu></app-menu>
+
+<main class="profile-page">
+  <div class="profile-wrap">
+
+    <header class="page-head">
+      <h1>{{ 'profile.title' | translate }}</h1>
+      <p>{{ 'profile.subtitle' | translate }}</p>
+    </header>
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="load-failed" *ngIf="failed && !loading">
+      <span>{{ 'profile.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="load()">
+        {{ 'profile.retry' | translate }}
+      </button>
+    </div>
+
+    <div class="profile-layout" *ngIf="profile && !loading">
+
+      <!-- Thẻ tóm tắt bên trái -->
+      <aside class="card summary">
+        <span class="avatar">{{ initials }}</span>
+        <b class="summary-name">{{ profile.fullName }}</b>
+        <span class="summary-mail">{{ profile.email }}</span>
+        <span class="tag tag--role">{{ profile.role }}</span>
+      </aside>
+
+      <div class="profile-main">
+
+        <!-- Thông tin tài khoản, chỉ xem -->
+        <section class="card">
+          <header class="card-head">
+            <h2>{{ 'profile.account' | translate }}</h2>
+            <p>{{ 'profile.accountSub' | translate }}</p>
+          </header>
+
+          <dl class="info">
+            <div class="info-row">
+              <dt>{{ 'profile.fullName' | translate }}</dt>
+              <dd>{{ profile.fullName }}</dd>
+            </div>
+
+            <div class="info-row">
+              <dt>{{ 'profile.email' | translate }}</dt>
+              <dd>
+                {{ profile.email }}
+                <span class="tag" [class.tag--warn]="!profile.emailVerified">
+                  {{ (profile.emailVerified ? 'profile.verified' : 'profile.unverified') | translate }}
+                </span>
+              </dd>
+            </div>
+
+            <div class="info-row">
+              <dt>{{ 'profile.status' | translate }}</dt>
+              <dd>
+                <span class="tag" [class.tag--warn]="!profile.active">
+                  {{ (profile.active ? 'profile.active' : 'profile.inactive') | translate }}
+                </span>
+              </dd>
+            </div>
+          </dl>
+
+          <p class="hint">{{ 'profile.readOnlyNote' | translate }}</p>
+        </section>
+
+        <!-- Đổi mật khẩu -->
+        <section class="card">
+          <header class="card-head">
+            <h2>{{ 'profile.password' | translate }}</h2>
+            <p>{{ 'profile.passwordSub' | translate }}</p>
+          </header>
+
+          <div class="field-grid">
+            <div class="field field--full">
+              <label for="currentPassword">{{ 'profile.currentPassword' | translate }}</label>
+              <input type="password" id="currentPassword" name="currentPassword"
+                     autocomplete="current-password" [(ngModel)]="currentPassword"/>
+            </div>
+
+            <div class="field">
+              <label for="newPassword">{{ 'profile.newPassword' | translate }}</label>
+              <input type="password" id="newPassword" name="newPassword"
+                     autocomplete="new-password" [(ngModel)]="newPassword"/>
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">{{ 'profile.confirmPassword' | translate }}</label>
+              <input type="password" id="confirmPassword" name="confirmPassword"
+                     autocomplete="new-password" [(ngModel)]="confirmPassword"/>
+            </div>
+
+            <div class="field field--full">
+              <p class="hint" [class.is-error]="passwordError">
+                {{ (passwordError || 'profile.passwordHint') | translate: {min: minPassword} }}
+              </p>
+            </div>
+          </div>
+
+          <div class="panel-foot">
+            <button type="button" class="btn-primary"
+                    [disabled]="!canChangePassword"
+                    (click)="onChangePassword()">
+              <span>{{ (savingPassword ? 'profile.saving' : 'profile.changePassword') | translate }}</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+</main>

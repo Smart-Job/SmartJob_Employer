@@ -1,28 +1,62 @@
-<header class="site-header">
+<header class="site-header" [class.is-collapsed]="collapsed">
   <div class="header-inner">
 
-    <a href="/home" class="brand" aria-label="SmartJob">
-      <img src="assets/logo/smartjob-logo.svg" alt="SmartJob"/>
-      <span class="brand-tag">{{ 'common.appSuffix' | translate }}</span>
-    </a>
+    <div class="header-top">
+      <app-mascot class="header-mascot" [size]="52"></app-mascot>
 
-    <nav class="main-nav" [attr.aria-label]="'menu.home' | translate">
+      <a href="/update-company-info" class="brand" aria-label="SmartJob">
+        <!-- Thu gọn thì đổi hẳn sang logo vuông. Ép logo chữ (196x44) vào một
+             ô nhỏ chỉ khiến nó bé đến mức không đọc được. -->
+        <img alt="SmartJob"
+             [src]="collapsed ? 'assets/logo/smartjob-icon.svg' : 'assets/logo/smartjob-logo.svg'"/>
+        <span class="brand-tag">{{ 'common.appSuffix' | translate }}</span>
+      </a>
+
+      <app-language-switcher></app-language-switcher>
+
+      <button type="button" class="header-toggle" (click)="toggleCollapsed()"
+              [attr.aria-expanded]="!collapsed"
+              [attr.aria-label]="(collapsed ? 'menu.expand' : 'menu.collapse') | translate"
+              [attr.title]="(collapsed ? 'menu.expand' : 'menu.collapse') | translate">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="14" height="12" rx="2.5"/>
+          <path d="M8 4v12"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="main-nav" [attr.aria-label]="'menu.mainNav' | translate">
       <ul>
         <li class="nav-item" *ngFor="let item of menu">
-          <button type="button" class="nav-link" (click)="onClickMenu(item)">
-            <span>{{ item.name }}</span>
-            <svg *ngIf="item.children && item.children.length > 0" class="nav-caret"
+          <!-- Chưa có route và cũng không có menu con thì khoá nút lại, để mục
+               đó nhìn ra ngay là chưa làm xong chứ không phải bấm bị hỏng. -->
+          <button type="button" class="nav-link" (click)="onClickMenu(item)"
+                  [class.is-active]="isActive(item)"
+                  [attr.aria-current]="isActive(item) ? 'page' : null"
+                  [attr.title]="collapsed ? (item.labelKey | translate) : null"
+                  [disabled]="!item.path && !item.children?.length">
+            <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path [attr.d]="item.icon"/>
+            </svg>
+            <span class="nav-label">{{ item.labelKey | translate }}</span>
+            <svg *ngIf="item.children?.length" class="nav-caret"
                  viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>
             </svg>
           </button>
 
-          <ul class="submenu" *ngIf="item.children && item.children.length > 0">
+          <!-- Cột dọc thì menu con nằm luôn dưới mục cha và thụt vào, không cần
+               thả xuống khi rê chuột. Dạng ngang mới bật lại kiểu thả xuống. -->
+          <ul class="submenu" *ngIf="item.children?.length">
             <li *ngFor="let child of item.children">
-              <button type="button" class="submenu-link"
+              <button type="button" class="submenu-link" [disabled]="!child.path"
+                      [class.is-active]="isActive(child)"
+                      [attr.aria-current]="isActive(child) ? 'page' : null"
                       (click)="onClickMenu(child); $event.stopPropagation()">
-                {{ child.name }}
+                {{ child.labelKey | translate }}
               </button>
             </li>
           </ul>
@@ -30,36 +64,18 @@
       </ul>
     </nav>
 
-    <div class="header-find">
-      <img class="header-mascot" src="assets/mascot/robot-search.svg"
-           alt="" width="56" height="49" aria-hidden="true"/>
-
-      <form class="header-search" (ngSubmit)="onSearch()" #searchForm="ngForm">
+    <!-- Chỉ còn việc ra/vào tài khoản. Đăng tin đã chuyển thành một mục menu
+         bình thường, không cần nút riêng nữa. -->
+    <div class="header-actions">
+      <a *ngIf="!isLoggedIn()" href="/login" class="header-login">
+        <!-- Phải có icon: thu gọn cột là nhãn bị ẩn, không có icon thì nút
+             thành một viên thuốc rỗng. -->
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="9" cy="9" r="6"/>
-          <path d="m13.5 13.5 3.5 3.5"/>
+          <path d="M7.5 6V4.5A1.5 1.5 0 0 1 9 3h6.5A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V14"/>
+          <path d="M3 10h9m-3-3 3 3-3 3"/>
         </svg>
-        <input type="text" id="searchText" name="searchText" [(ngModel)]="searchText"
-               placeholder="{{ 'common.searchPlaceholder' | translate }}"/>
-      </form>
-    </div>
-
-    <div class="header-actions">
-      <app-language-switcher></app-language-switcher>
-
-      <!-- Hanh dong chinh cua cong doanh nghiep. Thay href bang route dang tin
-           khi man hinh do co san. -->
-      <a href="/register" class="header-post">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 4.5v11M4.5 10h11"/>
-        </svg>
-        <span>{{ 'menu.postJob' | translate }}</span>
-      </a>
-
-      <a *ngIf="!isLoggedIn()" href="/login" class="header-login">
-        {{ 'menu.login' | translate }}
+        <span class="action-label">{{ 'menu.login' | translate }}</span>
       </a>
 
       <button *ngIf="isLoggedIn()" type="button" class="header-logout" (click)="onLogOut()">
@@ -68,7 +84,7 @@
           <path d="M12.5 6V4.5a1.5 1.5 0 0 0-1.5-1.5H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H11a1.5 1.5 0 0 0 1.5-1.5V14"/>
           <path d="M8 10h9m-3-3 3 3-3 3"/>
         </svg>
-        <span>{{ 'menu.logout' | translate }}</span>
+        <span class="action-label">{{ 'menu.logout' | translate }}</span>
       </button>
     </div>
 

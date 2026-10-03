@@ -1,0 +1,65 @@
+<div class="date-picker">
+
+  <button type="button" class="date-trigger" (click)="toggle($event)"
+          [class.is-open]="open"
+          [class.is-empty]="!value"
+          [attr.aria-expanded]="open">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4.5" width="14" height="13" rx="2.5"/>
+      <path d="M3 8.5h14M7 4.5v-2M13 4.5v-2"/>
+    </svg>
+    <span>{{ label }}</span>
+  </button>
+
+  <div class="date-panel" *ngIf="open">
+
+    <header class="date-head">
+      <button type="button" class="date-nav" (click)="shiftMonth(-1, $event)"
+              [attr.aria-label]="'datePicker.prevMonth' | translate">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5"/>
+        </svg>
+      </button>
+
+      <span class="date-month">{{ monthLabel }}</span>
+
+      <button type="button" class="date-nav" (click)="shiftMonth(1, $event)"
+              [attr.aria-label]="'datePicker.nextMonth' | translate">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 3.5 4.5 4.5L6 12.5"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="date-grid" role="grid">
+      <span class="date-weekday" *ngFor="let name of weekdays">{{ name }}</span>
+
+      <!-- Ô không có `key` là ô đệm cho khớp thứ trong tuần, vẽ rỗng. -->
+      <ng-container *ngFor="let cell of cells">
+        <span class="date-pad" *ngIf="!cell.key"></span>
+
+        <button *ngIf="cell.key" type="button" class="date-day"
+                [class.is-picked]="cell.key === value"
+                [class.is-today]="cell.today"
+                [disabled]="cell.disabled"
+                [attr.aria-current]="cell.today ? 'date' : null"
+                (click)="choose(cell)">
+          {{ cell.day }}
+        </button>
+      </ng-container>
+    </div>
+
+    <footer class="date-foot">
+      <button type="button" class="date-link" (click)="goToday($event)">
+        {{ 'datePicker.today' | translate }}
+      </button>
+      <button type="button" class="date-link" (click)="clear($event)" *ngIf="value">
+        {{ 'datePicker.clear' | translate }}
+      </button>
+    </footer>
+
+  </div>
+</div>

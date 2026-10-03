@@ -1,0 +1,213 @@
+@use '../../../../styles/tokens' as *;
+
+.date-picker {
+  position: relative;
+  font-family: $sans;
+}
+
+/* ---------- Nút bấm ---------- */
+
+// Dáng khớp với các ô nhập khác trong biểu mẫu (xem styles/_forms.scss (toàn cục)) để
+// nó đứng cùng hàng với ô text mà không lệch.
+.date-trigger {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  color: $ink;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+  }
+
+  &:hover {
+    border-color: $line-hover;
+  }
+
+  &.is-open,
+  &:focus-visible {
+    outline: none;
+    background-color: #fff;
+    border-color: $brand;
+    box-shadow: 0 0 0 3px rgba($brand, .18);
+  }
+
+  // Chưa chọn thì chữ mờ như placeholder của ô nhập thường.
+  &.is-empty span {
+    color: $faint;
+  }
+}
+
+/* ---------- Bảng lịch ---------- */
+
+.date-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 288px;
+  padding: 12px;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba($ink, .07), 0 16px 40px rgba($ink, .12);
+}
+
+.date-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.date-month {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: $ink;
+}
+
+.date-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+}
+
+// Bảy cột đều nhau cho cả hàng tên thứ lẫn hàng ngày.
+.date-grid {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.date-weekday {
+  padding: 4px 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: capitalize;
+  color: $muted;
+}
+
+.date-pad {
+  display: block;
+}
+
+.date-day {
+  aspect-ratio: 1;
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $ink;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover:not(:disabled):not(.is-picked) {
+    background-color: $tint;
+  }
+
+  &:disabled {
+    color: $faint;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+
+  // Hôm nay: chỉ khoanh viền, nhường nền đặc cho ngày đang chọn.
+  &.is-today:not(.is-picked) {
+    color: $brand-deep;
+    box-shadow: inset 0 0 0 1px $brand;
+  }
+
+  &.is-picked {
+    color: #fff;
+    background-color: $brand;
+  }
+}
+
+/* ---------- Chân bảng ---------- */
+
+.date-foot {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid $line;
+}
+
+.date-link {
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:hover {
+    color: $brand-deep;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-trigger,
+  .date-nav,
+  .date-day,
+  .date-link {
+    transition: none;
+  }
+}

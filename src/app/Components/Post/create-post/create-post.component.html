@@ -1,0 +1,317 @@
+<app-menu></app-menu>
+
+<main class="post-page">
+
+  <!-- Chỉ chế độ sửa mới phải chờ tải bài về; tạo mới thì vào form luôn. -->
+  <div class="post-form" *ngIf="loading">
+    <p class="empty">{{ 'common.loading' | translate }}</p>
+  </div>
+
+  <div class="post-form load-failed" *ngIf="loadFailed">
+    <span>{{ 'post.loadFailed' | translate }}</span>
+    <button type="button" class="btn-ghost" (click)="loadPost(postId!)">
+      {{ 'post.retry' | translate }}
+    </button>
+  </div>
+
+  <form class="post-form" (ngSubmit)="OnSubmit()" #postForm="ngForm"
+        *ngIf="!loading && !loadFailed">
+
+    <header class="page-head">
+      <h1>{{ (isEdit ? 'post.editTitle' : 'post.pageTitle') | translate }}</h1>
+      <p>{{ (isEdit ? 'post.editSub' : 'post.pageSub') | translate }}</p>
+    </header>
+
+    <!-- Sửa bài thì nói rõ trạng thái sẽ không bị đổi, vì form này không có ô
+         chọn trạng thái — việc đó nằm ở nút Đóng/Mở lại trên trang chi tiết. -->
+    <p class="status-note" *ngIf="isEdit">
+      <span class="badge" [ngClass]="'badge--' + status">
+        {{ 'postList.status.' + status | translate }}
+      </span>
+      <span>{{ 'post.statusKept' | translate }}</span>
+    </p>
+
+    <!-- ---------- 1. Thông tin chung ---------- -->
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'post.general' | translate }}</h2>
+        <p>{{ 'post.generalSub' | translate }}</p>
+      </header>
+
+      <div class="field-grid">
+        <div class="field field--full">
+          <label for="title">{{ 'post.title' | translate }}</label>
+          <input type="text" id="title" name="title" [(ngModel)]="title" maxlength="200"
+                 placeholder="{{ 'post.titlePlaceholder' | translate }}" required/>
+        </div>
+
+        <div class="field">
+          <label for="jobPositionCode">{{ 'post.jobPosition' | translate }}</label>
+          <select id="jobPositionCode" name="jobPositionCode" [(ngModel)]="jobPositionCode">
+            <option value="">{{ 'post.choose' | translate }}</option>
+            <option *ngFor="let item of jobPositions" [value]="item.code">{{ item.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="positions">{{ 'post.positions' | translate }}</label>
+          <input type="number" id="positions" name="positions" min="1"
+                 [(ngModel)]="positions" placeholder="3"/>
+        </div>
+
+        <div class="field">
+          <label for="workType">{{ 'post.workType' | translate }}</label>
+          <select id="workType" name="workType" [(ngModel)]="workType">
+            <option *ngFor="let code of workTypes" [value]="code">
+              {{ 'post.opt.' + code | translate }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="jobType">{{ 'post.jobType' | translate }}</label>
+          <select id="jobType" name="jobType" [(ngModel)]="jobType">
+            <option *ngFor="let code of jobTypes" [value]="code">
+              {{ 'post.opt.' + code | translate }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field field--full">
+          <label for="description">{{ 'post.description' | translate }}</label>
+          <textarea id="description" name="description" rows="6" maxlength="10000"
+                    [(ngModel)]="description"></textarea>
+          <p class="hint">{{ 'post.descriptionHint' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 2. Mức lương ---------- -->
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'post.salary' | translate }}</h2>
+        <p>{{ 'post.salarySub' | translate }}</p>
+      </header>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="salaryMode">{{ 'post.salaryMode' | translate }}</label>
+          <select id="salaryMode" name="salaryMode" [(ngModel)]="salaryMode">
+            <option *ngFor="let code of salaryModes" [value]="code">
+              {{ 'post.opt.' + code | translate }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="salaryTarget">{{ 'post.salaryTarget' | translate }}</label>
+          <select id="salaryTarget" name="salaryTarget" [(ngModel)]="salaryTarget">
+            <option *ngFor="let code of salaryTargets" [value]="code">
+              {{ 'post.opt.' + code | translate }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Ba kiểu lương, ba bộ ô khác nhau: khoảng thì hai đầu, cố định thì một
+             con số, thương lượng thì không có ô nào. -->
+        <ng-container *ngIf="salaryMode === 'RANGE'">
+          <div class="field">
+            <label for="salaryMin">{{ 'post.salaryMin' | translate }}</label>
+            <input type="number" id="salaryMin" name="salaryMin" min="0"
+                   [(ngModel)]="salaryMin" placeholder="8000000"/>
+          </div>
+
+          <div class="field">
+            <label for="salaryMax">{{ 'post.salaryMax' | translate }}</label>
+            <input type="number" id="salaryMax" name="salaryMax" min="0"
+                   [(ngModel)]="salaryMax" placeholder="15000000"/>
+          </div>
+        </ng-container>
+
+        <div class="field" *ngIf="salaryMode === 'FIXED'">
+          <label for="salaryAmount">{{ 'post.salaryAmount' | translate }}</label>
+          <input type="number" id="salaryAmount" name="salaryAmount" min="0"
+                 [(ngModel)]="salaryAmount" placeholder="12000000"/>
+        </div>
+
+        <div class="field field--full" *ngIf="salaryMode === 'NEGOTIABLE'">
+          <p class="hint">{{ 'post.negotiableHint' | translate }}</p>
+        </div>
+
+        <div class="field">
+          <label for="currency">{{ 'post.currency' | translate }}</label>
+          <!-- Backend nhận chuỗi tối đa 10 ký tự chứ không phải danh mục cố định. -->
+          <input type="text" id="currency" name="currency" maxlength="10"
+                 [(ngModel)]="currency" placeholder="VND"/>
+        </div>
+
+        <div class="field">
+          <label for="salaryPeriod">{{ 'post.salaryPeriod' | translate }}</label>
+          <select id="salaryPeriod" name="salaryPeriod" [(ngModel)]="salaryPeriod">
+            <option *ngFor="let code of salaryPeriods" [value]="code">
+              {{ 'post.opt.' + code | translate }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 3. Yêu cầu ứng viên ---------- -->
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'post.requirement' | translate }}</h2>
+        <p>{{ 'post.requirementSub' | translate }}</p>
+      </header>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="experienceLevelCode">{{ 'post.experienceLevel' | translate }}</label>
+          <select id="experienceLevelCode" name="experienceLevelCode" [(ngModel)]="experienceLevelCode">
+            <option value="">{{ 'post.choose' | translate }}</option>
+            <option *ngFor="let item of experienceLevels" [value]="item.code">{{ item.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="minExperience">{{ 'post.experienceYears' | translate }}</label>
+          <div class="pair">
+            <input type="number" id="minExperience" name="minExperience" min="0"
+                   [(ngModel)]="minExperience" placeholder="{{ 'post.from' | translate }}"/>
+            <input type="number" id="maxExperience" name="maxExperience" min="0"
+                   [(ngModel)]="maxExperience" placeholder="{{ 'post.to' | translate }}"/>
+          </div>
+        </div>
+
+        <!-- Chọn nhiều: danh mục ít mục nên dùng chip bấm chọn, dễ nhìn hơn
+             <select multiple> và không phải giữ Ctrl. -->
+        <div class="field field--full">
+          <span class="field-label">{{ 'post.skills' | translate }}</span>
+          <div class="chips" *ngIf="skills.length; else noSkills">
+            <button type="button" class="chip" *ngFor="let item of skills"
+                    [class.is-on]="isChosen(skillCodes, item.code)"
+                    [attr.aria-pressed]="isChosen(skillCodes, item.code)"
+                    (click)="skillCodes = toggleCode(skillCodes, item.code)">
+              {{ item.name }}
+            </button>
+          </div>
+          <ng-template #noSkills>
+            <p class="empty">{{ 'post.noLookup' | translate }}</p>
+          </ng-template>
+        </div>
+
+        <div class="field field--full">
+          <span class="field-label">{{ 'post.benefits' | translate }}</span>
+          <div class="chips" *ngIf="benefits.length; else noBenefits">
+            <button type="button" class="chip" *ngFor="let item of benefits"
+                    [class.is-on]="isChosen(benefitCodes, item.code)"
+                    [attr.aria-pressed]="isChosen(benefitCodes, item.code)"
+                    (click)="benefitCodes = toggleCode(benefitCodes, item.code)">
+              {{ item.name }}
+            </button>
+          </div>
+          <ng-template #noBenefits>
+            <p class="empty">{{ 'post.noLookup' | translate }}</p>
+          </ng-template>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 4. Nơi làm việc ---------- -->
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'post.place' | translate }}</h2>
+        <p>{{ 'post.placeSub' | translate }}</p>
+      </header>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="provinceCode">{{ 'post.province' | translate }}</label>
+          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                  (ngModelChange)="onProvinceChange()">
+            <option [ngValue]="null">{{ 'post.choose' | translate }}</option>
+            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="wardCode">{{ 'post.ward' | translate }}</label>
+          <!-- Chưa chọn tỉnh thì khoá lại: gọi API phường với mã tỉnh rỗng
+               backend trả 400 chứ không trả mảng rỗng. -->
+          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                  [disabled]="!provinceCode || loadingWards">
+            <option [ngValue]="null">{{ 'post.choose' | translate }}</option>
+            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
+          <p class="hint" *ngIf="!provinceCode">{{ 'post.wardHint' | translate }}</p>
+          <p class="hint" *ngIf="loadingWards">{{ 'common.loading' | translate }}</p>
+        </div>
+
+        <div class="field field--full">
+          <label for="detailAddress">{{ 'post.detailAddress' | translate }}</label>
+          <input type="text" id="detailAddress" name="detailAddress" maxlength="255"
+                 [(ngModel)]="detailAddress" placeholder="123 Nguyễn Trãi"/>
+        </div>
+
+        <div class="field field--full">
+          <label for="latitude">{{ 'post.coordinates' | translate }}</label>
+          <div class="pair">
+            <input type="number" step="any" id="latitude" name="latitude"
+                   [(ngModel)]="latitude" placeholder="{{ 'post.latitude' | translate }}"/>
+            <input type="number" step="any" id="longitude" name="longitude"
+                   [(ngModel)]="longitude" placeholder="{{ 'post.longitude' | translate }}"/>
+          </div>
+          <p class="hint">{{ 'post.coordinatesHint' | translate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 5. Hạn nộp và tuỳ chọn ---------- -->
+    <section class="card">
+      <header class="card-head">
+        <h2>{{ 'post.options' | translate }}</h2>
+        <p>{{ 'post.optionsSub' | translate }}</p>
+      </header>
+
+      <div class="field-grid">
+        <div class="field">
+          <span class="field-label">{{ 'post.expireDate' | translate }}</span>
+          <app-date-picker [(value)]="expireDate" [min]="expireMin"
+                           [placeholder]="'post.expireDatePlaceholder' | translate"></app-date-picker>
+          <p class="hint">{{ 'post.expireDateHint' | translate }}</p>
+        </div>
+
+        <div class="field field--full">
+          <label class="check">
+            <input type="checkbox" name="receiveNotifyNewApplication"
+                   [(ngModel)]="receiveNotifyNewApplication"/>
+            <span>{{ 'post.notifyNewApplication' | translate }}</span>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" name="showContactInformation"
+                   [(ngModel)]="showContactInformation"/>
+            <span>{{ 'post.showContact' | translate }}</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Biểu mẫu dài, nút lưu dính đáy màn hình để không phải cuộn xuống cuối. -->
+    <div class="form-actions">
+      <p>{{ (isEdit ? 'post.editHint' : 'post.saveHint') | translate }}</p>
+      <div class="action-row">
+        <button type="button" class="btn-ghost" [disabled]="saving" (click)="cancel()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          <span>{{ (saving ? 'post.saving' : (isEdit ? 'post.update' : 'post.save')) | translate }}</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </form>
+</main>
