@@ -103,15 +103,25 @@ export class UserService {
     return this.http.put<ResponseBackend>(this.apiUrl, changeUserData, { headers: buildHeaders(this.idToken) });
   }
 
-  changePassword(oldPassword: string, newPassword: string, confirmPassword: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'user/change-password';
+  /**
+   * Đổi mật khẩu — POST auth/change-password.
+   *
+   * Ba thứ đều đã sai so với OpenAPI và đã sửa theo schema ChangePasswordRequest:
+   * đường dẫn không phải 'user/change-password', phương thức là POST chứ không
+   * phải PUT, và trường mật khẩu cũ tên là `currentPassword` chứ không phải
+   * `oldPassword` — gửi sai tên thì backend đọc ra rỗng và báo sai mật khẩu.
+   *
+   * newPassword tối đa 50 ký tự.
+   */
+  changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'auth/change-password';
     this.idToken = this.tokenService.getToken();
     const changePasswordData = {
-      oldPassword: oldPassword,
+      currentPassword: currentPassword,
       newPassword: newPassword,
       confirmPassword: confirmPassword
     };
-    return this.http.put<ResponseBackend>(this.apiUrl, changePasswordData, { headers: buildHeaders(this.idToken) });
+    return this.http.post<ResponseBackend>(this.apiUrl, changePasswordData, { headers: buildHeaders(this.idToken) });
   }
 
   getMe(): Observable<ResponseBackend> {

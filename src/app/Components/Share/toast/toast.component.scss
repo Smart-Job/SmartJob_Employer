@@ -44,7 +44,10 @@ $info-shadow: rgba($brand-deep, .34);
   gap: 12px;
   max-height: calc(100vh - 100px);
   overflow: hidden;
-  font-family: $sans;
+  // Cố ý KHÔNG dùng Be Vietnam Pro như phần còn lại của ứng dụng. Thông báo là
+  // chữ nhỏ, hiện chớp nhoáng rồi biến mất; font hệ thống đọc gọn hơn ở cỡ đó và
+  // không phải chờ tải. Giống hệt quyết định bên cổng ứng viên.
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
   // Ca khung khong chan chuot, chi tung thong bao moi nhan.
   pointer-events: none;
 }

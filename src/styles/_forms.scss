@@ -166,6 +166,57 @@ textarea {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* ---------- Chip bấm chọn ---------- */
+
+// Danh mục ít mục thì bày hết ra thành chip: nhìn thấy ngay đang chọn những gì,
+// và không bắt người dùng giữ Ctrl như <select multiple>.
+//
+// Để ở đây chứ không để trong component: màn đăng tin và màn hồ sơ doanh nghiệp
+// đều dùng, mà Angular nhét toàn bộ SCSS của component vào CSS của riêng
+// component đó — để trong một bên thì bên kia không thấy, để cả hai bên thì hai
+// bản dễ trôi lệch nhau.
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: $muted;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(.is-on) {
+    color: $ink;
+    border-color: $line-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  // Đang chọn: nền đặc theo màu thương hiệu, khác hẳn trạng thái rê chuột.
+  &.is-on {
+    color: #fff;
+    background-color: $brand;
+    border-color: $brand;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}
+
 /* ---------- Ô đánh dấu ---------- */
 
 .check {
@@ -289,6 +340,28 @@ textarea {
   &:focus-visible {
     outline: 2px solid $brand-deep;
     outline-offset: 2px;
+  }
+}
+
+// .btn-ghost và .btn-danger đã có trạng thái khoá từ lâu, riêng .btn-primary thì
+// chưa — nên nút chính lúc bị khoá vẫn xanh đặc, vẫn đổ bóng, vẫn sáng lên khi
+// rê chuột, y hệt lúc bấm được. Hạ đục đi và tắt mọi phản ứng rê chuột.
+.btn-primary:disabled {
+  opacity: .55;
+  cursor: default;
+  box-shadow: none;
+
+  &:hover {
+    filter: none;
+    box-shadow: none;
+
+    svg {
+      transform: none;
+    }
+  }
+
+  &:active {
+    transform: none;
   }
 }
 

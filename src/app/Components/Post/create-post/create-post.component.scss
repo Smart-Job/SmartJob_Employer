@@ -58,45 +58,6 @@
 
 /* ---------- Chọn nhiều bằng chip ---------- */
 
-// Kỹ năng và phúc lợi chỉ có vài mục nên bày hết ra thành chip bấm chọn:
-// nhìn thấy ngay đang chọn những gì, và không bắt người dùng giữ Ctrl như
-// <select multiple>.
-.chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.chip {
-  padding: 8px 14px;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: $muted;
-  background-color: $field;
-  border: 1px solid $line;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: color .15s, background-color .15s, border-color .15s;
-
-  &:hover:not(.is-on) {
-    color: $ink;
-    border-color: $line-hover;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $brand;
-    outline-offset: 1px;
-  }
-
-  // Đang chọn: nền đặc theo màu thương hiệu, khác hẳn trạng thái rê chuột.
-  &.is-on {
-    color: #fff;
-    background-color: $brand;
-    border-color: $brand;
-  }
-}
-
 /* ---------- Màn hẹp ---------- */
 
 @media (max-width: 720px) {

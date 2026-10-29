@@ -1,0 +1,376 @@
+<app-menu></app-menu>
+
+<main class="detail-page">
+  <div class="detail-wrap">
+
+    <button type="button" class="back" (click)="goToList()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 8H4m3.5-3.5L4 8l3.5 3.5"/>
+      </svg>
+      <span>{{ 'appDetail.back' | translate }}</span>
+    </button>
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="load-failed" *ngIf="failed && !loading">
+      <span>{{ 'appDetail.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'appDetail.retry' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="!loading && !failed && app">
+
+      <!-- ---------- Đầu trang ---------- -->
+      <header class="who-head">
+        <span class="avatar" aria-hidden="true">{{ initials }}</span>
+
+        <div class="who-text">
+          <h1>{{ app.fullName || ('appList.noName' | translate) }}</h1>
+          <p class="who-meta">
+            <span class="badge" [ngClass]="'app-status--' + app.status">
+              {{ 'appList.status.' + app.status | translate }}
+            </span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <button type="button" class="post-link" *ngIf="app.postId" (click)="goToPost()">
+              {{ app.postTitle || ('appDetail.viewPost' | translate) }}
+            </button>
+            <span class="dot-sep" *ngIf="timeText(app.appliedAt)" aria-hidden="true">·</span>
+            <span *ngIf="timeText(app.appliedAt)">
+              {{ 'appDetail.appliedAt' | translate: {time: timeText(app.appliedAt)} }}
+            </span>
+          </p>
+        </div>
+      </header>
+
+      <!-- ---------- Vạch tiến trình ---------- -->
+      <section class="card track-card">
+        <ol class="track">
+          <li class="step" *ngFor="let name of track; let i = index" [ngClass]="'is-' + stepState(i)">
+            <span class="step-mark" aria-hidden="true"></span>
+            <span class="step-name">{{ 'appList.status.' + name | translate }}</span>
+          </li>
+        </ol>
+
+        <!-- Đơn đã dừng: nói rõ dừng vì sao, vạch ở trên không diễn tả được. -->
+        <p class="track-stop" *ngIf="isClosed">
+          <span class="badge" [ngClass]="'app-status--' + app.status">
+            {{ 'appList.status.' + app.status | translate }}
+          </span>
+          <span *ngIf="app.status === 'REJECTED' && reasonText(app.rejectionReasonCode)">
+            {{ reasonText(app.rejectionReasonCode) }}
+          </span>
+          <span *ngIf="app.status === 'WITHDRAWN' && app.withdrawReason">{{ app.withdrawReason }}</span>
+        </p>
+      </section>
+
+      <!-- ---------- Thao tác ---------- -->
+      <!-- Nút lấy thẳng từ allowedNextStatuses của backend, không tự dựng bảng
+           chuyển trạng thái ở đây. -->
+      <section class="card actions" *ngIf="nextStatuses.length">
+        <!-- moveToLabel chứ không phải moveTo: moveTo là NHÁNH chứa bảy mã
+             trạng thái, một key không thể vừa là chuỗi vừa là nhánh. -->
+        <span class="field-label">{{ 'appDetail.moveToLabel' | translate }}</span>
+        <div class="action-row">
+          <button type="button" *ngFor="let next of nextStatuses"
+                  [class.btn-danger]="next === 'REJECTED'"
+                  [class.btn-ghost]="next !== 'REJECTED'"
+                  [disabled]="saving"
+                  (click)="pickStatus(next)">
+            {{ 'appDetail.moveTo.' + next | translate }}
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- Phỏng vấn ---------- -->
+      <!-- Tách khỏi dãy chuyển trạng thái ở trên: đặt lịch phỏng vấn KHÔNG đổi
+           trạng thái đơn, nó tạo ra một buổi hẹn. Để chung một hàng thì trông
+           như nút thứ năm của cùng một việc. -->
+      <section class="card" *ngIf="!isClosed">
+        <div class="iv-row">
+          <div class="iv-text">
+            <span class="field-label">{{ 'appDetail.interviewTitle' | translate }}</span>
+            <p class="hint">
+              <span *ngIf="app.interviewSummary?.currentRoundNo; else noRound">
+                {{ 'appDetail.interviewAt' | translate:
+                   {no: app.interviewSummary!.currentRoundNo} }}
+              </span>
+              <ng-template #noRound>{{ 'appDetail.noInterview' | translate }}</ng-template>
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-ghost"
+                    *ngIf="app.interviewSummary?.latestInterviewId"
+                    (click)="goToInterview()">
+              {{ 'appDetail.openInterview' | translate }}
+            </button>
+            <button type="button" class="btn-ghost" [disabled]="scheduling"
+                    (click)="openSchedule()">
+              {{ 'appDetail.schedule' | translate }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="columns">
+
+        <!-- ---------- Cột trái: CV ---------- -->
+        <section class="card cv-card">
+          <header class="card-head">
+            <h2>{{ 'appDetail.resume' | translate }}</h2>
+          </header>
+
+          <p class="empty" *ngIf="cvState === 'loading'">{{ 'common.loading' | translate }}</p>
+          <p class="empty" *ngIf="cvState === 'none'">{{ 'appDetail.noResume' | translate }}</p>
+
+          <!-- Tờ A4 thu bằng transform: scale. Chỗ chứa phải tự đặt chiều cao vì
+               scale không trả lại khoảng trống thừa. iframe sandbox rỗng nên nội
+               dung chạy ở origin riêng và không có quyền chạy script. -->
+          <div class="sheet-box" #sheetBox [class.is-hidden]="cvState !== 'ready'"
+               [style.height.px]="sheetHeight">
+            <iframe *ngIf="cvState === 'ready'" class="sheet" sandbox
+                    [srcdoc]="cvHtml"
+                    [style.transform]="'scale(' + cvScale + ')'"
+                    [title]="'appDetail.resume' | translate"></iframe>
+          </div>
+        </section>
+
+        <!-- ---------- Cột phải ---------- -->
+        <div class="side">
+
+          <section class="card">
+            <header class="card-head">
+              <h2>{{ 'appDetail.contact' | translate }}</h2>
+            </header>
+            <dl class="info-grid">
+              <div class="info" *ngIf="app.email">
+                <dt>{{ 'appDetail.email' | translate }}</dt>
+                <dd><a [href]="'mailto:' + app.email">{{ app.email }}</a></dd>
+              </div>
+              <div class="info" *ngIf="app.phone">
+                <dt>{{ 'appDetail.phone' | translate }}</dt>
+                <dd><a [href]="'tel:' + app.phone">{{ app.phone }}</a></dd>
+              </div>
+              <div class="info" *ngIf="app.interviewSummary?.currentRoundNo">
+                <dt>{{ 'appDetail.interviewRound' | translate }}</dt>
+                <dd>{{ 'appList.round' | translate: {no: app.interviewSummary!.currentRoundNo} }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="card" *ngIf="app.coverLetter">
+            <header class="card-head">
+              <h2>{{ 'appDetail.coverLetter' | translate }}</h2>
+            </header>
+            <p class="long-text">{{ app.coverLetter }}</p>
+          </section>
+
+          <!-- ---------- Ghi chú nội bộ ---------- -->
+          <!-- Ứng viên không đọc được những dòng này. Phải nói ra ngay dưới
+               tiêu đề: không ai dám ghi thật lòng khi còn phải đoán xem người
+               mình đang nhận xét có thấy hay không. -->
+          <section class="card">
+            <header class="card-head">
+              <h2>
+                {{ 'appDetail.notesTitle' | translate }}
+                <span class="note-count" *ngIf="notes.length">{{ notes.length }}</span>
+              </h2>
+              <p>{{ 'appDetail.notesPrivate' | translate }}</p>
+            </header>
+
+            <!-- Ô thêm mới nằm trên đầu, cùng chiều với danh sách mới-nhất-trước. -->
+            <div class="note-form">
+              <label class="sr-only" for="newNote">{{ 'appDetail.noteAdd' | translate }}</label>
+              <textarea id="newNote" name="newNote" rows="3" [attr.maxlength]="noteMax"
+                        [(ngModel)]="newNote" [disabled]="noteBusy === 'add'"
+                        placeholder="{{ 'appDetail.notePlaceholder' | translate }}"></textarea>
+              <div class="note-foot">
+                <span class="note-left" *ngIf="newNoteLeft !== null">
+                  {{ 'appDetail.noteLeft' | translate: {left: newNoteLeft} }}
+                </span>
+                <button type="button" class="btn-primary note-send"
+                        [disabled]="!!noteBusy || !canAddNote" (click)="addNote()">
+                  {{ (noteBusy === 'add' ? 'appDetail.saving' : 'appDetail.noteAdd') | translate }}
+                </button>
+              </div>
+            </div>
+
+            <p class="empty" *ngIf="notesState === 'loading'">{{ 'common.loading' | translate }}</p>
+
+            <!-- Lỗi tải phải nói ra, không im lặng như lịch sử: một danh sách
+                 ghi chú trống vì lỗi mạng trông y hệt đơn chưa ai ghi gì. -->
+            <div class="load-failed notes-failed" *ngIf="notesState === 'failed'">
+              <span>{{ 'appDetail.notesFailed' | translate }}</span>
+              <button type="button" class="btn-ghost" (click)="loadNotes()">
+                {{ 'appDetail.retry' | translate }}
+              </button>
+            </div>
+
+            <p class="empty" *ngIf="notesState === 'ready' && !notes.length">
+              {{ 'appDetail.noNotes' | translate }}
+            </p>
+
+            <ul class="note-list" *ngIf="notes.length">
+              <li class="note" *ngFor="let note of notes">
+                <div class="note-head">
+                  <b>{{ note.authorName || ('appDetail.noteSomeone' | translate) }}</b>
+                  <span class="note-when">{{ timeText(note.createdAt) }}</span>
+                  <span class="note-edited" *ngIf="isNoteEdited(note)">
+                    {{ 'appDetail.noteEdited' | translate }}
+                  </span>
+                </div>
+
+                <!-- Sửa ngay tại chỗ, không mở hộp thoại: ghi chú là một đoạn
+                     chữ ngắn, bê nó sang một cửa sổ khác chỉ làm mất ngữ cảnh. -->
+                <ng-container *ngIf="editingId === note.id; else noteBody">
+                  <textarea name="editNote" rows="3" [attr.maxlength]="noteMax"
+                            [(ngModel)]="editNote" [disabled]="noteBusy === 'edit'"
+                            [attr.aria-label]="'appDetail.noteEdit' | translate"></textarea>
+                  <div class="note-foot">
+                    <span class="note-left" *ngIf="editNoteLeft !== null">
+                      {{ 'appDetail.noteLeft' | translate: {left: editNoteLeft} }}
+                    </span>
+                    <div class="note-acts">
+                      <button type="button" class="note-btn" [disabled]="!!noteBusy"
+                              (click)="cancelEditNote()">
+                        {{ 'common.cancel' | translate }}
+                      </button>
+                      <button type="button" class="btn-primary note-send"
+                              [disabled]="!!noteBusy || !canSaveNote" (click)="saveEditNote()">
+                        {{ (noteBusy === 'edit' ? 'appDetail.saving' : 'appDetail.noteSave') | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <ng-template #noteBody>
+                  <p class="long-text note-text">{{ note.content }}</p>
+                  <!-- Hiện cả hai nút trên mọi ghi chú, kể cả của đồng nghiệp:
+                       backend không trả cờ quyền nào, nên ẩn đi là đoán. Đoán
+                       sai theo chiều ẩn thì người ta không sửa nổi ghi chú của
+                       CHÍNH MÌNH và không hiểu vì sao; đoán sai theo chiều hiện
+                       thì chỉ là một lời báo lỗi rõ ràng. -->
+                  <div class="note-acts">
+                    <button type="button" class="note-btn" [disabled]="!!noteBusy"
+                            (click)="startEditNote(note)">
+                      {{ 'appDetail.noteEdit' | translate }}
+                    </button>
+                    <button type="button" class="note-btn is-danger" [disabled]="!!noteBusy"
+                            (click)="askRemoveNote(note)">
+                      {{ 'appDetail.noteRemove' | translate }}
+                    </button>
+                  </div>
+                </ng-template>
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <header class="card-head">
+              <h2>{{ 'appDetail.historyTitle' | translate }}</h2>
+            </header>
+
+            <p class="empty" *ngIf="!histories.length">{{ 'appDetail.noHistory' | translate }}</p>
+
+            <ol class="timeline" *ngIf="histories.length">
+              <li class="tl-item" *ngFor="let step of histories">
+                <span class="tl-mark" aria-hidden="true"></span>
+                <div class="tl-text">
+                  <b>{{ historyText(step) }}</b>
+                  <span class="tl-when">{{ timeText(step.createdAt) }}</span>
+                  <span class="tl-who" *ngIf="actorText(step)">{{ actorText(step) }}</span>
+                  <span class="tl-note" *ngIf="reasonText(step.reasonCode)">{{ reasonText(step.reasonCode) }}</span>
+                  <span class="tl-note" *ngIf="step.note">{{ step.note }}</span>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</main>
+
+<!-- ---------- Hộp xác nhận đổi trạng thái ---------- -->
+<div class="confirm-backdrop" *ngIf="pendingStatus" (click)="cancelStatus()">
+  <div class="confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ 'appDetail.confirmTitle.' + pendingStatus | translate }}</h2>
+    <p>{{ 'appDetail.confirmBody.' + pendingStatus | translate: {name: app?.fullName} }}</p>
+
+    <!-- Từ chối là trạng thái duy nhất backend nhận thêm lý do, và cũng là
+         trạng thái duy nhất ứng viên có thể đọc được lời giải thích. -->
+    <div class="reject-form" *ngIf="pendingStatus === 'REJECTED'">
+      <div class="field">
+        <label for="reasonCode">{{ 'appDetail.rejectReason' | translate }}</label>
+        <select id="reasonCode" name="reasonCode" [(ngModel)]="rejectReasonCode">
+          <option value="">{{ 'appDetail.chooseReason' | translate }}</option>
+          <option *ngFor="let reason of reasons" [value]="reason.code">{{ reason.name }}</option>
+        </select>
+        <p class="hint" *ngIf="!reasons.length">{{ 'appDetail.noReasons' | translate }}</p>
+      </div>
+
+      <div class="field">
+        <label for="rejectNote">{{ 'appDetail.rejectNote' | translate }}</label>
+        <textarea id="rejectNote" name="rejectNote" rows="3" maxlength="1000"
+                  [(ngModel)]="rejectNote"
+                  placeholder="{{ 'appDetail.rejectNotePlaceholder' | translate }}"></textarea>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="shareReason" [(ngModel)]="shareReason"/>
+        <span>{{ 'appDetail.shareReason' | translate }}</span>
+      </label>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="saving" (click)="cancelStatus()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" [class.btn-danger]="pendingStatus === 'REJECTED'"
+              [class.btn-primary]="pendingStatus !== 'REJECTED'"
+              [disabled]="saving || !canConfirm" (click)="confirmStatus()">
+        {{ (saving ? 'appDetail.saving' : 'appDetail.confirm') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Hộp xác nhận xoá ghi chú ---------- -->
+<!-- Xoá là hết, backend không có đường hoàn tác nào. -->
+<div class="confirm-backdrop" *ngIf="removing" (click)="cancelRemove()">
+  <div class="confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ 'appDetail.noteRemoveTitle' | translate }}</h2>
+    <p>{{ 'appDetail.noteRemoveBody' | translate }}</p>
+
+    <!-- Nhắc lại chính đoạn sắp mất: trong một thẻ có nhiều ghi chú ngắn
+         na ná nhau, chỉ một câu hỏi chung chung thì không ai chắc mình bấm
+         đúng dòng. -->
+    <!-- Chữ nằm trong thẻ con chứ không nằm thẳng ở khối có đệm: overflow:hidden
+         cắt ở MÉP NGOÀI phần đệm, nên nếu khối bị cắt lại có đệm dưới thì đúng
+         bấy nhiêu điểm ảnh của dòng thứ tư lòi ra, thành một vệt chữ bị xén ngang. -->
+    <div class="note-quote" *ngIf="removing.content">
+      <p>{{ removing.content }}</p>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="noteBusy === 'remove'"
+              (click)="cancelRemove()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="noteBusy === 'remove'"
+              (click)="confirmRemoveNote()">
+        {{ (noteBusy === 'remove' ? 'appDetail.saving' : 'appDetail.noteRemove') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Hộp thoại đặt lịch phỏng vấn ---------- -->
+<!-- Dùng chung biểu mẫu với màn chi tiết buổi phỏng vấn; ở đây không truyền
+     [interview] nên nó mở ở chế độ đặt mới. -->
+<app-interview-form *ngIf="scheduleOpen"
+                    [saving]="scheduling"
+                    [conflict]="scheduleConflict"
+                    (save)="onScheduleSave($event)"
+                    (cancel)="closeSchedule()"></app-interview-form>

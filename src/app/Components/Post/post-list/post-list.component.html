@@ -88,9 +88,40 @@
           </td>
 
           <td>
-            <span class="badge" [ngClass]="'badge--' + post.status">
+            <!-- Trạng thái không chuyển được (EXPIRED) thì vẫn là nhãn thường,
+                 không giả vờ bấm được rồi mở ra một menu rỗng. -->
+            <span class="badge" *ngIf="!nextStatuses(post).length"
+                  [ngClass]="'badge--' + post.status">
               {{ 'postList.status.' + post.status | translate }}
             </span>
+
+            <!-- Chặn nổi bọt ở cả khối: bấm trong menu không được chạm tới
+                 document:click (đóng menu) lẫn hàng (mở trang chi tiết). -->
+            <div class="status-cell" *ngIf="nextStatuses(post).length"
+                 (click)="$event.stopPropagation()">
+              <button type="button" class="badge badge-btn" [ngClass]="'badge--' + post.status"
+                      [disabled]="changingId !== null"
+                      [attr.aria-expanded]="openStatusId === post.id"
+                      [attr.aria-label]="'postList.changeStatusOf' | translate: {title: post.title}"
+                      (click)="toggleStatusMenu(post, $event)">
+                <span>{{ 'postList.status.' + post.status | translate }}</span>
+                <svg *ngIf="changingId !== post.id" viewBox="0 0 16 16" fill="none"
+                     stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true">
+                  <path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>
+                </svg>
+                <span class="spin" *ngIf="changingId === post.id" aria-hidden="true"></span>
+              </button>
+
+              <ul class="status-menu" *ngIf="openStatusId === post.id" [ngStyle]="menuStyle">
+                <li *ngFor="let next of nextStatuses(post)">
+                  <button type="button" class="status-option" (click)="changeStatus(post, next)">
+                    <span class="dot" [ngClass]="'badge--' + next"></span>
+                    {{ 'postList.moveTo.' + next | translate }}
+                  </button>
+                </li>
+              </ul>
+            </div>
           </td>
 
           <td>

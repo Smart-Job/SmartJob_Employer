@@ -54,6 +54,30 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'applications',
+    loadComponent: () => import('./Components/Application/application-list/application-list.component')
+      .then(m => m.ApplicationListComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'applications/:id',
+    loadComponent: () => import('./Components/Application/application-detail/application-detail.component')
+      .then(m => m.ApplicationDetailComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'interviews',
+    loadComponent: () => import('./Components/Interview/interview-list/interview-list.component')
+      .then(m => m.InterviewListComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'interviews/:id',
+    loadComponent: () => import('./Components/Interview/interview-detail/interview-detail.component')
+      .then(m => m.InterviewDetailComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'create-post',
     loadComponent: () => import('./Components/Post/create-post/create-post.component')
       .then(m => m.CreatePostComponent),

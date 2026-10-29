@@ -17,7 +17,9 @@ export type LookupType =
   | 'POST_SKILL'
   | 'POST_BENEFIT'
   | 'POST_JOB_POSITION'
-  | 'POST_EXPERIENCE_LEVEL';
+  | 'POST_EXPERIENCE_LEVEL'
+  /** Lý do từ chối hồ sơ ứng tuyển. */
+  | 'APPLICATION_REJECTION_REASON';
 
 /* ---------- Đơn vị hành chính: addresses/provinces và .../wards ---------- */
 

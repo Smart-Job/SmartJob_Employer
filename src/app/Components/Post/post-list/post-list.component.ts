@@ -7,7 +7,7 @@ import {FormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
-import {PageResult, POST_STATUSES, PostSummary} from '../../../Models/post';
+import {PageResult, POST_STATUSES, PostStatus, PostSummary} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
@@ -41,6 +41,11 @@ export class PostListComponent implements OnInit {
   /** Bài đang chờ xác nhận xoá. Khác null là hộp thoại đang mở. */
   pendingDelete: PostSummary | null = null;
   deleting: boolean = false;
+
+  /** id bài đang mở menu đổi trạng thái. Chỉ mở được một menu tại một thời điểm. */
+  openStatusId: number | null = null;
+  /** id bài đang gọi API đổi trạng thái. Khoá đúng dòng đó, các dòng khác vẫn bấm được. */
+  changingId: number | null = null;
 
   constructor(private http: HttpClient,
               private router: Router,
@@ -100,6 +105,111 @@ export class PostListComponent implements OnInit {
     this.load();
   }
 
+  /* ---------- Đổi trạng thái ngay trong bảng ---------- */
+
+  /**
+   * Những trạng thái được phép chuyển tới, tính từ trạng thái hiện tại.
+   *
+   * KHÔNG bày cả bốn giá trị ra cho chọn tự do:
+   * - EXPIRED do backend tự đặt theo hạn nộp, người dùng ghi đè vào là số liệu
+   *   nói dối (tin hết hạn mà vẫn ACTIVE). Muốn chạy tiếp thì sửa hạn nộp ở màn
+   *   sửa bài, nên ở đây để rỗng.
+   * - Đang ở trạng thái nào thì không liệt kê lại chính nó, đỡ một lời gọi API
+   *   không đổi gì.
+   */
+  private readonly NEXT_STATUSES: Record<string, PostStatus[]> = {
+    DRAFT: ['ACTIVE'],
+    ACTIVE: ['CLOSED'],
+    CLOSED: ['ACTIVE', 'DRAFT'],
+    EXPIRED: []
+  };
+
+  nextStatuses(post: PostSummary): PostStatus[] {
+    return this.NEXT_STATUSES[post.status ?? ''] ?? [];
+  }
+
+  /**
+   * Toạ độ tuyệt đối của menu đang mở.
+   *
+   * Menu phải là position: fixed chứ không thể neo vào ô bảng: thẻ .post-table
+   * có overflow-x: auto cho màn hẹp, mà khi overflow-x là auto thì trình duyệt
+   * tính luôn overflow-y thành auto — tức là thẻ CẮT mọi thứ tràn xuống dưới,
+   * và menu của dòng cuối bảng bị xén mất.
+   */
+  menuStyle: Record<string, string> | null = null;
+
+  toggleStatusMenu(post: PostSummary, event: MouseEvent): void {
+    if (this.changingId !== null) {
+      return;
+    }
+    if (this.openStatusId === post.id) {
+      this.openStatusId = null;
+      return;
+    }
+
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    // Không đo chiều cao menu (muốn đo thì phải vẽ ra rồi mới biết). Thay vào đó
+    // neo mép trên khi xổ xuống, neo mép dưới khi lật lên — cách nào cũng chỉ
+    // cần toạ độ của chính cái nút. 110px là chỗ cần cho menu nhiều nhất 2 dòng.
+    const roomBelow = window.innerHeight - box.bottom;
+    this.menuStyle = roomBelow < 110
+      ? {left: box.left + 'px', bottom: (window.innerHeight - box.top + 6) + 'px'}
+      : {left: box.left + 'px', top: (box.bottom + 6) + 'px'};
+    this.openStatusId = post.id;
+  }
+
+  /**
+   * Bấm ra chỗ khác thì đóng menu — menu nổi mà không tự đóng là dính mãi trên
+   * bảng. Cuộn trang cũng phải đóng: menu neo theo khung nhìn nên nếu để nguyên
+   * thì nó đứng im còn dòng tương ứng trôi đi mất.
+   */
+  @HostListener('document:click')
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  closeStatusMenu(): void {
+    if (this.changingId === null) {
+      this.openStatusId = null;
+    }
+  }
+
+  changeStatus(post: PostSummary, status: PostStatus): void {
+    if (this.changingId !== null || post.status === status) {
+      return;
+    }
+    this.changingId = post.id;
+    this.openStatusId = null;
+
+    this.postService.updateStatus(post.id, status).subscribe({
+      next: (response: ResponseBackend) => {
+        this.changingId = null;
+        if (!response.success) {
+          this.toast.error(response.message);
+          return;
+        }
+        this.toast.success(response.message);
+        this.applyUpdated(post, response.data as PostSummary | undefined, status);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.changingId = null;
+        this.toast.error(error.error?.message ?? this.translate.instant('post.statusFailed'));
+      }
+    });
+  }
+
+
+  private applyUpdated(post: PostSummary, updated: PostSummary | undefined, status: PostStatus): void {
+    const index = this.posts.indexOf(post);
+    if (index >= 0) {
+      this.posts[index] = updated ?? {...post, status: status};
+    }
+
+    if (this.status && this.status !== status) {
+      this.load();
+    }
+  }
+
+  /* ---------- Xoá ---------- */
+
   askDelete(post: PostSummary): void {
     this.pendingDelete = post;
   }
@@ -113,6 +223,7 @@ export class PostListComponent implements OnInit {
   @HostListener('document:keydown.escape')
   closeOnEscape(): void {
     this.cancelDelete();
+    this.closeStatusMenu();
   }
 
   confirmDelete(): void {

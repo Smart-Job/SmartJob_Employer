@@ -1,0 +1,291 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Hồ sơ ứng tuyển nhận được. Bộ .card / .page-head / ô nhập nằm trong
+ * styles/_forms.scss, còn .badge / .app-status--* / .status-tab / .pager nằm
+ * trong styles/_post-ui.scss — cả hai đều toàn cục. File này giữ phần riêng:
+ * khung trang, thanh lọc, số đếm và bảng.
+ * ============================================================ */
+
+// Thanh menu là cột dọc position: fixed bên trái nên không tự đẩy nội dung ra,
+// trang phải tự chừa đúng bề ngang của nó. Dưới $sidebar-breakpoint thanh menu
+// gập về dạng ngang trên đầu, lúc đó trả lại khoảng trống này.
+.app-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .app-page {
+    padding-left: 24px;
+  }
+}
+
+.app-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ---------- Thanh lọc ---------- */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Hàng trên: ô tìm co giãn, ô chọn tin cố định, nút xoá lọc đẩy sang phải.
+.filter-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    padding-left: 39px;
+  }
+}
+
+// Tiêu đề tin có thể rất dài; khoá bề ngang lại để ô chọn không kéo giãn cả hàng.
+.post-filter {
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+/* ---------- Số đếm gắn trên nút lọc ---------- */
+
+// Nằm trong .status-tab (toàn cục). Hình viên thuốc nhạt để con số tách khỏi
+// nhãn mà không giành mất sự chú ý của nó.
+.tab-count {
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+  background-color: rgba($ink, .06);
+  border-radius: 999px;
+}
+
+.status-tab.is-on .tab-count {
+  color: $brand-deep;
+  background-color: rgba($brand, .14);
+}
+
+/* ---------- Bảng ---------- */
+
+// Thẻ bọc đã có viền và bo góc nên bảng bỏ padding của thẻ, tự trải sát mép.
+.app-table {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 14px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $tint;
+  }
+}
+
+// Đơn chưa mở lần nào: một vạch màu thương hiệu ở mép trái. Không tô cả dòng —
+// trong một bảng mà phần lớn đơn đều chưa đọc thì tô nền thành ra vô nghĩa.
+.app-table tbody tr.is-new td:first-child {
+  box-shadow: inset 3px 0 0 $brand;
+}
+
+/* ---------- Cột ứng viên ---------- */
+
+.who {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+// Chữ cái đầu thay ảnh đại diện: backend không trả ảnh ứng viên, mà một ô trống
+// hay icon người chung chung thì mọi dòng nhìn giống hệt nhau.
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 50%;
+}
+
+.who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.who-name {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+// Chỉ tên là link, không biến cả dòng thành nút: dòng còn chứa địa chỉ thư và
+// số điện thoại, hai thứ người dùng cần bôi đen để sao chép.
+.name-link {
+  padding: 0;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: $ink;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.new-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background-color: $brand;
+  border-radius: 50%;
+}
+
+// Thư điện tử dài hơn bề ngang cột thì cắt bằng ba chấm, đừng đẩy giãn cả bảng.
+.who-sub {
+  overflow: hidden;
+  max-width: 230px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $muted;
+}
+
+/* ---------- Cột trạng thái ---------- */
+
+.round {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: $muted;
+}
+
+.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Chưa có đơn nào ---------- */
+
+.no-app {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 44px 24px;
+  text-align: center;
+
+  b {
+    font-size: 16px;
+  }
+
+  p {
+    font-size: 14px;
+    color: $muted;
+  }
+
+  .btn-ghost {
+    margin-top: 8px;
+  }
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 720px) {
+  .app-page {
+    padding: 22px 16px 16px;
+  }
+
+  .search,
+  .post-filter {
+    max-width: none;
+  }
+
+  .who-sub {
+    max-width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page,
+  .name-link {
+    transition: none;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/app/Components/Company/update-company-info/update-company-info.component.html"
+        ],
+        "createdAt": "2026-10-19T16:47:11.712Z",
+        "reason": "Ca duong tinh gia: hai the <img> deu dung property binding [src] cua Angular va deu nam sau *ngIf chan nguon rong (logoUrl && !noLogo / image.url). Trinh quet HTML tinh doc [src] thanh 'khong co src'."
+      }
+    ]
+  }
+}

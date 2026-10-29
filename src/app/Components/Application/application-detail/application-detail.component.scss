@@ -1,0 +1,693 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Chi tiết một hồ sơ ứng tuyển. Bộ .card / .field / ô nhập nằm trong
+ * styles/_forms.scss, còn .badge / .app-status--* / .confirm / .btn-danger nằm
+ * trong styles/_post-ui.scss — cả hai toàn cục. File này giữ phần riêng: khung
+ * trang, vạch tiến trình, tờ CV và dòng thời gian.
+ * ============================================================ */
+
+.detail-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .detail-page {
+    padding-left: 24px;
+  }
+}
+
+.detail-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ---------- Nút về danh sách ---------- */
+
+.back {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 6px 10px 6px 6px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Đầu trang ---------- */
+
+.who-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 50%;
+}
+
+.who-text {
+  min-width: 0;
+
+  h1 {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+}
+
+.who-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: $muted;
+}
+
+.dot-sep {
+  color: $faint;
+}
+
+.post-link {
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: $brand-deep;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ---------- Vạch tiến trình ---------- */
+
+.track-card {
+  padding: 20px 24px;
+}
+
+// Năm bước chia đều. Vạch nối nằm trên ::before của từng bước trừ bước đầu, nên
+// không cần thêm thẻ rỗng nào chỉ để vẽ đường kẻ.
+.track {
+  display: grid;
+  gap: 0;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+
+  &::before {
+    position: absolute;
+    top: 7px;
+    right: 50%;
+    left: -50%;
+    height: 2px;
+    background-color: $line;
+    content: '';
+  }
+
+  &:first-child::before {
+    display: none;
+  }
+}
+
+.step-mark {
+  position: relative;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  background-color: #fff;
+  border: 2px solid $line;
+  border-radius: 50%;
+}
+
+.step-name {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: $faint;
+}
+
+// Đã qua: chấm và vạch dẫn tới nó đều tô đặc.
+.step.is-done {
+  .step-mark {
+    background-color: $brand;
+    border-color: $brand;
+  }
+
+  .step-name {
+    color: $muted;
+  }
+
+  &::before {
+    background-color: $brand;
+  }
+}
+
+// Đang ở đây: chấm rỗng viền dày, có quầng sáng để tách khỏi các bước đã qua.
+.step.is-now {
+  .step-mark {
+    border-color: $brand;
+    box-shadow: 0 0 0 4px rgba($brand, .18);
+  }
+
+  .step-name {
+    font-weight: 700;
+    color: $brand-deep;
+  }
+
+  &::before {
+    background-color: $brand;
+  }
+}
+
+// Dừng hẳn tại đây: xám chứ không phải màu thương hiệu — đơn không đi tiếp nữa,
+// tô xanh như bước đang chạy là nói sai.
+.step.is-stop {
+  .step-mark {
+    background-color: $muted;
+    border-color: $muted;
+  }
+
+  .step-name {
+    font-weight: 700;
+    color: $muted;
+  }
+
+  &::before {
+    background-color: $muted;
+  }
+}
+
+.track-stop {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  font-size: 13.5px;
+  color: $muted;
+  border-top: 1px solid $line;
+}
+
+/* ---------- Thao tác ---------- */
+
+.actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+
+  .field-label {
+    margin-bottom: 0;
+  }
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Phỏng vấn ---------- */
+
+// Chữ bên trái, nút bên phải. Xuống hàng khi hẹp chứ không ép hai bên dính nhau.
+.iv-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iv-text {
+  min-width: 0;
+
+  .field-label {
+    margin-bottom: 4px;
+  }
+
+  .hint {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Hai cột ---------- */
+
+// CV cần bề ngang thật nên chiếm phần lớn; cột phải vừa đủ cho thông tin liên
+// hệ và dòng thời gian.
+.columns {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Tờ CV ---------- */
+
+.cv-card {
+  overflow: hidden;
+}
+
+.sheet-box {
+  position: relative;
+  overflow: hidden;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+// Vẽ ở đúng khổ A4 rồi thu lại bằng transform, không ép iframe nhỏ đi: ép nhỏ
+// thì nội dung bên trong tự dàn lại và tờ CV không còn giống bản đã nộp nữa.
+.sheet {
+  display: block;
+  width: 794px;
+  height: 1123px;
+  border: none;
+  transform-origin: 0 0;
+}
+
+/* ---------- Thông tin liên hệ ---------- */
+
+.info-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.info {
+  min-width: 0;
+
+  dt {
+    margin-bottom: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  dd {
+    font-size: 14.5px;
+    word-break: break-word;
+  }
+
+  a {
+    color: $brand-deep;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.long-text {
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---------- Ghi chú nội bộ ---------- */
+
+// Ô nhập đẩy sát khung dưới của .card-head thì trông như còn thuộc phần tiêu
+// đề; chừa ra một nhịp để nó đọc ra là chỗ để viết.
+.note-form {
+  margin-bottom: 20px;
+}
+
+// Số ghi chú đi liền tiêu đề: nhìn một cái là biết có gì bên trong mà không
+// phải cuộn xuống đếm.
+.note-count {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 2px;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 999px;
+}
+
+// Số ký tự còn lại bên trái, nút bên phải. Chỗ của con số luôn được giữ bằng
+// justify-content chứ không bằng thẻ rỗng, nên nút không nhảy khi nó hiện ra.
+.note-foot {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.note-left {
+  margin-right: auto;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+}
+
+// .btn-primary toàn cục là nút chính của cả một biểu mẫu nên khá to; trong thẻ
+// bên lề thì chỉ cần nhỏ lại, không cần một kiểu nút khác.
+.note-send {
+  padding: 9px 18px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.notes-failed {
+  margin-bottom: 4px;
+  padding: 16px;
+  font-size: 13.5px;
+}
+
+.note-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+// Vạch ngăn giữa các ghi chú chứ không đóng khung từng cái: trong một thẻ đã
+// có viền, thêm viền con nữa thành ra hộp trong hộp.
+.note {
+  padding: 16px 0;
+  border-top: 1px solid $line;
+
+  &:first-child {
+    padding-top: 4px;
+    border-top: none;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.note-head {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 7px;
+
+  b {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+}
+
+.note-when {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+}
+
+.note-edited {
+  font-size: 12px;
+  font-style: italic;
+  color: $faint;
+}
+
+.note-text {
+  font-size: 13.5px;
+}
+
+.note-acts {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+
+// Hàng Sửa / Xoá nằm thẳng dưới đoạn ghi chú thì chữ của nó phải thẳng cột với
+// chữ ở trên, nên kéo lùi lại đúng phần đệm trái của nút. Chỉ hàng này — bản
+// sao trong .note-foot canh về bên phải, lùi nữa là lòi ra khỏi mép ô nhập.
+.note > .note-acts {
+  margin-left: -9px;
+}
+
+// Nút chữ trần, không viền: hai nút này đứng cạnh mỗi ghi chú nên nếu đóng
+// khung cả hai thì cái thu hút mắt lại là thao tác, không phải nội dung.
+.note-btn {
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
+  // Chỉ đỏ lên khi trỏ vào. Để đỏ sẵn thì mỗi ghi chú mang một vết đỏ, đọc
+  // thành ra có gì đó không ổn với chính ghi chú đó.
+  &.is-danger:hover {
+    color: $danger;
+    background-color: $danger-bg;
+  }
+
+  &:disabled:hover {
+    color: $muted;
+    background-color: transparent;
+  }
+}
+
+// Đoạn ghi chú nhắc lại trong hộp xác nhận xoá. Cắt ở ba dòng: đủ để nhận ra
+// mình bấm đúng dòng, không đủ để đẩy hai nút ra khỏi tầm mắt.
+//
+// Phần đệm nằm ở khối ngoài, chỗ cắt nằm ở thẻ con KHÔNG có đệm. overflow:hidden
+// cắt ở mép ngoài phần đệm, nên cắt ngay trên một khối có đệm dưới thì đúng bấy
+// nhiêu điểm ảnh của dòng kế tiếp lòi ra dưới ba dòng đã cắt.
+// Không gạch một vạch màu ở mép trái: trong app này vạch 3px bên trái đã mang
+// nghĩa "chưa đọc" ở bảng danh sách, tiêu nó vào chỗ trang trí thì làm nhoè
+// mất chính tín hiệu đó. Ở đây nền nhạt và hộp thoại đã nói đủ rõ đoạn này là gì.
+.note-quote {
+  margin-top: 14px;
+  padding: 11px 13px;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+
+  p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: $ink;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* ---------- Dòng thời gian ---------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+}
+
+.tl-item {
+  position: relative;
+  padding-left: 22px;
+
+  // Đường nối chạy từ chấm này xuống chấm sau. Mốc cuối không có gì ở dưới nên
+  // bỏ đường đi, không thì nó thõng ra một đoạn cụt.
+  &::before {
+    position: absolute;
+    top: 14px;
+    bottom: -18px;
+    left: 4px;
+    width: 2px;
+    background-color: $line;
+    content: '';
+  }
+
+  &:last-child::before {
+    display: none;
+  }
+}
+
+.tl-mark {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background-color: #fff;
+  border: 2px solid $brand;
+  border-radius: 50%;
+}
+
+.tl-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+}
+
+.tl-when {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+}
+
+.tl-who {
+  font-size: 12.5px;
+  color: $faint;
+}
+
+.tl-note {
+  margin-top: 4px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $muted;
+  background-color: $tint;
+  border-radius: 8px;
+}
+
+/* ---------- Hộp từ chối ---------- */
+
+.reject-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 980px) {
+  // Một cột: tờ CV lên trước, thông tin và lịch sử xuống dưới.
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .detail-page {
+    padding: 22px 16px 16px;
+  }
+
+  .who-head {
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  // Năm bước trên màn hẹp thì chữ bị bóp nát; bỏ chữ, giữ lại dãy chấm.
+  .step-name {
+    display: none;
+  }
+
+  .track {
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-page,
+  .back,
+  .note-btn {
+    transition: none;
+  }
+}

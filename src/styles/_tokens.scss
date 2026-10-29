@@ -90,6 +90,20 @@ $danger-line-dark: rgba(248, 113, 113, .32);
 
 /* ---------- Chữ ---------- */
 
-// styles.scss đặt font toàn cục là Times New Roman nên mọi màn hình phải
-// khai lại sans-serif, nếu không giao diện bị kéo về cảm giác văn bản Word.
-$sans: "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
+// Chữ dùng chung với cổng ứng viên và cổng quản trị: Be Vietnam Pro, nạp ở
+// index.html. Font do người Việt vẽ cho tiếng Việt, dấu thanh thiết kế riêng
+// cho từng nguyên âm chứ không mượn dấu bảng Latin rồi chèn lên.
+$sans: "Be Vietnam Pro", "Segoe UI", Inter, system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif;
+
+/* ---------- Mặt làm việc ---------- */
+
+// Ba cổng dùng chung một ngữ pháp thiết kế và khác nhau đúng ở sắc màu. Ba
+// token dưới đây là phần nền móng của ngữ pháp đó; xem DESIGN.md.
+
+// Nền giấy: trắng ngà ngả lạnh theo sắc xanh dương, không ngả xanh như $ground.
+$paper: #FCFDFE;
+// Đường kẻ mảnh, thay vai trò của viền thẻ. Đậm hơn $line một nhịp vì nó gánh
+// việc chia tách một mình, không còn một cái hộp đỡ lưng.
+$rule: #D3DCE8;
+// Vệt bôi đen, lấy từ dải xanh nhạt nhất.
+$mark: #DBEAFE;

@@ -1,0 +1,149 @@
+<app-menu></app-menu>
+
+<main class="app-page">
+  <div class="app-wrap">
+
+    <header class="page-head">
+      <h1>{{ 'appList.pageTitle' | translate }}</h1>
+      <p>{{ 'appList.pageSub' | translate }}</p>
+    </header>
+
+    <!-- Thanh lọc: ô tìm + ô chọn tin ở trên, dãy trạng thái kèm số đếm ở dưới -->
+    <section class="card filters">
+      <div class="filter-row">
+        <form class="search" (ngSubmit)="onFilter()">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="6"/>
+            <path d="m13.5 13.5 3.5 3.5"/>
+          </svg>
+          <input type="search" name="keyword" [(ngModel)]="keyword"
+                 placeholder="{{ 'appList.searchPlaceholder' | translate }}"/>
+        </form>
+
+        <div class="post-filter">
+          <label for="postId" class="sr-only">{{ 'appList.filterByPost' | translate }}</label>
+          <select id="postId" name="postId" [(ngModel)]="postId" (ngModelChange)="onPostChange()">
+            <option [ngValue]="null">{{ 'appList.allPosts' | translate }}</option>
+            <option *ngFor="let post of posts" [ngValue]="post.id">{{ post.title }}</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
+          {{ 'appList.clearAll' | translate }}
+        </button>
+      </div>
+
+      <!-- Số đếm từ overview gắn thẳng vào nút lọc: một chỗ vừa cho biết mỗi
+           trạng thái có bao nhiêu đơn, vừa là nơi bấm để lọc. -->
+      <div class="status-tabs" role="group" [attr.aria-label]="'appList.filterByStatus' | translate">
+        <button type="button" class="status-tab" [class.is-on]="!picked.length"
+                (click)="clearStatuses()">
+          <span>{{ 'appList.all' | translate }}</span>
+          <span class="tab-count" *ngIf="countAll !== null">{{ countAll }}</span>
+        </button>
+
+        <button type="button" class="status-tab" *ngFor="let code of tabs"
+                [class.is-on]="isPicked(code)"
+                [attr.aria-pressed]="isPicked(code)"
+                (click)="toggleStatus(code)">
+          <span class="tab-dot" [ngClass]="'app-status--' + code" aria-hidden="true"></span>
+          <span>{{ 'appList.status.' + code | translate }}</span>
+          <span class="tab-count" *ngIf="countOf(code) !== null">{{ countOf(code) }}</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="load-failed" *ngIf="failed && !loading">
+      <span>{{ 'appList.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="search()">{{ 'appList.retry' | translate }}</button>
+    </div>
+
+    <!-- Chưa có đơn nào khớp bộ lọc -->
+    <section class="card no-app" *ngIf="!loading && !failed && !items.length">
+      <b>{{ (hasFilter ? 'appList.emptyFilterTitle' : 'appList.emptyTitle') | translate }}</b>
+      <p>{{ (hasFilter ? 'appList.emptyFilterSub' : 'appList.emptySub') | translate }}</p>
+      <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
+        {{ 'appList.clearAll' | translate }}
+      </button>
+    </section>
+
+    <!-- Danh sách -->
+    <section class="card app-table" *ngIf="!loading && !failed && items.length">
+      <table>
+        <thead>
+        <tr>
+          <th>{{ 'appList.colCandidate' | translate }}</th>
+          <th>{{ 'appList.colPost' | translate }}</th>
+          <th>{{ 'appList.colStatus' | translate }}</th>
+          <th>{{ 'appList.colAppliedAt' | translate }}</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let row of items" [class.is-new]="row.viewed === false">
+          <td>
+            <div class="who">
+              <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
+              <div class="who-text">
+                <b class="who-name">
+                  <button type="button" class="name-link" (click)="goToDetail(row)">
+                    {{ row.fullName || ('appList.noName' | translate) }}
+                  </button>
+                  <!-- Đơn chưa mở lần nào: một chấm nhỏ, không phải chữ "mới" -
+                       dòng đã chật rồi. -->
+                  <span class="new-dot" *ngIf="row.viewed === false"
+                        [attr.title]="'appList.unread' | translate"></span>
+                  <span class="sr-only" *ngIf="row.viewed === false">{{ 'appList.unread' | translate }}</span>
+                </b>
+                <span class="who-sub" *ngIf="row.email">{{ row.email }}</span>
+                <span class="who-sub" *ngIf="row.phone">{{ row.phone }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <span *ngIf="postTitleOf(row); else noPost">{{ postTitleOf(row) }}</span>
+            <ng-template #noPost><span class="muted">—</span></ng-template>
+          </td>
+
+          <td>
+            <span class="badge" [ngClass]="'app-status--' + row.status">
+              {{ 'appList.status.' + row.status | translate }}
+            </span>
+            <!-- Có vòng phỏng vấn thì nói rõ đang ở vòng mấy; trạng thái
+                 INTERVIEW một mình không cho biết điều đó. -->
+            <span class="round" *ngIf="row.interviewSummary?.currentRoundNo">
+              {{ 'appList.round' | translate: {no: row.interviewSummary!.currentRoundNo} }}
+            </span>
+          </td>
+
+          <td class="when">
+            <span *ngIf="timeText(row.appliedAt); else noDate">{{ timeText(row.appliedAt) }}</span>
+            <ng-template #noDate><span class="muted">—</span></ng-template>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Phân trang -->
+    <nav class="pager" *ngIf="!loading && !failed && totalPages > 1">
+      <button type="button" class="pager-btn" [disabled]="page === 0" (click)="goToPage(page - 1)">
+        {{ 'appList.prev' | translate }}
+      </button>
+
+      <span class="pager-info">
+        {{ 'appList.pageOf' | translate: {page: page + 1, total: totalPages} }}
+        <span class="muted">· {{ 'appList.totalItems' | translate: {count: totalItems} }}</span>
+      </span>
+
+      <button type="button" class="pager-btn" [disabled]="page + 1 >= totalPages" (click)="goToPage(page + 1)">
+        {{ 'appList.next' | translate }}
+      </button>
+    </nav>
+
+  </div>
+</main>

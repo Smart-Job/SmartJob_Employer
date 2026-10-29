@@ -1,0 +1,297 @@
+// Hồ sơ ứng tuyển nhận được — ghép hai API:
+//   POST employer/applications/search    danh sách có phân trang
+//   GET  employer/applications/overview  số đơn theo từng trạng thái
+//
+// Hai lệnh không chạy cùng nhịp. Số đếm chỉ phụ thuộc tin đang lọc, KHÔNG phụ
+// thuộc trạng thái đang chọn — nếu nó cũng co theo trạng thái thì mỗi ô chỉ còn
+// hiện số của chính nó, các ô khác về 0, và dãy lọc mất hết ý nghĩa. Nên
+// overview chỉ gọi lại khi đổi tin, còn search gọi lại mọi lần.
+
+import {CommonModule} from '@angular/common';
+import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {Component, OnInit} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
+
+import {
+  Application,
+  ApplicationOverview,
+  ApplicationStatus,
+  PageEnvelope,
+  STATUS_TABS
+} from '../../../Models/application';
+import {PageResult, PostSummary} from '../../../Models/post';
+import {ResponseBackend} from '../../../Models/response';
+import {ApplicationService} from '../../../Services/applicationService';
+import {PostService} from '../../../Services/postService';
+import {ToastService} from '../../../Services/toastService';
+import {MenuComponent} from '../../Share/menu/menu.component';
+
+const PAGE_SIZE = 20;
+/** Số tin nạp vào ô lọc. Nhiều hơn thế thì ô chọn cũng không đọc nổi. */
+const POST_LIMIT = 100;
+
+@Component({
+  selector: 'app-application-list',
+  standalone: true,
+  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent],
+  templateUrl: './application-list.component.html',
+  styleUrl: './application-list.component.scss'
+})
+export class ApplicationListComponent implements OnInit {
+
+  readonly tabs: readonly ApplicationStatus[] = STATUS_TABS;
+
+  items: Application[] = [];
+  page: number = 0;
+  totalPages: number = 0;
+  totalItems: number = 0;
+
+  /** Số đơn theo trạng thái. null là chưa đọc được — lúc đó ẩn số đi, không hiện 0. */
+  overview: ApplicationOverview | null = null;
+
+  /** Tin để đổ vào ô lọc. Lấy từ postService, không phải API hồ sơ. */
+  posts: PostSummary[] = [];
+
+  keyword: string = '';
+  /** Từ khoá của lần tìm gần nhất, không phải chữ đang gõ trong ô. */
+  searched: string = '';
+  /** Trạng thái đang lọc; rỗng là xem tất cả. Chọn được nhiều. */
+  picked: ApplicationStatus[] = [];
+  /** Tin đang lọc; null là mọi tin. */
+  postId: number | null = null;
+
+  loading: boolean = true;
+  failed: boolean = false;
+
+  /** Đánh số lần tìm để kết quả của lần trước không rơi vào danh sách mới. */
+  private loadToken: number = 0;
+
+  constructor(private http: HttpClient,
+              private route: ActivatedRoute,
+              private router: Router,
+              private translate: TranslateService,
+              private toast: ToastService) {
+  }
+
+  applicationService: ApplicationService = new ApplicationService(this.http);
+  postService: PostService = new PostService(this.http);
+
+  ngOnInit(): void {
+    // Từ trang chi tiết tin bấm sang thì mang theo ?postId; mở thẳng đường dẫn
+    // hay tải lại trang cũng phải giữ nguyên bộ lọc đó.
+    const raw = Number(this.route.snapshot.queryParamMap.get('postId'));
+    this.postId = Number.isInteger(raw) && raw > 0 ? raw : null;
+
+    this.loadPosts();
+    this.loadOverview();
+    this.search();
+  }
+
+  /* ---------- Hai lệnh gọi ---------- */
+
+  search(): void {
+    const token = ++this.loadToken;
+    this.loading = true;
+    this.failed = false;
+    this.searched = this.keyword.trim();
+
+    this.applicationService.searchApplications({
+      page: this.page,
+      size: PAGE_SIZE,
+      keyword: this.searched,
+      postId: this.postId,
+      statuses: this.picked.length ? this.picked : null
+    }).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        this.loading = false;
+        if (!response.success) {
+          this.fail(response.message);
+          return;
+        }
+        this.readPage(response.data);
+      },
+      error: (error: HttpErrorResponse) => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        this.loading = false;
+        this.fail(error.error?.message ?? this.translate.instant('common.systemError'));
+      }
+    });
+  }
+
+  /**
+   * Số đếm cho dãy lọc. Hỏng thì im lặng bỏ qua: đây là thông tin phụ, không
+   * đáng để một lời báo lỗi đè lên màn hình trong khi danh sách vẫn chạy tốt.
+   */
+  private loadOverview(): void {
+    this.applicationService.getOverview(this.postId).subscribe({
+      next: (response: ResponseBackend) => {
+        this.overview = response.success ? (response.data as ApplicationOverview) : null;
+      },
+      error: () => {
+        this.overview = null;
+      }
+    });
+  }
+
+  /**
+   * Tin đăng để đổ vào ô lọc. Không lọc theo trạng thái tin: hồ sơ của một tin
+   * đã đóng hay hết hạn vẫn phải xem lại được.
+   */
+  private loadPosts(): void {
+    this.postService.searchPosts({keyword: '', status: '', page: 0, size: POST_LIMIT}).subscribe({
+      next: (response: ResponseBackend) => {
+        // Vỏ phân trang của tin đăng là Page thô của Spring (content/...), khác
+        // hẳn vỏ items/totalItems của hồ sơ ứng tuyển.
+        const page = (response.data ?? {}) as Partial<PageResult<PostSummary>>;
+        this.posts = Array.isArray(page.content) ? page.content : [];
+      },
+      error: () => {
+        this.posts = [];
+      }
+    });
+  }
+
+  private readPage(data: any): void {
+    const page = (data ?? {}) as Partial<PageEnvelope<Application>>;
+    this.items = Array.isArray(page.items) ? page.items : [];
+    this.totalPages = page.totalPages ?? 0;
+    this.totalItems = page.totalItems ?? 0;
+    this.page = page.page ?? 0;
+  }
+
+  private fail(message: string): void {
+    this.failed = true;
+    this.items = [];
+    this.toast.error(message);
+  }
+
+  /* ---------- Bộ lọc ---------- */
+
+  /** Đổi bộ lọc thì phải quay về trang đầu, nếu không dễ rơi vào trang trống. */
+  onFilter(): void {
+    this.page = 0;
+    this.search();
+  }
+
+  toggleStatus(status: ApplicationStatus): void {
+    const at = this.picked.indexOf(status);
+    if (at >= 0) {
+      this.picked.splice(at, 1);
+    } else {
+      this.picked.push(status);
+    }
+    this.onFilter();
+  }
+
+  isPicked(status: ApplicationStatus): boolean {
+    return this.picked.includes(status);
+  }
+
+  /** Bấm "Tất cả" là bỏ hết trạng thái đang chọn, không đụng tới tin và từ khoá. */
+  clearStatuses(): void {
+    if (!this.picked.length) {
+      return;
+    }
+    this.picked = [];
+    this.onFilter();
+  }
+
+  /**
+   * Đổi tin thì số đếm cũng phải đổi theo — overview nhận ?postId nên nó là con
+   * số của đúng tin đó, không phải của cả tài khoản.
+   *
+   * Ghi mã tin vào đường dẫn để tải lại trang hay bấm quay lại vẫn giữ bộ lọc;
+   * replaceUrl để đổi qua lại mấy tin không nhét từng ấy mục vào lịch sử.
+   */
+  onPostChange(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.postId ? {postId: this.postId} : {},
+      replaceUrl: true
+    });
+    this.loadOverview();
+    this.onFilter();
+  }
+
+  get hasFilter(): boolean {
+    return !!this.searched || !!this.picked.length || this.postId !== null;
+  }
+
+  clearAll(): void {
+    this.keyword = '';
+    this.picked = [];
+    this.postId = null;
+    this.onPostChange();
+  }
+
+  goToPage(next: number): void {
+    if (next < 0 || (this.totalPages && next >= this.totalPages) || next === this.page) {
+      return;
+    }
+    this.page = next;
+    this.search();
+  }
+
+  goToDetail(row: Application): void {
+    this.router.navigate(['/applications', row.id]);
+  }
+
+  /* ---------- Số đếm ---------- */
+
+  /**
+   * Số đơn của một trạng thái. Trả null khi chưa đọc được overview để template
+   * ẩn hẳn con số — hiện 0 trong lúc chưa biết là nói sai.
+   */
+  countOf(status: ApplicationStatus): number | null {
+    if (!this.overview) {
+      return null;
+    }
+    return this.overview.byStatus?.[status] ?? 0;
+  }
+
+  get countAll(): number | null {
+    return this.overview ? (this.overview.total ?? 0) : null;
+  }
+
+  /* ---------- Định dạng để hiển thị ---------- */
+
+  /** Tên tin của một đơn; thiếu thì để trống cho template ẩn dòng đó đi. */
+  postTitleOf(row: Application): string {
+    return row.postTitle ?? '';
+  }
+
+  /** Hai chữ cái đầu của tên ứng viên, dùng làm ảnh đại diện thay thế. */
+  initials(row: Application): string {
+    const parts = (row.fullName ?? '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) {
+      return '?';
+    }
+    const first = parts[0].charAt(0);
+    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+    return (first + last).toUpperCase();
+  }
+
+  /** Ngày giờ nộp, theo ngôn ngữ đang dùng. */
+  timeText(value?: string): string {
+    if (!value) {
+      return '';
+    }
+    const time = new Date(value);
+    return isNaN(time.getTime())
+      ? ''
+      : time.toLocaleString(this.locale(), {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+  }
+
+  private locale(): string {
+    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
+  }
+}

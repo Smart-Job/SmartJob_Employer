@@ -25,9 +25,129 @@
   }
 }
 
-.company-form {
+// Tiêu đề, biểu mẫu và thẻ xác minh là ba khối anh em, nên bề ngang đặt ở khối
+// bọc chứ không đặt riêng trên biểu mẫu — nếu không thẻ xác minh nằm ngoài
+// biểu mẫu sẽ trải rộng hơn hẳn phần còn lại.
+.company-wrap {
   max-width: 880px;
   margin: 0 auto;
+}
+
+/* ---------- Xác minh giấy phép kinh doanh ---------- */
+
+.verify-state {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13.5px;
+  color: $muted;
+}
+
+// Dấu ngăn giữa "Nộp lúc ..." và "Xét lúc ...". Chỉ một khoảng trắng thì hai
+// mốc giờ dính thành một dòng chạy, đọc phải dừng lại mới tách ra được.
+// Nhắm đúng .verify-time, không dùng `span + span`: thẻ tình trạng cũng là một
+// span nên dấu chấm sẽ mọc cả trước mốc giờ đầu tiên.
+.verify-time + .verify-time::before {
+  content: '·';
+  margin-right: 10px;
+  color: $faint;
+}
+
+// Bốn tình trạng, bốn màu. Dùng bộ riêng chứ không mượn .app-status--* của hồ
+// sơ ứng tuyển: hai thứ không liên quan gì nhau, trùng màu chỉ gây đọc nhầm.
+.verify-badge--NOT_SUBMITTED {
+  color: $muted;
+  background-color: $field-off;
+}
+
+.verify-badge--PENDING {
+  color: #92400E;
+  background-color: #FEF3C7;
+}
+
+.verify-badge--VERIFIED {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.verify-badge--REJECTED {
+  color: $danger;
+  background-color: $danger-bg;
+}
+
+// Lý do từ chối: thứ quan trọng nhất trên thẻ này, vì không đọc nó thì nộp lại
+// cũng hỏng tiếp vì đúng lý do cũ.
+.verify-reason {
+  margin-top: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $ink;
+  background-color: $danger-bg;
+  border: 1px solid $danger-line;
+  border-radius: 10px;
+}
+
+// Lời nhắn của người xét. Cố tình nhạt hơn .verify-reason: nó là thông tin
+// thêm, không phải việc phải làm, mà hai khối này hay đứng cạnh nhau.
+.verify-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $ink;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+}
+
+// "Hồ sơ còn thiếu ..." — việc phải làm trước khi nộp được, nên dùng tông nhắc
+// việc (hổ phách) chứ không phải tông lỗi: chưa có gì sai, chỉ là chưa tới lượt.
+.verify-blocked {
+  margin-top: 18px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+// Đã có lời nhắc ở trên thì khối chọn tệp không cần nhịp ngắt riêng nữa.
+.verify-blocked + .upload {
+  margin-top: 14px;
+}
+
+.verify-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: $brand-deep;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Khối tải tệp bên dưới phần tình trạng cần một nhịp ngắt, không thì hai thứ
+// dính vào nhau thành một mảng chữ.
+.verify-card .upload {
+  margin-top: 18px;
+}
+
+.verify-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.verify-send {
+  padding: 11px 22px;
+  font-size: 14px;
 }
 
 /* ---------- Tải tệp lên ---------- */
@@ -206,6 +326,23 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+}
+
+// Ảnh có mã tệp nhưng backend không trả kèm đường dẫn. Vẽ khung thay thế chứ
+// đừng để thẻ ảnh nguồn rỗng: ô ảnh hỏng của trình duyệt đọc ra là tải lên
+// thất bại, trong khi tệp vẫn ở đó và vẫn được gửi lại lúc lưu.
+.thumb-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: $faint;
+
+  svg {
+    width: 32px;
+    height: 32px;
   }
 }
 

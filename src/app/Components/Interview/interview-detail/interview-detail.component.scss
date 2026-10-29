@@ -1,0 +1,647 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Chi tiết một buổi phỏng vấn. .card / .field / .chip / .btn-* nằm trong
+ * styles/_forms.scss, .badge / .iv-status--* / .iv-type--* / .confirm nằm
+ * trong styles/_post-ui.scss — cả hai toàn cục. File này giữ phần riêng.
+ * ============================================================ */
+
+.ivd-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .ivd-page {
+    padding-left: 24px;
+  }
+}
+
+.ivd-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ---------- Nút về danh sách ---------- */
+
+.back {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 6px 10px 6px 6px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: $brand-deep;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Đầu trang ---------- */
+
+.who-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 50%;
+}
+
+.who-text {
+  min-width: 0;
+
+  h1 {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+  }
+}
+
+.who-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: $muted;
+}
+
+.dot-sep {
+  color: $faint;
+}
+
+.link-btn {
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-align: left;
+  color: $brand-deep;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ---------- Ứng viên xin đổi giờ ---------- */
+
+// Thẻ việc-cần-làm: viền đậm hơn các thẻ khác để nó nổi lên ngay khi mở trang.
+// Không tô nền vàng cả thẻ — nội dung bên trong là mấy nút chọn giờ, nền màu
+// làm chúng khó đọc.
+.ask-card {
+  border-color: #FDE68A;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, .12);
+}
+
+.ask-reason {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $ink;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+}
+
+.times {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+// Mốc giờ đề xuất: ô bấm to, không phải viên thuốc nhỏ — đây là thứ người dùng
+// phải đọc kỹ rồi mới chọn, và chữ ngày giờ thì dài.
+.time {
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  color: $ink;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(.is-on):not(:disabled) {
+    border-color: $line-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: #fff;
+    background-color: $brand;
+    border-color: $brand;
+  }
+
+  &:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+}
+
+.ask-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ask-send {
+  padding: 11px 22px;
+  font-size: 14px;
+}
+
+// Lời báo trùng giờ: hỏi lại chứ không phải báo sai, nên nền ấm chứ không đỏ.
+.conflict {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+/* ---------- Thời gian và nơi chốn ---------- */
+
+.when-main {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.when-text {
+  min-width: 0;
+}
+
+.when-big {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.when-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: $muted;
+}
+
+.join {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.join-btn {
+  padding: 11px 22px;
+  font-size: 14px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Đồng hồ đếm ngược chạy mỗi giây: số nhảy mà chữ xung quanh đứng yên, nên
+// dùng chữ số đều bề ngang để dòng không co giật.
+.join-note {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+}
+
+// Vạch ngăn nằm sẵn trên đầu lưới vì ở thẻ thời gian nó đứng ngay sau dòng
+// ngày giờ, chỗ đó cần một đường cắt.
+.info-grid {
+  display: grid;
+  gap: 14px 24px;
+  margin-top: 20px;
+  padding-top: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  border-top: 1px solid $line;
+}
+
+// Nhưng ở thẻ nhật ký cuộc gọi, lưới đứng ngay sau .card-head — mà thẻ đó đã
+// có vạch dưới của riêng nó. Để nguyên thì thành hai đường kẻ cách nhau 20px,
+// đọc ra như một lỗi dựng hình. Bỏ vạch của lưới đi ở đúng chỗ này.
+.card-head + .info-grid {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+// Dòng thời gian đi ngay sau lưới số liệu thì phải có chỗ thở, không thì mốc
+// đầu tiên dính vào con số cuối cùng.
+.info-grid + .timeline {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid $line;
+}
+
+.info {
+  min-width: 0;
+
+  dt {
+    margin-bottom: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  dd {
+    font-size: 14.5px;
+    word-break: break-word;
+  }
+
+  a {
+    color: $brand-deep;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.note-box {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid $line;
+}
+
+.long-text {
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// Vì sao buổi khép lại. Nền xám chứ không đỏ: huỷ một buổi phỏng vấn là việc
+// bình thường, không phải sự cố.
+.closed-why {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: $muted;
+  background-color: $field-off;
+  border-radius: 10px;
+
+  b {
+    color: $ink;
+  }
+}
+
+/* ---------- Thao tác ---------- */
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Hai cột ---------- */
+
+.columns {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- Đánh giá ---------- */
+
+.fb-head {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.fb-result--PASS {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.fb-result--FAIL {
+  color: #991B1B;
+  background-color: #FEE2E2;
+}
+
+.fb-step {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: $muted;
+}
+
+.score-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.score-row {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13.5px;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.fb-meta {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: $faint;
+}
+
+.fb-shared {
+  color: $muted;
+}
+
+// Đánh giá đã đẩy đơn sang trạng thái khác — tin đáng chú ý, không phải chữ phụ.
+.fb-applied {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 14px;
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: $brand-deep;
+  background-color: $tint;
+  border-radius: 10px;
+}
+
+.fb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// Thang điểm 1..5: dãy ô vuông tô dồn từ trái, đọc như một cột mức độ chứ
+// không như năm nút rời. Bấm lại đúng ô đang chọn thì bỏ chọn.
+.scores {
+  display: flex;
+  gap: 6px;
+}
+
+.score {
+  width: 42px;
+  height: 38px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(.is-on):not(:disabled) {
+    border-color: $line-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: #fff;
+    background-color: $brand;
+    border-color: $brand;
+  }
+
+  &:disabled {
+    opacity: .6;
+    cursor: default;
+  }
+}
+
+.fb-actions {
+  justify-content: flex-end;
+}
+
+.fb-open {
+  padding: 11px 22px;
+  font-size: 14px;
+}
+
+/* ---------- Dòng thời gian ---------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+}
+
+.tl-item {
+  position: relative;
+  padding-left: 22px;
+
+  &::before {
+    position: absolute;
+    top: 14px;
+    bottom: -18px;
+    left: 4px;
+    width: 2px;
+    background-color: $line;
+    content: '';
+  }
+
+  &:last-child::before {
+    display: none;
+  }
+}
+
+.tl-mark {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background-color: #fff;
+  border: 2px solid $brand;
+  border-radius: 50%;
+}
+
+.tl-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+}
+
+.tl-when {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+}
+
+.tl-who {
+  font-size: 12.5px;
+  color: $faint;
+}
+
+.tl-note {
+  margin-top: 4px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $muted;
+  background-color: $tint;
+  border-radius: 8px;
+}
+
+/* ---------- Hộp xác nhận ---------- */
+
+.confirm-field {
+  margin-top: 18px;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 720px) {
+  .ivd-page {
+    padding: 22px 16px 16px;
+  }
+
+  .who-head {
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+
+  // Nút vào phòng xuống hàng riêng và trải hết bề ngang: đây là nút quan trọng
+  // nhất của cả trang, đừng để nó nép vào một góc.
+  .when-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .join {
+    align-items: stretch;
+  }
+
+  .join-btn {
+    width: 100%;
+  }
+
+  .join-note {
+    text-align: center;
+  }
+
+  .time {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ivd-page,
+  .back,
+  .time,
+  .score {
+    transition: none;
+  }
+}

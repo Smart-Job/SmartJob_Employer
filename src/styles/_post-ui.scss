@@ -42,6 +42,197 @@
   background-color: #FEF3C7;
 }
 
+/* ---------- Trạng thái hồ sơ ứng tuyển ---------- */
+
+// Bảy sắc cho bảy trạng thái. Năm bước tiến đi theo một dải ấm dần rồi sang
+// xanh lá khi tuyển: xám lam → hổ phách → tím → ngọc → lá. Hai điểm dừng tách
+// hẳn ra: đỏ cho bị từ chối, xám nhạt cho ứng viên tự rút.
+//
+// Dùng chung cho cả nhãn .badge lẫn chấm tròn .tab-dot nên phải đặt cả màu chữ
+// và màu nền; chấm tròn chỉ lấy phần nền.
+.app-status--APPLIED {
+  color: #334155;
+  background-color: #E2E8F0;
+}
+
+.app-status--REVIEWING {
+  color: #92400E;
+  background-color: #FEF3C7;
+}
+
+.app-status--INTERVIEW {
+  color: #5B21B6;
+  background-color: #EDE9FE;
+}
+
+.app-status--OFFER {
+  color: #115E59;
+  background-color: #CCFBF1;
+}
+
+.app-status--HIRED {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.app-status--REJECTED {
+  color: #991B1B;
+  background-color: #FEE2E2;
+}
+
+.app-status--WITHDRAWN {
+  color: #64748B;
+  background-color: #F1F5F9;
+}
+
+/* ---------- Trạng thái buổi phỏng vấn ---------- */
+
+// Bộ riêng, KHÔNG mượn .app-status--* ở trên: hai thứ khác nhau và hay đứng
+// cạnh nhau trên cùng một màn (đơn đang ở vòng phỏng vấn, buổi phỏng vấn đã
+// xong). Dùng chung màu thì đọc nhầm cái này ra cái kia.
+.iv-status--SCHEDULED {
+  color: #1E3A8A;
+  background-color: #DBEAFE;
+}
+
+.iv-status--CONFIRMED {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+// Đang chờ mình trả lời — màu nhắc việc, cùng tông với "đang xem xét" của đơn.
+.iv-status--RESCHEDULE_REQUESTED {
+  color: #92400E;
+  background-color: #FEF3C7;
+}
+
+.iv-status--COMPLETED {
+  color: #115E59;
+  background-color: #CCFBF1;
+}
+
+.iv-status--NO_SHOW {
+  color: #9A3412;
+  background-color: #FFEDD5;
+}
+
+.iv-status--DECLINED {
+  color: #991B1B;
+  background-color: #FEE2E2;
+}
+
+.iv-status--CANCELLED {
+  color: #64748B;
+  background-color: #F1F5F9;
+}
+
+// Hình thức buổi: viên thuốc viền mảnh, cố tình nhạt hơn nhãn trạng thái để
+// không tranh chỗ với nó.
+.iv-type {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  border-radius: 999px;
+}
+
+.iv-type--ONLINE {
+  color: #5B21B6;
+  background-color: #EDE9FE;
+}
+
+.iv-type--ONSITE {
+  color: #334155;
+  background-color: #E2E8F0;
+}
+
+/* ---------- Dãy lọc theo trạng thái ---------- */
+
+.status-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-tab {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: $muted;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(.is-on) {
+    color: $ink;
+    background-color: $tint;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: $brand-deep;
+    background-color: $tint-strong;
+    border-color: rgba($brand, .25);
+  }
+}
+
+/* ---------- Phân trang ---------- */
+
+.pager {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.pager-btn {
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: $ink;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  &:hover:not(:disabled) {
+    color: $brand-deep;
+    background-color: $tint;
+    border-color: $line-hover;
+  }
+
+  &:disabled {
+    color: $faint;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+}
+
+.pager-info {
+  font-size: 13.5px;
+  color: $muted;
+}
+
 /* ---------- Chữ phụ ---------- */
 
 .muted {
@@ -61,6 +252,11 @@
 
 /* ---------- Hộp thoại xác nhận ---------- */
 
+// PHẢI khai lại font ở đây. styles.scss đặt font toàn cục là Times New Roman,
+// còn mỗi màn hình chỉ chữa lại trên thẻ bọc của chính nó (.post-page,
+// .detail-page...). Hộp xác nhận thì nằm NGOÀI <main>, nên nó rơi thẳng về
+// Times — và nó lại đúng là chỗ duy nhất hỏi người ta về một việc không lấy
+// lại được. Đặt ở .confirm-backdrop để mọi thứ bên trong thừa hưởng theo.
 .confirm-backdrop {
   position: fixed;
   inset: 0;
@@ -69,6 +265,8 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
+  font-family: $sans;
+  color: $ink;
   background-color: rgba($ink, .45);
 }
 
@@ -98,6 +296,26 @@
   gap: 10px;
   justify-content: flex-end;
   margin-top: 22px;
+}
+
+// Chấm tròn mang màu của trạng thái tương ứng, nối dãy lọc với cột trạng thái
+// trong bảng thành cùng một bộ màu.
+//
+// Lấy currentColor tức là màu CHỮ của .app-status--* hay .iv-status--*, không
+// phải màu nền: nền vốn cố tình rất nhạt để chữ đen đọc được trên đó, mà một
+// chấm 8px màu #E2E8F0 đặt trên nền trắng thì coi như không có.
+//
+// PHẢI để ở đây chứ không để trong component. Lúc đầu nó nằm trong SCSS của
+// màn hồ sơ ứng tuyển, mà Angular nhét SCSS của component vào CSS của riêng
+// component đó — nên dãy lọc ở màn lịch phỏng vấn nhận được mấy thẻ span rỗng
+// không kích thước, không màu, nhìn như quên không vẽ.
+.tab-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  background-color: currentColor;
+  border-radius: 50%;
 }
 
 /* ---------- Nút cho hành động không lấy lại được ---------- */
@@ -133,7 +351,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-danger {
+  .btn-danger,
+  .status-tab,
+  .pager-btn {
     transition: none;
   }
 }

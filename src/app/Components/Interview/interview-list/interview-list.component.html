@@ -1,0 +1,162 @@
+<app-menu></app-menu>
+
+<main class="iv-page">
+  <div class="iv-wrap">
+
+    <header class="page-head">
+      <h1>{{ 'ivList.pageTitle' | translate }}</h1>
+      <p>{{ 'ivList.pageSub' | translate }}</p>
+    </header>
+
+    <section class="card filters">
+      <!-- Ba lối xem nhanh. Tách khỏi dãy trạng thái bên dưới vì chúng trả lời
+           hai câu khác nhau: "việc nào tới lượt tôi" và "buổi nào đang ở trạng
+           thái nào". Gộp vào một dãy thì không chọn được cả hai cùng lúc. -->
+      <div class="views" role="group" [attr.aria-label]="'ivList.quickViews' | translate">
+        <button type="button" class="view" [class.is-on]="view === 'needsAction'"
+                [attr.aria-pressed]="view === 'needsAction'" (click)="setView('needsAction')">
+          {{ 'ivList.viewNeedsAction' | translate }}
+        </button>
+        <button type="button" class="view" [class.is-on]="view === 'upcoming'"
+                [attr.aria-pressed]="view === 'upcoming'" (click)="setView('upcoming')">
+          {{ 'ivList.viewUpcoming' | translate }}
+        </button>
+        <button type="button" class="view" [class.is-on]="view === 'all'"
+                [attr.aria-pressed]="view === 'all'" (click)="setView('all')">
+          {{ 'ivList.viewAll' | translate }}
+        </button>
+      </div>
+
+      <div class="filter-row">
+        <form class="search" (ngSubmit)="onFilter()">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="6"/>
+            <path d="m13.5 13.5 3.5 3.5"/>
+          </svg>
+          <input type="search" name="keyword" [(ngModel)]="keyword"
+                 placeholder="{{ 'ivList.searchPlaceholder' | translate }}"/>
+        </form>
+
+        <div class="post-filter">
+          <label for="postId" class="sr-only">{{ 'ivList.filterByPost' | translate }}</label>
+          <select id="postId" name="postId" [(ngModel)]="postId" (ngModelChange)="onPostChange()">
+            <option [ngValue]="null">{{ 'ivList.allPosts' | translate }}</option>
+            <option *ngFor="let post of posts" [ngValue]="post.id">{{ post.title }}</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
+          {{ 'ivList.clearAll' | translate }}
+        </button>
+      </div>
+
+      <div class="status-tabs" role="group" [attr.aria-label]="'ivList.filterByStatus' | translate">
+        <button type="button" class="status-tab" [class.is-on]="!picked.length"
+                (click)="clearStatuses()">
+          <span>{{ 'ivList.allStatuses' | translate }}</span>
+        </button>
+
+        <button type="button" class="status-tab" *ngFor="let code of statuses"
+                [class.is-on]="isPicked(code)"
+                [attr.aria-pressed]="isPicked(code)"
+                (click)="toggleStatus(code)">
+          <span class="tab-dot" [ngClass]="'iv-status--' + code" aria-hidden="true"></span>
+          <span>{{ 'ivList.status.' + code | translate }}</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="load-failed" *ngIf="failed && !loading">
+      <span>{{ 'ivList.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="search()">{{ 'ivList.retry' | translate }}</button>
+    </div>
+
+    <section class="card no-iv" *ngIf="!loading && !failed && !items.length">
+      <b>{{ (hasFilter ? 'ivList.emptyFilterTitle' : 'ivList.emptyTitle') | translate }}</b>
+      <p>{{ (hasFilter ? 'ivList.emptyFilterSub' : 'ivList.emptySub') | translate }}</p>
+      <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
+        {{ 'ivList.clearAll' | translate }}
+      </button>
+    </section>
+
+    <section class="card iv-table" *ngIf="!loading && !failed && items.length">
+      <table>
+        <thead>
+        <tr>
+          <th>{{ 'ivList.colCandidate' | translate }}</th>
+          <th>{{ 'ivList.colRound' | translate }}</th>
+          <th>{{ 'ivList.colWhen' | translate }}</th>
+          <th>{{ 'ivList.colStatus' | translate }}</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <!-- Buổi đang chờ mình làm gì đó: vạch màu ở mép trái, cùng ngôn ngữ
+             với đơn chưa đọc ở màn hồ sơ. -->
+        <tr *ngFor="let row of items" [class.needs-action]="row.needsAction"
+            [class.is-past]="isPast(row)">
+          <td>
+            <div class="who">
+              <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
+              <div class="who-text">
+                <b class="who-name">
+                  <button type="button" class="name-link" (click)="goToDetail(row)">
+                    {{ row.candidate?.fullName || ('ivList.noName' | translate) }}
+                  </button>
+                  <span class="act-dot" *ngIf="row.needsAction"
+                        [attr.title]="'ivList.needsAction' | translate"></span>
+                  <span class="sr-only" *ngIf="row.needsAction">
+                    {{ 'ivList.needsAction' | translate }}
+                  </span>
+                </b>
+                <span class="who-sub" *ngIf="row.post?.title">{{ row.post!.title }}</span>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <span class="round-no">{{ 'ivList.round' | translate: {no: row.roundNo || 1} }}</span>
+            <span class="round-title" *ngIf="row.roundTitle">{{ row.roundTitle }}</span>
+            <span class="iv-type" [ngClass]="'iv-type--' + row.type">
+              {{ 'ivList.type.' + row.type | translate }}
+            </span>
+          </td>
+
+          <td class="when">
+            <span *ngIf="whenText(row.scheduledAt); else noDate">{{ whenText(row.scheduledAt) }}</span>
+            <ng-template #noDate><span class="muted">—</span></ng-template>
+            <span class="mins" *ngIf="row.durationMinutes">
+              {{ 'ivList.minutes' | translate: {n: row.durationMinutes} }}
+            </span>
+          </td>
+
+          <td>
+            <span class="badge" [ngClass]="'iv-status--' + row.status">
+              {{ 'ivList.status.' + row.status | translate }}
+            </span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <nav class="pager" *ngIf="!loading && !failed && totalPages > 1">
+      <button type="button" class="pager-btn" [disabled]="page === 0" (click)="goToPage(page - 1)">
+        {{ 'ivList.prev' | translate }}
+      </button>
+
+      <span class="pager-info">
+        {{ 'ivList.pageOf' | translate: {page: page + 1, total: totalPages} }}
+        <span class="muted">· {{ 'ivList.totalItems' | translate: {count: totalItems} }}</span>
+      </span>
+
+      <button type="button" class="pager-btn" [disabled]="page + 1 >= totalPages" (click)="goToPage(page + 1)">
+        {{ 'ivList.next' | translate }}
+      </button>
+    </nav>
+
+  </div>
+</main>

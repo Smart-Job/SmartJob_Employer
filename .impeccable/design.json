@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-23T03:37:53.651Z",
+  "title": "Design System: SmartJob — Cổng doanh nghiệp",
+  "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "Xanh dương doanh nghiệp",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#061A46",
+          "#0B2E79",
+          "#1041AD",
+          "#1554E0",
+          "#3F76ED",
+          "#739BF2",
+          "#ABC3F7",
+          "#E3EBFC"
+        ]
+      },
+      "brand-dark": {
+        "role": "primary",
+        "displayName": "Xanh dương đậm",
+        "canonical": "#1E40AF",
+        "tonalRamp": [
+          "#0B1841",
+          "#132971",
+          "#1C3BA1",
+          "#244CD1",
+          "#4D6FE0",
+          "#7C96E9",
+          "#B1C0F2",
+          "#E5EAFB"
+        ]
+      },
+      "brand-deep": {
+        "role": "primary",
+        "displayName": "Xanh navy",
+        "canonical": "#1E3A8A",
+        "tonalRamp": [
+          "#0E1A3F",
+          "#182E6D",
+          "#22419B",
+          "#2C55C9",
+          "#5376DA",
+          "#819BE4",
+          "#B4C3EF",
+          "#E6EBFA"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Đỏ cảnh báo",
+        "canonical": "#C0392B",
+        "tonalRamp": [
+          "#3F130E",
+          "#6C2018",
+          "#9A2E23",
+          "#C83B2D",
+          "#D96154",
+          "#E38B82",
+          "#EEB9B4",
+          "#F9E8E6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#0B1220",
+        "tonalRamp": [
+          "#142039",
+          "#223863",
+          "#304F8C",
+          "#3F66B6",
+          "#6385CA",
+          "#8DA6D8",
+          "#BBCAE8",
+          "#E8EDF7"
+        ]
+      },
+      "label": {
+        "role": "neutral",
+        "displayName": "Mực nhạt",
+        "canonical": "#64748B",
+        "tonalRamp": [
+          "#20252C",
+          "#37404D",
+          "#4F5C6E",
+          "#66778E",
+          "#8593A8",
+          "#A6B0BF",
+          "#CAD0D9",
+          "#EDEFF2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Giấy",
+        "canonical": "#FCFDFE",
+        "tonalRamp": [
+          "#132639",
+          "#214263",
+          "#2F5E8E",
+          "#3D7AB8",
+          "#6296CB",
+          "#8CB3D9",
+          "#BAD1E8",
+          "#E8F0F7"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Nền phủ",
+        "canonical": "#EFF6FF"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Đường kẻ",
+        "canonical": "#D3DCE8"
+      },
+      "mark": {
+        "role": "neutral",
+        "displayName": "Vệt bôi đen",
+        "canonical": "#DBEAFE"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Đúng một con số quan trọng nhất của màn, nếu màn đó có."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tiêu đề trang."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tên của thứ đang mở trên màn chi tiết."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Tiêu đề mục; chừa phía trên nhiều hơn phía dưới."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chữ đọc, khổ dừng ở 68ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chữ phụ, dự kiện, nhãn trạng thái, bộ lọc."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-rest",
+        "value": "0 2px 8px rgba(18, 25, 11, .06)",
+        "purpose": "Ảnh xem trước một tờ CV lúc nằm yên."
+      },
+      {
+        "name": "sheet-lift",
+        "value": "0 12px 28px rgba(18, 25, 11, .13)",
+        "purpose": "Tờ CV khi rê chuột, kèm translateY(-3px)."
+      },
+      {
+        "name": "sheet-desk",
+        "value": "0 12px 34px rgba(18, 25, 11, .11)",
+        "purpose": "Tờ CV đầy đủ đặt trên mặt giấy."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(37, 99, 235, .18)",
+        "purpose": "Vòng trạng thái quanh ô nhập đang gõ. Không có độ lệch vì nó không giả vờ là chiều sâu."
+      }
+    ],
+    "motion": [
+      {
+        "name": "page-leave",
+        "value": "cubic-bezier(.4, 0, 1, 1) 200ms",
+        "purpose": "Trang cũ lùi lên 6px và tan khi rời danh sách."
+      },
+      {
+        "name": "page-enter",
+        "value": "cubic-bezier(.16, 1, .3, 1) 420ms",
+        "purpose": "Trang mới dâng lên 10px từ dưới. Chậm hơn trang cũ: thứ đang tới đáng được nhìn lâu hơn."
+      },
+      {
+        "name": "state",
+        "value": "140ms–160ms linear",
+        "purpose": "Màu nền, màu viền, cú nhích 2px của mũi nhọn."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sidebar",
+        "value": "1080px"
+      },
+      {
+        "name": "narrow",
+        "value": "620px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hành động chính của màn. Tối đa một nút loại này trên một màn.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Đăng tin</button>",
+      "css": ".ds-btn { padding: 10px 18px; font: 600 13.5px/1.45 \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif; cursor: pointer; border-radius: 8px; transition: background-color .16s, border-color .16s; } .ds-btn-primary { color: #fff; background-color: #1E40AF; border: 1px solid #1E40AF; } .ds-btn-primary:hover { background-color: #1E3A8A; border-color: #1E3A8A; } .ds-btn-primary:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; } .ds-btn-primary:disabled { cursor: not-allowed; opacity: .5; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "Mọi hành động phụ là liên kết, không phải nút. Gạch chân hạ 3px để không cắt qua dấu tiếng Việt.",
+      "html": "<a class=\"ds-link\" href=\"#\">Xem tất cả</a>",
+      "css": ".ds-link { display: inline-block; padding: 2px 0; font: 600 13px/1.5 \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif; color: #1E3A8A; cursor: pointer; background-color: transparent; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .16s; } .ds-link:hover { color: #0B1220; } .ds-link:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ô tìm có kính lúp. Lề trái 39px phải khai báo SAU khối dùng chung, không thì lối viết padding gộp ghi đè và chữ đè lên biểu tượng.",
+      "html": "<div class=\"ds-field\"><svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"6\"></circle><path d=\"m13.5 13.5 3.5 3.5\"></path></svg><input type=\"text\" placeholder=\"Tìm theo tên tin\"></div>",
+      "css": ".ds-field { position: relative; display: flex; align-items: center; min-width: 260px; } .ds-field svg { position: absolute; left: 13px; width: 18px; height: 18px; color: #64748B; pointer-events: none; } .ds-field input { display: block; width: 100%; padding: 10px 14px 10px 39px; font: 400 13.5px/1.5 \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif; color: #0B1220; caret-color: #1E40AF; background-color: #fff; border: 1px solid #E2E8F0; border-radius: 8px; outline: none; transition: border-color .15s, box-shadow .15s; } .ds-field input::placeholder { color: #64748B; } .ds-field input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Bật lên thì đảo hẳn nền và chữ, không nhuộm nhạt rồi đổi viền.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">Bản nháp</button><button class=\"ds-chip ds-chip-on\"><i class=\"ds-chip-dot\"></i>Đang tuyển</button></div>",
+      "css": ".ds-chips { display: flex; gap: 7px; align-items: center; } .ds-chip { display: flex; gap: 7px; align-items: center; padding: 6px 13px; font: 600 12.5px/1.45 \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif; color: #64748B; cursor: pointer; background-color: transparent; border: 1px solid #D3DCE8; border-radius: 999px; transition: border-color .14s, background-color .14s, color .14s; } .ds-chip:hover { border-color: #E2E8F0; background-color: #EFF6FF; } .ds-chip-on { color: #fff; background-color: #1E40AF; border-color: #1E40AF; } .ds-chip-on:hover { background-color: #1E3A8A; border-color: #1E3A8A; } .ds-chip-dot { width: 7px; height: 7px; background-color: #fff; border-radius: 50%; } .ds-chip:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }"
+    },
+    {
+      "name": "List Row",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Hàng danh sách: không thẻ, không viền, chỉ một đường kẻ dưới. Cả hàng là một liên kết phủ kín nên mở tab mới được.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-row-text\"><b class=\"ds-row-title\" id=\"ds-p1\">Lập trình viên Java</b><span class=\"ds-row-sub\">Hà Nội · 12 hồ sơ · hạn 30/11</span></span><span class=\"ds-status\"><i style=\"background-color:#1E40AF\"></i>Đang tuyển</span><svg class=\"ds-point\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 5 5 5-5 5\"></path></svg><a class=\"ds-row-hit\" href=\"#\" aria-labelledby=\"ds-p1\"></a></li><li class=\"ds-row\"><span class=\"ds-row-text\"><b class=\"ds-row-title\" id=\"ds-p2\">Chuyên viên nhân sự</b><span class=\"ds-row-sub\">Đà Nẵng · 3 hồ sơ · hạn 15/11</span></span><span class=\"ds-status\"><i style=\"background-color:#64748B\"></i>Đã đóng</span><svg class=\"ds-point\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 5 5 5-5 5\"></path></svg><a class=\"ds-row-hit\" href=\"#\" aria-labelledby=\"ds-p2\"></a></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #D3DCE8; font-family: \"Be Vietnam Pro\", \"Segoe UI\", system-ui, sans-serif; } .ds-row { position: relative; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 15px 12px; border-bottom: 1px solid #D3DCE8; transition: background-color .14s; } .ds-row:hover { background-color: #EFF6FF; } .ds-row:hover .ds-row-title { color: #1E3A8A; } .ds-row:hover .ds-point { color: #1E3A8A; transform: translateX(2px); } .ds-row-text { flex: 1 1 260px; min-width: 0; } .ds-row-title { display: block; font-size: 14px; font-weight: 700; line-height: 1.35; color: #0B1220; } .ds-row-sub { display: block; margin-top: 3px; font-size: 12.5px; color: #64748B; font-variant-numeric: tabular-nums; } .ds-status { display: inline-flex; flex: 0 0 auto; gap: 7px; align-items: center; font-size: 12.5px; font-weight: 600; color: #0B1220; } .ds-status i { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; } .ds-point { flex: 0 0 auto; width: 16px; height: 16px; color: #E2E8F0; transition: color .14s, transform .14s; } .ds-row-hit { position: absolute; inset: 0; border-radius: 4px; } .ds-row-hit:focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Tờ hồ sơ",
+    "overview": "SmartJob có ba cổng — ứng viên, doanh nghiệp, quản trị — và cả ba là một tập hồ sơ đặt trên mặt bàn. Nền là giấy ngà, nội dung đặt thẳng lên nền đó và ngăn nhau bằng đường kẻ, không bỏ vào thẻ trắng bo góc viền xám. Chỗ duy nhất còn đổ bóng là tờ CV thật.\n\nBa cổng khác nhau đúng ở sắc màu, và đó là chủ ý: ứng viên xanh chuối, doanh nghiệp xanh dương, quản trị đỏ. Nhìn vào là biết đang đứng ở đâu. Mọi thứ khác giống hệt nhau. Cổng này đi màu xanh dương (#2563EB).\n\nNền móng đã nằm trong mã — font, token nền giấy, lớp .work, khoảnh khắc chuyển trang — nhưng các màn hiện có chưa được dựng lại và vẫn mang thẻ của bản cũ.",
+    "keyCharacteristics": [
+      "Nền giấy #FCFDFE, không thẻ, không viền bao quanh nội dung.",
+      "Đường kẻ #D3DCE8 gánh toàn bộ việc chia tách.",
+      "Thang chữ chênh mạnh: 38 / 26 / 25 / 15 / 13.5 / 12.5.",
+      "Màu nền chỉ dành cho việc cần làm; trạng thái là chấm màu cộng chữ mực.",
+      "Bóng đổ chỉ dành cho tờ CV khổ A4.",
+      "Một khoảnh khắc chuyển động có chủ ý, đặt đúng vào cử động chính của ứng dụng."
+    ],
+    "rules": [
+      {
+        "name": "Luật Nhuộm Nền",
+        "body": "Nền màu là đặc quyền của việc đang chờ người dùng làm. Trên một màn bất kỳ, tối đa hai thứ được nhuộm.",
+        "section": "colors"
+      },
+      {
+        "name": "Luật Chấm Thay Viên",
+        "body": "Trạng thái hiện bằng một chấm tròn 7px cộng một chữ màu mực, không bằng một viên bo tròn nhuộm nền.",
+        "section": "colors"
+      },
+      {
+        "name": "Luật Một Sắc Một Cổng",
+        "body": "Không mượn màu của cổng khác. Xanh chuối là ứng viên, xanh dương là doanh nghiệp, đỏ là quản trị.",
+        "section": "colors"
+      },
+      {
+        "name": "Luật 68 Ký Tự",
+        "body": "Khối chữ dài giới hạn max-width: 68ch.",
+        "section": "typography"
+      },
+      {
+        "name": "Luật Số Thẳng Cột",
+        "body": "Mọi con số đọc theo cột mang font-variant-numeric: tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "Luật Gạch Chân Hạ Thấp",
+        "body": "Liên kết dùng text-underline-offset: 3px. Gạch chân mặc định đi ngang qua dấu nặng và dấu móc của tiếng Việt.",
+        "section": "typography"
+      },
+      {
+        "name": "Luật Thông Báo Giữ Font Hệ Thống",
+        "body": "Thông báo nổi cố ý không dùng Be Vietnam Pro: chữ nhỏ, hiện chớp nhoáng, không phải chờ tải.",
+        "section": "typography"
+      },
+      {
+        "name": "Luật Một Nhịp Cuộn",
+        "body": "Không có khung cuộn lồng trong khung cuộn.",
+        "section": "layout"
+      },
+      {
+        "name": "Luật Chỉ Giấy Mới Có Bóng",
+        "body": "Nếu thứ đang dựng không phải một tờ CV khổ A4 thì nó không được đổ bóng.",
+        "section": "elevation"
+      },
+      {
+        "name": "Luật Không Hộp",
+        "body": "Danh sách, mục và khung chi tiết không có nền trắng, không viền, không bo góc.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do thêm class work vào thẻ gốc của mọi màn thao tác mới.",
+      "Do đặt nội dung thẳng lên nền giấy #FCFDFE và chia bằng đường kẻ #D3DCE8.",
+      "Do để chênh lệch cỡ chữ gánh việc phân cấp.",
+      "Do hiện trạng thái bằng chấm 7px cộng chữ màu mực.",
+      "Do dừng khối chữ dài ở 68ch và gắn tabular-nums cho số đọc theo cột.",
+      "Do dùng thẻ liên kết cho hàng danh sách dẫn sang trang khác, không dùng nút.",
+      "Do giữ nguyên sắc xanh dương của cổng này."
+    ],
+    "donts": [
+      "Don't bọc danh sách hay khung chi tiết trong thẻ trắng bo 14px viền nhạt.",
+      "Don't nhuộm nền cho thứ gì không phải việc đang chờ người dùng làm.",
+      "Don't đổ bóng cho thứ không phải tờ CV khổ A4.",
+      "Don't lồng khung cuộn trong khung cuộn, hay cho danh sách dính trần.",
+      "Don't mượn sắc màu của cổng khác.",
+      "Don't thêm hiệu ứng xuất hiện cho từng khối.",
+      "Don't dùng VIẾT HOA giãn chữ làm nhãn mục.",
+      "Don't đổi font của thông báo nổi (toast)."
+    ]
+  }
+}

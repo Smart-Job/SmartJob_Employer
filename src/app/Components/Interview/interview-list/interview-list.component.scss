@@ -1,0 +1,346 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Lịch phỏng vấn. Bộ .card / .page-head / ô nhập nằm trong styles/_forms.scss,
+ * còn .badge / .iv-status--* / .iv-type--* / .status-tab / .pager nằm trong
+ * styles/_post-ui.scss — cả hai đều toàn cục. File này giữ phần riêng: khung
+ * trang, ba lối xem nhanh và bảng.
+ * ============================================================ */
+
+.iv-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .iv-page {
+    padding-left: 24px;
+  }
+}
+
+.iv-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ---------- Thanh lọc ---------- */
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Ba lối xem nhanh: một dải liền, chọn một trong ba. Khác dãy trạng thái bên
+// dưới (chọn được nhiều) nên hình dáng cũng phải khác, không thì người dùng
+// tưởng cả hai cùng kiểu.
+.views {
+  display: inline-flex;
+  padding: 3px;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 11px;
+  align-self: flex-start;
+}
+
+.view {
+  padding: 7px 15px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: $muted;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover:not(.is-on) {
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: $brand-deep;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba($ink, .1);
+  }
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    padding-left: 39px;
+  }
+}
+
+.post-filter {
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+/* ---------- Bảng ---------- */
+
+.iv-table {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 14px 18px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 14px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $tint;
+  }
+}
+
+// Buổi đang chờ mình xử lý: vạch màu ở mép trái, cùng ngôn ngữ với đơn chưa
+// đọc ở màn hồ sơ ứng tuyển.
+.iv-table tbody tr.needs-action td:first-child {
+  box-shadow: inset 3px 0 0 $brand;
+}
+
+// Buổi đã qua giờ: hạ chữ xuống cho dãy sắp tới nổi lên. Chỉ hạ phần ngày giờ
+// và tên, không hạ nhãn trạng thái — nhãn vẫn phải đọc rõ.
+.iv-table tbody tr.is-past {
+  .who-name,
+  .when {
+    color: $muted;
+  }
+}
+
+/* ---------- Cột ứng viên ---------- */
+
+.who {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 50%;
+}
+
+.who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.who-name {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.name-link {
+  padding: 0;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.act-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background-color: $brand;
+  border-radius: 50%;
+}
+
+.who-sub {
+  overflow: hidden;
+  max-width: 230px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $muted;
+}
+
+/* ---------- Cột vòng ---------- */
+
+.round-no {
+  font-weight: 650;
+}
+
+.round-title {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+// Luôn xuống dòng riêng, kể cả khi vòng không có tên. Để nó chạy nối đuôi
+// "Vòng 1" ở dòng nào có tên vòng và xuống dòng ở dòng nào không, thì cả cột
+// so le nhau nhìn rất nhiễu.
+.iv-type {
+  display: block;
+  width: fit-content;
+  margin-top: 5px;
+}
+
+/* ---------- Cột thời gian ---------- */
+
+.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mins {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+/* ---------- Chưa có buổi nào ---------- */
+
+.no-iv {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 44px 24px;
+  text-align: center;
+
+  b {
+    font-size: 16px;
+  }
+
+  p {
+    font-size: 14px;
+    color: $muted;
+  }
+
+  .btn-ghost {
+    margin-top: 8px;
+  }
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 720px) {
+  .iv-page {
+    padding: 22px 16px 16px;
+  }
+
+  .search,
+  .post-filter {
+    max-width: none;
+  }
+
+  // Ba lối xem trải hết bề ngang, chia đều — ngón tay cần chỗ bấm.
+  .views {
+    display: flex;
+    width: 100%;
+  }
+
+  .view {
+    flex: 1;
+    padding: 9px 8px;
+    text-align: center;
+  }
+
+  .who-sub {
+    max-width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iv-page,
+  .view,
+  .name-link {
+    transition: none;
+  }
+}

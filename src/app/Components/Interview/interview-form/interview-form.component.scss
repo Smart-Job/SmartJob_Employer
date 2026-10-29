@@ -1,0 +1,85 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Hộp thoại đặt / dời lịch phỏng vấn. .confirm-backdrop / .confirm / .field /
+ * .chip / .btn-* đều toàn cục; file này chỉ nới hộp thoại ra cho vừa biểu mẫu
+ * và chỉnh mấy chỗ riêng.
+ * ============================================================ */
+
+// .confirm mặc định rộng 420px, vừa cho một câu hỏi chứ không vừa một biểu mẫu
+// có lưới hai cột. Nới ra và cho cuộn trong thân, để trên màn hình thấp thì
+// phần cuộn là ruột biểu mẫu chứ không phải cả hộp — hàng nút phải luôn thấy.
+.iv-form {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+}
+
+.form-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid $line;
+}
+
+// Ô số đứng trước, mấy mức hay dùng đứng sau trên cùng một hàng.
+.dur-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+
+  input {
+    width: 92px;
+    flex: none;
+  }
+}
+
+.dur-quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+
+  .chip {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+}
+
+// Lời báo trùng giờ: không phải lỗi chặn đường, mà là một câu hỏi lại. Nền ấm
+// chứ không đỏ — đỏ đọc ra là "sai rồi", trong khi chồng lịch có thể là cố ý.
+.conflict {
+  margin-top: 18px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+.confirm-actions {
+  flex-wrap: wrap;
+}
+
+.form-send {
+  padding: 11px 22px;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .iv-form {
+    max-height: calc(100vh - 24px);
+  }
+
+  // Hai cột bóp lại còn một: lưới hai cột trong một hộp thoại hẹp thì mỗi ô
+  // chỉ còn hơn trăm điểm ảnh.
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

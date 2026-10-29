@@ -56,6 +56,20 @@ export class MenuComponent implements OnInit, OnDestroy {
           path: '/create-post',
           icon: 'M11.5 2.5H6A1.5 1.5 0 0 0 4.5 4v12A1.5 1.5 0 0 0 6 17.5h8a1.5 1.5 0 0 0 1.5-1.5V6.5Z'
             + 'M11.5 2.5v4h4M10 9.5v5M7.5 12h5'
+        },
+        {
+          labelKey: 'menu.applicationList',
+          path: '/applications',
+          icon: 'M7.5 3.5h5M6 4.5H5A1.5 1.5 0 0 0 3.5 6v10A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 15 4.5h-1'
+            + 'M6.5 2.5h7v3h-7zM7 10l2 2 4-4'
+        },
+        {
+          labelKey: 'menu.interviewList',
+          path: '/interviews',
+          // Tờ lịch có một chấm đánh dấu ngày hẹn.
+          icon: 'M6.5 2.5v3M13.5 2.5v3'
+            + 'M4 4.5h12A1.5 1.5 0 0 1 17.5 6v10A1.5 1.5 0 0 1 16 17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5Z'
+            + 'M2.5 8.5h15M10 12.5h.01'
         }
       ]
     },

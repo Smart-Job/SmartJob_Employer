@@ -1,0 +1,124 @@
+<!-- Hộp thoại đặt / dời lịch. Nền mờ bấm vào thì đóng, nhưng chỉ khi chưa gửi
+     lệnh đi — bấm trượt ra ngoài lúc đang lưu mà mất cả biểu mẫu thì quá đắt. -->
+<div class="confirm-backdrop" (click)="onCancel()">
+  <div class="confirm iv-form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+
+    <h2>{{ (isEdit ? 'ivForm.editTitle' : 'ivForm.createTitle') | translate }}</h2>
+    <p>{{ (isEdit ? 'ivForm.editSub' : 'ivForm.createSub') | translate }}</p>
+
+    <div class="form-body">
+
+      <!-- Hình thức quyết định có cần địa chỉ hay không, nên để lên đầu. -->
+      <div class="field">
+        <span class="field-label">{{ 'ivForm.type' | translate }}</span>
+        <div class="chips">
+          <button type="button" class="chip" [class.is-on]="type === 'ONLINE'"
+                  [attr.aria-pressed]="type === 'ONLINE'" (click)="pickType('ONLINE')">
+            {{ 'ivList.type.ONLINE' | translate }}
+          </button>
+          <button type="button" class="chip" [class.is-on]="type === 'ONSITE'"
+                  [attr.aria-pressed]="type === 'ONSITE'" (click)="pickType('ONSITE')">
+            {{ 'ivList.type.ONSITE' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="startsAt">{{ 'ivForm.startsAt' | translate }}</label>
+          <input type="datetime-local" id="startsAt" name="startsAt"
+                 [(ngModel)]="startsAt" [min]="minStart"/>
+        </div>
+
+        <div class="field">
+          <label for="durationMinutes">{{ 'ivForm.duration' | translate }}</label>
+          <div class="dur-row">
+            <input type="number" id="durationMinutes" name="durationMinutes"
+                   min="15" max="240" step="5" [(ngModel)]="durationMinutes"/>
+            <!-- Mấy mức hay dùng, bấm một cái là xong; ô số vẫn gõ được số khác. -->
+            <div class="dur-quick">
+              <button type="button" class="chip" *ngFor="let n of durations"
+                      [class.is-on]="durationMinutes === n"
+                      (click)="durationMinutes = n">{{ n }}</button>
+            </div>
+          </div>
+          <p class="hint">{{ 'ivForm.durationHint' | translate }}</p>
+        </div>
+
+        <div class="field field--full">
+          <label for="roundTitle">{{ 'ivForm.roundTitle' | translate }}</label>
+          <input type="text" id="roundTitle" name="roundTitle" maxlength="100"
+                 [(ngModel)]="roundTitle"
+                 placeholder="{{ 'ivForm.roundTitlePlaceholder' | translate }}"/>
+          <p class="hint">{{ 'ivForm.roundTitleHint' | translate }}</p>
+        </div>
+      </div>
+
+      <!-- Địa chỉ chỉ hiện khi phỏng vấn tại chỗ. Chữ đã gõ vẫn giữ nguyên nếu
+           đổi qua trực tuyến rồi đổi lại. -->
+      <div class="field-grid" *ngIf="type === 'ONSITE'">
+        <div class="field">
+          <label for="provinceCode">{{ 'ivForm.province' | translate }}</label>
+          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                  (ngModelChange)="onProvinceChange()">
+            <option [ngValue]="null">{{ 'ivForm.choose' | translate }}</option>
+            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="wardCode">{{ 'ivForm.ward' | translate }}</label>
+          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                  [disabled]="!provinceCode || loadingWards">
+            <option [ngValue]="null">
+              {{ (loadingWards ? 'common.loading' : 'ivForm.choose') | translate }}
+            </option>
+            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
+        </div>
+
+        <div class="field field--full">
+          <label for="detailAddress">{{ 'ivForm.detailAddress' | translate }}</label>
+          <input type="text" id="detailAddress" name="detailAddress" maxlength="255"
+                 [(ngModel)]="detailAddress"
+                 placeholder="{{ 'ivForm.detailAddressPlaceholder' | translate }}"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="contactInfo">{{ 'ivForm.contactInfo' | translate }}</label>
+        <input type="text" id="contactInfo" name="contactInfo" maxlength="255"
+               [(ngModel)]="contactInfo"
+               placeholder="{{ 'ivForm.contactInfoPlaceholder' | translate }}"/>
+        <p class="hint">{{ 'ivForm.contactInfoHint' | translate }}</p>
+      </div>
+
+      <div class="field">
+        <label for="noteForCandidate">{{ 'ivForm.note' | translate }}</label>
+        <textarea id="noteForCandidate" name="noteForCandidate" rows="3" maxlength="2000"
+                  [(ngModel)]="noteForCandidate"
+                  placeholder="{{ 'ivForm.notePlaceholder' | translate }}"></textarea>
+        <p class="hint">{{ 'ivForm.noteHint' | translate }}</p>
+      </div>
+    </div>
+
+    <!-- Backend báo trùng giờ buổi khác. Không tự gửi đè: người đặt lịch phải
+         là người quyết định có chồng lịch hay không. -->
+    <p class="conflict" *ngIf="conflict">{{ 'ivForm.conflict' | translate }}</p>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="saving" (click)="onCancel()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" class="btn-ghost" *ngIf="conflict" [disabled]="saving"
+              (click)="onSubmit(true)">
+        {{ 'ivForm.saveAnyway' | translate }}
+      </button>
+      <button type="button" class="btn-primary form-send" [disabled]="saving"
+              (click)="onSubmit()">
+        {{ (saving ? 'ivForm.saving' : isEdit ? 'ivForm.saveEdit' : 'ivForm.saveCreate') | translate }}
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,463 @@
+<app-menu></app-menu>
+
+<main class="ivd-page">
+  <div class="ivd-wrap">
+
+    <button type="button" class="back" (click)="goToList()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 8H4m3.5-3.5L4 8l3.5 3.5"/>
+      </svg>
+      <span>{{ 'ivDetail.back' | translate }}</span>
+    </button>
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="load-failed" *ngIf="failed && !loading">
+      <span>{{ 'ivDetail.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'ivDetail.retry' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="!loading && !failed && interview">
+
+      <!-- ---------- Đầu trang ---------- -->
+      <header class="who-head">
+        <span class="avatar" aria-hidden="true">{{ initials }}</span>
+        <div class="who-text">
+          <h1>{{ interview.candidate?.fullName || ('ivList.noName' | translate) }}</h1>
+          <p class="who-meta">
+            <span class="badge" [ngClass]="'iv-status--' + interview.status">
+              {{ 'ivList.status.' + interview.status | translate }}
+            </span>
+            <span class="iv-type" [ngClass]="'iv-type--' + interview.type">
+              {{ 'ivList.type.' + interview.type | translate }}
+            </span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <span>{{ 'ivList.round' | translate: {no: interview.roundNo || 1} }}</span>
+            <span *ngIf="interview.roundTitle">— {{ interview.roundTitle }}</span>
+            <span class="dot-sep" *ngIf="interview.post?.title" aria-hidden="true">·</span>
+            <button type="button" class="link-btn" *ngIf="interview.post?.title" (click)="goToPost()">
+              {{ interview.post!.title }}
+            </button>
+          </p>
+        </div>
+      </header>
+
+      <!-- ---------- Ứng viên xin đổi giờ ---------- -->
+      <!-- Đặt trên cùng: đây là việc đang chờ mình trả lời, mọi thứ khác đợi
+           được. Ứng viên đề xuất sẵn mấy mốc, mình chọn ĐÚNG MỘT mốc. -->
+      <section class="card ask-card" *ngIf="pendingReschedule as req">
+        <header class="card-head">
+          <h2>{{ 'ivDetail.rescheduleTitle' | translate }}</h2>
+          <p>{{ 'ivDetail.rescheduleSub' | translate }}</p>
+        </header>
+
+        <p class="ask-reason" *ngIf="req.reason">{{ req.reason }}</p>
+
+        <span class="field-label">{{ 'ivDetail.proposedTimes' | translate }}</span>
+        <div class="times">
+          <button type="button" class="time" *ngFor="let time of req.proposedTimes"
+                  [class.is-on]="selectedTime === time"
+                  [attr.aria-pressed]="selectedTime === time"
+                  [disabled]="busy"
+                  (click)="pickTime(time)">
+            {{ whenText(time) }}
+          </button>
+        </div>
+
+        <p class="conflict" *ngIf="acceptConflict">{{ 'ivDetail.acceptConflict' | translate }}</p>
+
+        <div class="ask-actions">
+          <button type="button" class="btn-ghost" [disabled]="busy" (click)="ask('rejectReschedule')">
+            {{ 'ivDetail.keepOriginal' | translate }}
+          </button>
+          <button type="button" class="btn-ghost" *ngIf="acceptConflict" [disabled]="busy"
+                  (click)="acceptReschedule(true)">
+            {{ 'ivDetail.acceptAnyway' | translate }}
+          </button>
+          <button type="button" class="btn-primary ask-send"
+                  [disabled]="busy || !selectedTime" (click)="acceptReschedule()">
+            {{ 'ivDetail.acceptTime' | translate }}
+          </button>
+        </div>
+
+        <p class="hint" *ngIf="interview.rescheduleRequestsLeft !== undefined">
+          {{ 'ivDetail.requestsLeft' | translate: {n: interview.rescheduleRequestsLeft} }}
+        </p>
+      </section>
+
+      <!-- ---------- Thời gian và nơi chốn ---------- -->
+      <section class="card">
+        <div class="when-main">
+          <div class="when-text">
+            <b class="when-big">{{ whenText(interview.scheduledAt) }}</b>
+            <span class="when-sub">
+              <span *ngIf="timeOnly(interview.endsAt)">
+                {{ 'ivDetail.until' | translate: {time: timeOnly(interview.endsAt)} }}
+              </span>
+              <span *ngIf="interview.durationMinutes">
+                · {{ 'ivList.minutes' | translate: {n: interview.durationMinutes} }}
+              </span>
+            </span>
+          </div>
+
+          <!-- ---------- Vào phòng trực tuyến ---------- -->
+          <!-- Bốn trạng thái của cửa, tính theo GIỜ MÁY CHỦ chứ không theo đồng
+               hồ máy người dùng — xem joinState trong file TS. -->
+          <div class="join" *ngIf="joinState !== 'none'">
+            <button type="button" class="btn-primary join-btn" *ngIf="joinState === 'open'"
+                    [disabled]="busy" (click)="join()">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="11" height="10" rx="2"/>
+                <path d="m13 9 5-3v8l-5-3z"/>
+              </svg>
+              <span>{{ (busy ? 'ivDetail.joining' : 'ivDetail.join') | translate }}</span>
+            </button>
+
+            <p class="join-note" *ngIf="joinState === 'early'">
+              {{ 'ivDetail.joinOpensIn' | translate: {span: joinCountdown} }}
+            </p>
+            <p class="join-note" *ngIf="joinState === 'closed'">
+              {{ 'ivDetail.joinClosed' | translate }}
+            </p>
+            <p class="join-note" *ngIf="joinState === 'open' && joinClosesIn">
+              {{ 'ivDetail.joinClosesIn' | translate: {span: joinClosesIn} }}
+            </p>
+          </div>
+        </div>
+
+        <dl class="info-grid">
+          <div class="info" *ngIf="addressText">
+            <dt>{{ 'ivDetail.place' | translate }}</dt>
+            <dd>{{ addressText }}</dd>
+          </div>
+          <div class="info" *ngIf="interview.contactInfo">
+            <dt>{{ 'ivDetail.contact' | translate }}</dt>
+            <dd>{{ interview.contactInfo }}</dd>
+          </div>
+          <div class="info" *ngIf="interview.candidate?.email">
+            <dt>{{ 'ivDetail.email' | translate }}</dt>
+            <dd><a [href]="'mailto:' + interview.candidate!.email">{{ interview.candidate!.email }}</a></dd>
+          </div>
+          <div class="info" *ngIf="interview.candidate?.phone">
+            <dt>{{ 'ivDetail.phone' | translate }}</dt>
+            <dd><a [href]="'tel:' + interview.candidate!.phone">{{ interview.candidate!.phone }}</a></dd>
+          </div>
+        </dl>
+
+        <div class="note-box" *ngIf="interview.noteForCandidate">
+          <span class="field-label">{{ 'ivDetail.noteForCandidate' | translate }}</span>
+          <p class="long-text">{{ interview.noteForCandidate }}</p>
+        </div>
+
+        <!-- Vì sao buổi khép lại. Không có dòng này thì một buổi CANCELLED trông
+             y hệt một buổi DECLINED, mà hai bên huỷ là hai chuyện khác nhau. -->
+        <p class="closed-why" *ngIf="interview.status === 'CANCELLED' && interview.cancelReason">
+          <b>{{ 'ivDetail.cancelledBy.' + (interview.cancelledBy || 'SYSTEM') | translate }}</b>
+          <span>{{ interview.cancelReason }}</span>
+        </p>
+        <p class="closed-why" *ngIf="interview.status === 'DECLINED'">
+          <b>{{ (interview.declinedAfterConfirm ? 'ivDetail.declinedAfterConfirm'
+                : 'ivDetail.declined') | translate }}</b>
+          <span *ngIf="interview.declineReason">{{ interview.declineReason }}</span>
+        </p>
+      </section>
+
+      <!-- ---------- Thao tác ---------- -->
+      <section class="card actions" *ngIf="canEdit">
+        <div class="action-row">
+          <button type="button" class="btn-ghost" [disabled]="busy" (click)="openForm()">
+            {{ 'ivDetail.edit' | translate }}
+          </button>
+          <button type="button" class="btn-ghost" *ngIf="canCloseOut" [disabled]="busy"
+                  (click)="ask('complete')">
+            {{ 'ivDetail.complete' | translate }}
+          </button>
+          <button type="button" class="btn-ghost" *ngIf="canCloseOut" [disabled]="busy"
+                  (click)="ask('noShow')">
+            {{ 'ivDetail.noShow' | translate }}
+          </button>
+          <button type="button" class="btn-danger" [disabled]="busy" (click)="ask('cancel')">
+            {{ 'ivDetail.cancelInterview' | translate }}
+          </button>
+        </div>
+        <p class="hint" *ngIf="!canCloseOut">{{ 'ivDetail.closeOutHint' | translate }}</p>
+      </section>
+
+      <div class="columns">
+        <div class="col">
+
+          <!-- ---------- Đánh giá sau phỏng vấn ---------- -->
+          <section class="card" *ngIf="canGiveFeedback || interview.feedback">
+            <header class="card-head">
+              <h2>{{ 'ivDetail.feedbackTitle' | translate }}</h2>
+              <p>{{ 'ivDetail.feedbackSub' | translate }}</p>
+            </header>
+
+            <!-- Đã chấm rồi và không đang sửa: bày lại kết quả. -->
+            <ng-container *ngIf="interview.feedback && !feedbackOpen">
+              <div class="fb-head">
+                <span class="badge" [ngClass]="'fb-result--' + interview.feedback.result">
+                  {{ 'ivDetail.result.' + interview.feedback.result | translate }}
+                </span>
+                <span class="fb-step">
+                  {{ 'ivDetail.nextStep.' + interview.feedback.nextStep | translate }}
+                </span>
+              </div>
+
+              <dl class="score-list">
+                <div class="score-row">
+                  <dt>{{ 'ivDetail.technical' | translate }}</dt>
+                  <dd>{{ 'ivDetail.outOfFive' | translate: {n: interview.feedback.technicalScore} }}</dd>
+                </div>
+                <div class="score-row">
+                  <dt>{{ 'ivDetail.communication' | translate }}</dt>
+                  <dd>{{ 'ivDetail.outOfFive' | translate: {n: interview.feedback.communicationScore} }}</dd>
+                </div>
+                <div class="score-row" *ngIf="interview.feedback.englishScore">
+                  <dt>{{ 'ivDetail.english' | translate }}</dt>
+                  <dd>{{ 'ivDetail.outOfFive' | translate: {n: interview.feedback.englishScore} }}</dd>
+                </div>
+              </dl>
+
+              <p class="long-text" *ngIf="interview.feedback.comment">{{ interview.feedback.comment }}</p>
+
+              <p class="fb-meta">
+                <span *ngIf="interview.feedback.authorName">{{ interview.feedback.authorName }}</span>
+                <span *ngIf="stampText(interview.feedback.createdAt)">
+                  · {{ stampText(interview.feedback.createdAt) }}
+                </span>
+                <span class="fb-shared" *ngIf="interview.feedback.shareResultWithCandidate">
+                  · {{ 'ivDetail.sharedWithCandidate' | translate }}
+                </span>
+              </p>
+
+              <!-- Đánh giá đã đẩy đơn sang trạng thái khác: nói ra, không để
+                   người dùng tự phát hiện ở màn hồ sơ. -->
+              <p class="fb-applied" *ngIf="interview.feedback.applicationUpdated
+                   && interview.feedback.applicationStatus">
+                {{ 'ivDetail.applicationMoved' | translate:
+                   {status: ('appList.status.' + interview.feedback.applicationStatus | translate)} }}
+                <button type="button" class="link-btn" (click)="goToApplication()">
+                  {{ 'ivDetail.openApplication' | translate }}
+                </button>
+              </p>
+
+              <div class="action-row">
+                <button type="button" class="btn-ghost" [disabled]="busy" (click)="openFeedback()">
+                  {{ 'ivDetail.editFeedback' | translate }}
+                </button>
+              </div>
+            </ng-container>
+
+            <!-- Chưa chấm: một nút mở biểu mẫu, không bày sẵn cả bảng điểm. -->
+            <div class="action-row" *ngIf="!interview.feedback && !feedbackOpen">
+              <button type="button" class="btn-primary fb-open" [disabled]="busy" (click)="openFeedback()">
+                {{ 'ivDetail.giveFeedback' | translate }}
+              </button>
+            </div>
+
+            <!-- Biểu mẫu chấm điểm -->
+            <div class="fb-form" *ngIf="feedbackOpen">
+              <div class="field">
+                <span class="field-label">{{ 'ivDetail.technical' | translate }}</span>
+                <div class="scores" role="group" [attr.aria-label]="'ivDetail.technical' | translate">
+                  <button type="button" class="score" *ngFor="let n of scores"
+                          [class.is-on]="technicalScore >= n"
+                          [attr.aria-pressed]="technicalScore === n"
+                          [disabled]="busy" (click)="setScore('technical', n)">{{ n }}</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">{{ 'ivDetail.communication' | translate }}</span>
+                <div class="scores" role="group" [attr.aria-label]="'ivDetail.communication' | translate">
+                  <button type="button" class="score" *ngFor="let n of scores"
+                          [class.is-on]="communicationScore >= n"
+                          [attr.aria-pressed]="communicationScore === n"
+                          [disabled]="busy" (click)="setScore('communication', n)">{{ n }}</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">{{ 'ivDetail.english' | translate }}</span>
+                <div class="scores" role="group" [attr.aria-label]="'ivDetail.english' | translate">
+                  <button type="button" class="score" *ngFor="let n of scores"
+                          [class.is-on]="englishScore >= n"
+                          [attr.aria-pressed]="englishScore === n"
+                          [disabled]="busy" (click)="setScore('english', n)">{{ n }}</button>
+                </div>
+                <p class="hint">{{ 'ivDetail.englishHint' | translate }}</p>
+              </div>
+
+              <div class="field">
+                <span class="field-label">{{ 'ivDetail.resultLabel' | translate }}</span>
+                <div class="chips">
+                  <button type="button" class="chip" [class.is-on]="result === 'PASS'"
+                          [disabled]="busy" (click)="result = 'PASS'">
+                    {{ 'ivDetail.result.PASS' | translate }}
+                  </button>
+                  <button type="button" class="chip" [class.is-on]="result === 'FAIL'"
+                          [disabled]="busy" (click)="result = 'FAIL'">
+                    {{ 'ivDetail.result.FAIL' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="nextStep">{{ 'ivDetail.nextStepLabel' | translate }}</label>
+                <select id="nextStep" name="nextStep" [(ngModel)]="nextStep" [disabled]="busy">
+                  <option value="">{{ 'ivDetail.chooseNextStep' | translate }}</option>
+                  <option *ngFor="let step of nextSteps" [value]="step">
+                    {{ 'ivDetail.nextStep.' + step | translate }}
+                  </option>
+                </select>
+                <!-- Đây là chỗ duy nhất trên màn hình có tác dụng phụ ra ngoài
+                     buổi phỏng vấn, nên phải nói trước khi bấm lưu. -->
+                <p class="hint">{{ 'ivDetail.nextStepHint' | translate }}</p>
+              </div>
+
+              <div class="field">
+                <label for="comment">{{ 'ivDetail.comment' | translate }}</label>
+                <textarea id="comment" name="comment" rows="4" maxlength="3000"
+                          [(ngModel)]="comment" [disabled]="busy"
+                          placeholder="{{ 'ivDetail.commentPlaceholder' | translate }}"></textarea>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" name="shareResult" [(ngModel)]="shareResult" [disabled]="busy"/>
+                <span>{{ 'ivDetail.shareResult' | translate }}</span>
+              </label>
+
+              <div class="action-row fb-actions">
+                <button type="button" class="btn-ghost" [disabled]="busy" (click)="closeFeedback()">
+                  {{ 'common.cancel' | translate }}
+                </button>
+                <button type="button" class="btn-primary fb-open"
+                        [disabled]="busy || !canSaveFeedback" (click)="saveFeedback()">
+                  {{ (busy ? 'ivDetail.saving' : 'ivDetail.saveFeedback') | translate }}
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="col">
+
+          <!-- ---------- Nhật ký cuộc gọi ---------- -->
+          <section class="card" *ngIf="interview.callStartedAt || interview.callEvents?.length">
+            <header class="card-head">
+              <h2>{{ 'ivDetail.callTitle' | translate }}</h2>
+            </header>
+
+            <dl class="info-grid">
+              <div class="info" *ngIf="durationText(interview.bothAttendedSeconds)">
+                <dt>{{ 'ivDetail.bothAttended' | translate }}</dt>
+                <dd>{{ durationText(interview.bothAttendedSeconds) }}</dd>
+              </div>
+              <div class="info" *ngIf="durationText(interview.callDurationSeconds)">
+                <dt>{{ 'ivDetail.callLength' | translate }}</dt>
+                <dd>{{ durationText(interview.callDurationSeconds) }}</dd>
+              </div>
+            </dl>
+
+            <ol class="timeline" *ngIf="interview.callEvents?.length">
+              <li class="tl-item" *ngFor="let event of interview.callEvents">
+                <span class="tl-mark" aria-hidden="true"></span>
+                <div class="tl-text">
+                  <b>{{ 'ivDetail.callEvent.' + event.type | translate }}</b>
+                  <span class="tl-who" *ngIf="event.participant">
+                    {{ 'ivDetail.who.' + event.participant | translate }}
+                  </span>
+                  <span class="tl-when">{{ stampText(event.occurredAt) }}</span>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- ---------- Lịch sử đổi giờ ---------- -->
+          <section class="card" *ngIf="interview.rescheduleRequests?.length">
+            <header class="card-head">
+              <h2>{{ 'ivDetail.rescheduleHistory' | translate }}</h2>
+            </header>
+
+            <ol class="timeline">
+              <li class="tl-item" *ngFor="let req of interview.rescheduleRequests">
+                <span class="tl-mark" aria-hidden="true"></span>
+                <div class="tl-text">
+                  <b>{{ 'ivDetail.rsStatus.' + req.status | translate }}</b>
+                  <span class="tl-when">{{ stampText(req.createdAt) }}</span>
+                  <span class="tl-note" *ngIf="req.reason">{{ req.reason }}</span>
+                  <span class="tl-note" *ngIf="req.selectedTime">
+                    {{ 'ivDetail.movedTo' | translate: {time: whenText(req.selectedTime)} }}
+                  </span>
+                  <span class="tl-note" *ngIf="req.responseNote">{{ req.responseNote }}</span>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- ---------- Về hồ sơ ---------- -->
+          <section class="card" *ngIf="interview.applicationId">
+            <header class="card-head">
+              <h2>{{ 'ivDetail.applicationTitle' | translate }}</h2>
+            </header>
+            <p class="hint">{{ 'ivDetail.applicationSub' | translate }}</p>
+            <div class="action-row">
+              <button type="button" class="btn-ghost" (click)="goToApplication()">
+                {{ 'ivDetail.openApplication' | translate }}
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</main>
+
+<!-- ---------- Hộp thoại sửa / dời lịch ---------- -->
+<app-interview-form *ngIf="formOpen"
+                    [interview]="interview"
+                    [saving]="busy"
+                    [conflict]="formConflict"
+                    (save)="onFormSave($event)"
+                    (cancel)="closeForm()"></app-interview-form>
+
+<!-- ---------- Hộp xác nhận ---------- -->
+<div class="confirm-backdrop" *ngIf="pending" (click)="closeConfirm()">
+  <div class="confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ 'ivDetail.confirmTitle.' + pending | translate }}</h2>
+    <p>{{ 'ivDetail.confirmBody.' + pending | translate }}</p>
+
+    <!-- Huỷ buổi thì lý do BẮT BUỘC: ứng viên đọc được nó, và một buổi phỏng
+         vấn biến mất không lời giải thích là chuyện không nên xảy ra. -->
+    <div class="field confirm-field" *ngIf="pending === 'cancel'">
+      <label for="cancelReason">{{ 'ivDetail.cancelReason' | translate }}</label>
+      <textarea id="cancelReason" name="cancelReason" rows="3" maxlength="500"
+                [(ngModel)]="cancelReason" [disabled]="busy"
+                placeholder="{{ 'ivDetail.cancelReasonPlaceholder' | translate }}"></textarea>
+    </div>
+
+    <div class="field confirm-field" *ngIf="pending === 'rejectReschedule'">
+      <label for="rejectNote">{{ 'ivDetail.rejectNote' | translate }}</label>
+      <textarea id="rejectNote" name="rejectNote" rows="3" maxlength="500"
+                [(ngModel)]="rejectNote" [disabled]="busy"
+                placeholder="{{ 'ivDetail.rejectNotePlaceholder' | translate }}"></textarea>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="busy" (click)="closeConfirm()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button"
+              [class.btn-danger]="pending === 'cancel' || pending === 'noShow'"
+              [class.btn-primary]="pending !== 'cancel' && pending !== 'noShow'"
+              [disabled]="busy || !canConfirm" (click)="confirmPending()">
+        {{ (busy ? 'ivDetail.saving' : 'ivDetail.confirm') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

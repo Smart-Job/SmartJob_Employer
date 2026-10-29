@@ -1,12 +1,124 @@
 <app-menu></app-menu>
 
 <main class="company-page">
-  <form class="company-form" (ngSubmit)="OnSubmit()" #companyForm="ngForm">
+ <div class="company-wrap">
 
-    <header class="page-head">
-      <h1>{{ 'company.pageTitle' | translate }}</h1>
-      <p>{{ 'company.pageSub' | translate }}</p>
+  <header class="page-head">
+    <h1>{{ 'company.pageTitle' | translate }}</h1>
+    <p>{{ 'company.pageSub' | translate }}</p>
+  </header>
+
+  <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+  <!-- Đọc hỏng thì KHÔNG bày biểu mẫu ra. Lệnh lưu thay cả bản ghi, nên sửa
+       trên một biểu mẫu trống rồi bấm lưu là xoá sạch hồ sơ thật. -->
+  <div class="load-failed" *ngIf="failed && !loading">
+    <span>{{ 'company.loadFailed' | translate }}</span>
+    <button type="button" class="btn-ghost" (click)="load()">{{ 'company.retry' | translate }}</button>
+  </div>
+
+  <!-- ---------- Xác minh giấy phép kinh doanh ---------- -->
+  <!-- Nằm NGOÀI thẻ <form> bên dưới, và đặt lên trước nó, vì hai lý do:
+       - Đây là lệnh riêng (POST employer/company/business-registration), không
+         đi kèm lệnh lưu hồ sơ. Xếp nó sau thanh "Lưu hồ sơ" thì trông như một
+         phần của biểu mẫu và người ta tưởng bấm Lưu là nộp luôn giấy phép.
+       - Tình trạng xác minh là thứ cần biết ngay, nhất là khi bị từ chối: chôn
+         nó dưới một biểu mẫu dài thì lý do từ chối không ai đọc. -->
+  <section class="card verify-card" *ngIf="!loading && !failed">
+    <header class="card-head">
+      <h2>{{ 'company.verify' | translate }}</h2>
+      <p>{{ 'company.verifySub' | translate }}</p>
     </header>
+
+    <p class="verify-state" [ngClass]="'verify--' + verificationStatus">
+      <span class="badge" [ngClass]="'verify-badge--' + verificationStatus">
+        {{ 'company.verifyStatus.' + verificationStatus | translate }}
+      </span>
+      <span class="verify-time" *ngIf="company?.latestVerificationRequest?.submittedAt">
+        {{ 'company.submittedAt' | translate:
+           {time: timeText(company!.latestVerificationRequest!.submittedAt)} }}
+      </span>
+      <span class="verify-time" *ngIf="company?.latestVerificationRequest?.reviewedAt">
+        {{ 'company.reviewedAt' | translate:
+           {time: timeText(company!.latestVerificationRequest!.reviewedAt)} }}
+      </span>
+    </p>
+
+    <!-- Bị từ chối thì lý do là thứ quan trọng nhất trên cả thẻ này: không có
+         nó thì nộp lại cũng chỉ bị từ chối tiếp vì đúng lý do cũ. -->
+    <p class="verify-reason" *ngIf="verificationStatus === 'REJECTED'
+         && company?.latestVerificationRequest?.rejectionReason">
+      {{ company!.latestVerificationRequest!.rejectionReason }}
+    </p>
+
+    <!-- Lời nhắn của người xét. Khác lý do từ chối: nó đi kèm cả lần được duyệt
+         (ví dụ "giấy phép sắp hết hạn"), nên không gắn vào trạng thái nào. -->
+    <p class="verify-note" *ngIf="company?.latestVerificationRequest?.note">
+      {{ company!.latestVerificationRequest!.note }}
+    </p>
+
+    <a class="verify-link" *ngIf="company?.latestVerificationRequest?.businessRegistrationDocumentUrl"
+       [href]="company!.latestVerificationRequest!.businessRegistrationDocumentUrl"
+       target="_blank" rel="noopener">
+      {{ 'company.viewSubmitted' | translate }}
+    </a>
+
+    <ng-container *ngIf="canSubmitLicense">
+      <!-- Hồ sơ chưa đủ thì backend từ chối lần nộp (400). Nói trước ở đây và
+           chặn nút lại, thay vì để người ta chọn tệp, bấm nộp, rồi mới nhận một
+           câu lỗi không chỉ ra thiếu trường nào. Xét BẢN ĐÃ LƯU: điền kín biểu
+           mẫu bên dưới mà chưa bấm lưu thì backend vẫn chưa thấy gì. -->
+      <p class="verify-blocked" *ngIf="savedMissing">
+        {{ 'company.verifyNeedsProfile' | translate:
+           {field: ('company.' + savedMissing | translate)} }}
+      </p>
+
+      <div class="upload">
+        <input type="file" id="licenseFile" class="file-input"
+               accept="image/*,application/pdf"
+               [disabled]="submittingLicense" (change)="onLicenseSelected($event)"/>
+        <label class="upload-btn" for="licenseFile" [class.is-disabled]="submittingLicense">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13.5V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
+            <path d="M3.5 13v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/>
+          </svg>
+          <span>{{ (licenseFile ? 'company.changeFile' : 'company.chooseFile') | translate }}</span>
+        </label>
+
+        <span class="file-chip" *ngIf="licenseFile">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11.5 2.5H6A1.5 1.5 0 0 0 4.5 4v12A1.5 1.5 0 0 0 6 17.5h8a1.5 1.5 0 0 0 1.5-1.5V6.5Z"/>
+            <path d="M11.5 2.5v4h4"/>
+          </svg>
+          <span class="file-name">{{ licenseName }}</span>
+          <button type="button" class="btn-icon" [disabled]="submittingLicense"
+                  (click)="clearLicense()"
+                  [attr.aria-label]="'company.removeFile' | translate">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/>
+            </svg>
+          </button>
+        </span>
+
+        <span class="upload-empty" *ngIf="!licenseFile">{{ 'company.noFile' | translate }}</span>
+      </div>
+
+      <p class="hint">{{ 'company.verifyHint' | translate }}</p>
+
+      <div class="verify-actions">
+        <button type="button" class="btn-primary verify-send"
+                [disabled]="!licenseFile || submittingLicense || !!savedMissing"
+                (click)="submitLicense()">
+          {{ (submittingLicense ? 'company.submitting' : 'company.submitLicense') | translate }}
+        </button>
+      </div>
+    </ng-container>
+  </section>
+
+  <form *ngIf="!loading && !failed" (ngSubmit)="OnSubmit()" #companyForm="ngForm">
 
     <!-- ---------- 1. Thông tin pháp lý ---------- -->
     <section class="card">
@@ -18,21 +130,23 @@
       <div class="field-grid">
         <div class="field">
           <label for="companyType">{{ 'company.companyType' | translate }}</label>
-          <!-- TẠM NHẬP TAY. Đổi thành ô chọn khi backend có API danh mục loại hình. -->
-          <input type="text" id="companyType" name="companyType" [(ngModel)]="companyType"
-                 placeholder="{{ 'company.companyTypePlaceholder' | translate }}"/>
+          <select id="companyType" name="companyType" [(ngModel)]="companyType">
+            <option value="">{{ 'company.choose' | translate }}</option>
+            <option *ngFor="let item of companyTypes" [value]="item.code">{{ item.name }}</option>
+          </select>
+          <p class="hint" *ngIf="!companyTypes.length">{{ 'company.lookupFailed' | translate }}</p>
         </div>
 
         <div class="field">
           <label for="taxCode">{{ 'company.taxCode' | translate }}</label>
           <input type="text" id="taxCode" name="taxCode" [(ngModel)]="taxCode"
-                 inputmode="numeric" placeholder="0123456789"/>
+                 maxlength="50" inputmode="numeric" placeholder="0123456789"/>
         </div>
 
         <div class="field field--full">
           <label for="name">{{ 'company.name' | translate }}</label>
           <input type="text" id="name" name="name" [(ngModel)]="name"
-                 placeholder="Công ty TNHH ..."/>
+                 maxlength="150" placeholder="Công ty TNHH ..."/>
           <p class="hint">{{ 'company.nameHint' | translate }}</p>
         </div>
 
@@ -47,53 +161,10 @@
           </div>
           <!-- Đánh dấu "giống tên đăng ký" thì khoá ô lại và soi tên đăng ký sang,
                để người dùng thấy đúng thứ sẽ hiển thị chứ không phải một ô rỗng. -->
-          <input type="text" id="tradeName" name="tradeName" [(ngModel)]="tradeName"
+          <input type="text" id="tradeName" name="tradeName" maxlength="150"
+                 [(ngModel)]="tradeName"
                  [disabled]="tradeNameSameAsRegisteredName"
                  [value]="tradeNameSameAsRegisteredName ? name : tradeName"/>
-        </div>
-
-        <div class="field field--full">
-          <span class="field-label">{{ 'company.tradeLicense' | translate }}</span>
-
-          <!-- Tệp được mã hoá base64 rồi gán thẳng vào tradeLicenseUrl, nên
-               payload không đổi. Ô file dùng class .file-input chứ không dùng
-               thuộc tính hidden, để vẫn bấm được bằng phím Tab. -->
-          <div class="upload">
-            <input type="file" id="tradeLicenseFile" class="file-input"
-                   accept="image/*,application/pdf" (change)="onLicenseSelected($event)"/>
-            <label class="upload-btn" for="tradeLicenseFile">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 13.5V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
-                <path d="M3.5 13v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/>
-              </svg>
-              <span>{{ (tradeLicenseUrl ? 'company.changeFile' : 'company.chooseFile') | translate }}</span>
-            </label>
-
-            <span class="file-chip" *ngIf="tradeLicenseUrl">
-              <img *ngIf="tradeLicenseUrl.startsWith('data:image/')" [src]="tradeLicenseUrl" alt=""/>
-              <svg *ngIf="!tradeLicenseUrl.startsWith('data:image/')" viewBox="0 0 20 20" fill="none"
-                   stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                   stroke-linejoin="round" aria-hidden="true">
-                <path d="M11.5 2.5H6A1.5 1.5 0 0 0 4.5 4v12A1.5 1.5 0 0 0 6 17.5h8a1.5 1.5 0 0 0 1.5-1.5V6.5Z"/>
-                <path d="M11.5 2.5v4h4"/>
-              </svg>
-              <span class="file-name">{{ tradeLicenseName || ('company.pdfFile' | translate) }}</span>
-              <button type="button" class="btn-icon" (click)="clearLicense()"
-                      [attr.aria-label]="'company.removeFile' | translate">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
-                     stroke-linecap="round" aria-hidden="true">
-                  <path d="M4.4 4.4l7.2 7.2M11.6 4.4l-7.2 7.2"/>
-                </svg>
-              </button>
-            </span>
-
-            <span class="upload-empty" *ngIf="!tradeLicenseUrl">
-              {{ 'company.noFile' | translate }}
-            </span>
-          </div>
-
-          <p class="hint">{{ 'company.tradeLicenseHint' | translate }}</p>
         </div>
       </div>
     </section>
@@ -109,7 +180,7 @@
         <div class="field">
           <label for="phone">{{ 'company.phone' | translate }}</label>
           <input type="tel" id="phone" name="phone" [(ngModel)]="phone"
-                 autocomplete="tel" placeholder="02x xxxx xxxx"/>
+                 maxlength="30" autocomplete="tel" placeholder="02x xxxx xxxx"/>
         </div>
 
         <div class="field">
@@ -121,30 +192,36 @@
             </label>
           </div>
           <input type="url" id="website" name="website" [(ngModel)]="website"
-                 [disabled]="noWebsite" placeholder="https://congty.vn"/>
+                 maxlength="255" [disabled]="noWebsite" placeholder="https://congty.vn"/>
         </div>
 
-        <!-- TẠM NHẬP TAY. Đổi thành hai ô chọn nối nhau (chọn tỉnh xong mới load
-             phường xã) khi backend có API danh mục hành chính.
-             Để type="number" vì provinceCode / wardCode trong model là number. -->
+        <!-- Phường phụ thuộc tỉnh: chưa chọn tỉnh thì ô phường khoá lại, chứ
+             không bày một danh sách rỗng ra rồi để người ta bấm vào. -->
         <div class="field">
           <label for="provinceCode">{{ 'company.province' | translate }}</label>
-          <input type="number" id="provinceCode" name="provinceCode"
-                 [(ngModel)]="address.provinceCode" placeholder="1"/>
-          <p class="hint">{{ 'company.provinceHint' | translate }}</p>
+          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                  (ngModelChange)="onProvinceChange()">
+            <option [ngValue]="null">{{ 'company.choose' | translate }}</option>
+            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
         </div>
 
         <div class="field">
           <label for="wardCode">{{ 'company.ward' | translate }}</label>
-          <input type="number" id="wardCode" name="wardCode"
-                 [(ngModel)]="address.wardCode" placeholder="00001"/>
-          <p class="hint">{{ 'company.wardHint' | translate }}</p>
+          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                  [disabled]="!provinceCode || loadingWards">
+            <option [ngValue]="null">
+              {{ (loadingWards ? 'common.loading' : 'company.choose') | translate }}
+            </option>
+            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
+          </select>
+          <p class="hint" *ngIf="!provinceCode">{{ 'company.wardHint' | translate }}</p>
         </div>
 
         <div class="field field--full">
           <label for="detailAddress">{{ 'company.detailAddress' | translate }}</label>
-          <input type="text" id="detailAddress" name="detailAddress"
-                 [(ngModel)]="address.detailAddress"
+          <input type="text" id="detailAddress" name="detailAddress" maxlength="255"
+                 [(ngModel)]="detailAddress"
                  placeholder="Số 1, đường ABC, toà nhà XYZ"/>
           <p class="hint">{{ 'company.detailAddressHint' | translate }}</p>
         </div>
@@ -153,10 +230,10 @@
           <label for="latitude">{{ 'company.coordinates' | translate }}</label>
           <div class="pair">
             <input type="number" step="any" id="latitude" name="latitude"
-                   [(ngModel)]="address.latitude"
+                   [(ngModel)]="latitude"
                    placeholder="{{ 'company.latitude' | translate }}"/>
             <input type="number" step="any" id="longitude" name="longitude"
-                   [(ngModel)]="address.longitude"
+                   [(ngModel)]="longitude"
                    placeholder="{{ 'company.longitude' | translate }}"/>
           </div>
           <p class="hint">{{ 'company.coordinatesHint' | translate }}</p>
@@ -173,32 +250,47 @@
 
       <div class="field-grid">
         <div class="field field--full">
-          <label for="activityFieldCodes">{{ 'company.activityFields' | translate }}</label>
-          <!-- TẠM NHẬP TAY. Đổi thành control chọn nhiều khi backend có API danh
-               mục ngành nghề; lúc đó bỏ luôn cặp getter/setter trong file TS.
-               Ô này nối bằng activityFieldCodesText vì model là string[]. -->
-          <input type="text" id="activityFieldCodes" name="activityFieldCodes"
-                 [(ngModel)]="activityFieldCodesText" placeholder="IT, MARKETING, DESIGN"/>
-          <p class="hint">{{ 'company.activityFieldsHint' | translate }}</p>
+          <span class="field-label">{{ 'company.activityFields' | translate }}</span>
+          <div class="chips" *ngIf="activities.length; else noActivities">
+            <button type="button" class="chip" *ngFor="let item of activities"
+                    [class.is-on]="isActivityPicked(item.code)"
+                    [attr.aria-pressed]="isActivityPicked(item.code)"
+                    (click)="toggleActivity(item.code)">
+              {{ item.name }}
+            </button>
+          </div>
+          <ng-template #noActivities>
+            <p class="empty">{{ 'company.lookupFailed' | translate }}</p>
+          </ng-template>
+          <p class="hint">{{ 'company.activityFieldsHint' | translate: {max: 20} }}</p>
         </div>
 
+        <!-- Ngành chính chỉ chọn trong số đã đánh dấu ở trên: chọn một ngành
+             không có trong danh sách kia thì hồ sơ tự mâu thuẫn với chính nó. -->
         <div class="field">
           <label for="mainActivityCode">{{ 'company.mainActivity' | translate }}</label>
-          <input type="text" id="mainActivityCode" name="mainActivityCode"
-                 [(ngModel)]="mainActivityCode" placeholder="IT"/>
+          <select id="mainActivityCode" name="mainActivityCode" [(ngModel)]="mainActivityCode"
+                  [disabled]="!pickedActivities.length">
+            <option value="">{{ 'company.choose' | translate }}</option>
+            <option *ngFor="let item of pickedActivities" [value]="item.code">{{ item.name }}</option>
+          </select>
           <p class="hint">{{ 'company.mainActivityHint' | translate }}</p>
         </div>
 
         <div class="field">
           <label for="market">{{ 'company.market' | translate }}</label>
-          <input type="text" id="market" name="market" [(ngModel)]="market"
-                 placeholder="{{ 'company.marketPlaceholder' | translate }}"/>
+          <select id="market" name="market" [(ngModel)]="market">
+            <option value="">{{ 'company.choose' | translate }}</option>
+            <option *ngFor="let item of markets" [value]="item.code">{{ item.name }}</option>
+          </select>
         </div>
 
         <div class="field">
           <label for="targetCustomers">{{ 'company.targetCustomers' | translate }}</label>
-          <input type="text" id="targetCustomers" name="targetCustomers"
-                 [(ngModel)]="targetCustomers"/>
+          <select id="targetCustomers" name="targetCustomers" [(ngModel)]="targetCustomers">
+            <option value="">{{ 'company.choose' | translate }}</option>
+            <option *ngFor="let item of targetCustomerOptions" [value]="item.code">{{ item.name }}</option>
+          </select>
           <p class="hint">{{ 'company.targetCustomersHint' | translate }}</p>
         </div>
       </div>
@@ -236,14 +328,19 @@
             </span>
 
             <input type="file" id="logoFile" class="file-input" accept="image/*"
-                   [disabled]="noLogo" (change)="onLogoSelected($event)"/>
-            <label class="upload-btn" for="logoFile" [class.is-disabled]="noLogo">
+                   [disabled]="noLogo || uploading === 'COMPANY_LOGO'"
+                   (change)="onLogoSelected($event)"/>
+            <label class="upload-btn" for="logoFile"
+                   [class.is-disabled]="noLogo || uploading === 'COMPANY_LOGO'">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13.5V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
                 <path d="M3.5 13v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/>
               </svg>
-              <span>{{ (logoUrl ? 'company.changeFile' : 'company.chooseFile') | translate }}</span>
+              <span>
+                {{ (uploading === 'COMPANY_LOGO' ? 'company.uploading'
+                     : logoUrl ? 'company.changeFile' : 'company.chooseFile') | translate }}
+              </span>
             </label>
 
             <button type="button" class="btn-text" *ngIf="logoUrl && !noLogo" (click)="clearLogo()">
@@ -256,14 +353,14 @@
 
         <div class="field field--full">
           <label for="description">{{ 'company.description' | translate }}</label>
-          <textarea id="description" name="description" rows="5"
+          <textarea id="description" name="description" rows="5" maxlength="10000"
                     [(ngModel)]="description"></textarea>
           <p class="hint">{{ 'company.descriptionHint' | translate }}</p>
         </div>
 
         <div class="field field--full">
           <label for="employeeBenefits">{{ 'company.employeeBenefits' | translate }}</label>
-          <textarea id="employeeBenefits" name="employeeBenefits" rows="4"
+          <textarea id="employeeBenefits" name="employeeBenefits" rows="4" maxlength="10000"
                     [(ngModel)]="employeeBenefits"></textarea>
           <p class="hint">{{ 'company.employeeBenefitsHint' | translate }}</p>
         </div>
@@ -273,29 +370,44 @@
 
           <div class="upload">
             <input type="file" id="imageFiles" class="file-input" accept="image/*" multiple
+                   [disabled]="uploading === 'COMPANY_IMAGE'"
                    (change)="onImagesSelected($event)"/>
-            <label class="upload-btn" for="imageFiles">
+            <label class="upload-btn" for="imageFiles"
+                   [class.is-disabled]="uploading === 'COMPANY_IMAGE'">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13.5V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
                 <path d="M3.5 13v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/>
               </svg>
-              <span>{{ 'company.chooseImages' | translate }}</span>
+              <span>
+                {{ (uploading === 'COMPANY_IMAGE' ? 'company.uploading' : 'company.chooseImages')
+                   | translate }}
+              </span>
             </label>
 
-            <span class="upload-empty" *ngIf="!imageUrls.length">
+            <span class="upload-empty" *ngIf="!images.length">
               {{ 'company.noImages' | translate }}
             </span>
           </div>
 
-          <p class="hint">{{ 'company.imagesHint' | translate }}</p>
+          <p class="hint">{{ 'company.imagesHint' | translate: {max: 10} }}</p>
 
-          <!-- Ảnh đã là chuỗi base64 nên không in đường dẫn ra nữa; lưới ảnh
-               nhỏ vừa gọn vừa cho thấy ngay đã tải lên đúng ảnh hay chưa. -->
-          <ul class="image-grid" *ngIf="imageUrls.length">
-            <li *ngFor="let url of imageUrls; index as i; trackBy: trackByIndex">
-              <img [src]="url" alt=""/>
-              <button type="button" class="thumb-remove" (click)="removeImageUrl(i)"
+          <!-- Ảnh nào không có đường dẫn thì vẽ khung thay thế, chứ đừng dựng
+               thẻ ảnh với nguồn rỗng: ô ảnh hỏng vừa xấu vừa đọc ra là tải lên
+               thất bại. Vẫn giữ mục đó lại vì mã tệp của nó phải sống sót qua
+               lần lưu sau. -->
+          <ul class="image-grid" *ngIf="images.length">
+            <li *ngFor="let image of images; index as i; trackBy: trackByIndex">
+              <img *ngIf="image.url" [src]="image.url" alt=""/>
+              <span class="thumb-blank" *ngIf="!image.url" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3"/>
+                  <circle cx="8.5" cy="9.5" r="1.8"/>
+                  <path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>
+                </svg>
+              </span>
+              <button type="button" class="thumb-remove" (click)="removeImage(i)"
                       [attr.aria-label]="'company.removeImage' | translate">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
                      stroke-linecap="round" aria-hidden="true">
@@ -311,8 +423,8 @@
     <!-- Biểu mẫu dài, nút lưu dính đáy màn hình để không phải cuộn xuống cuối. -->
     <div class="form-actions">
       <p>{{ 'company.saveHint' | translate }}</p>
-      <button type="submit" class="btn-primary">
-        <span>{{ 'company.save' | translate }}</span>
+      <button type="submit" class="btn-primary" [disabled]="saving">
+        <span>{{ (saving ? 'company.saving' : 'company.save') | translate }}</span>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 8h9m-3.5-3.5L12 8l-3.5 3.5"/>
@@ -321,6 +433,9 @@
     </div>
 
   </form>
+
+
+ </div>
 </main>
 
 <app-end-page></app-end-page>
