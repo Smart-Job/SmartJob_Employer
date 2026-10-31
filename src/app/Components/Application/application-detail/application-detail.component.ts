@@ -36,13 +36,16 @@ import {
 } from '../../../Models/application';
 import {InterviewRequest} from '../../../Models/interview';
 import {Lookup} from '../../../Models/lookup';
+import {QuotaExceeded} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
+import {quotaFrom} from '../../../Services/apiError';
 import {ApplicationService} from '../../../Services/applicationService';
 import {InterviewService} from '../../../Services/interviewService';
 import {LookupService} from '../../../Services/lookupService';
 import {renderResume, ResumeData} from '../../../Services/resumeRenderer';
 import {ToastService} from '../../../Services/toastService';
 import {InterviewFormComponent} from '../../Interview/interview-form/interview-form.component';
+import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 /** Khổ A4 ở 96dpi, đúng khổ mà mẫu CV của backend dựng theo. */
@@ -96,7 +99,7 @@ function wrapSheet(fragment: string): string {
   selector: 'app-application-detail',
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule,
-    MenuComponent, InterviewFormComponent],
+    MenuComponent, InterviewFormComponent, QuotaDialogComponent],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.scss'
 })
@@ -166,6 +169,9 @@ export class ApplicationDetailComponent implements OnInit {
   /** Giờ vừa chọn trùng một buổi phỏng vấn khác. */
   scheduleConflict: boolean = false;
 
+  /** Khác null là hộp "hết phút phỏng vấn" đang mở. */
+  quota: QuotaExceeded | null = null;
+
   constructor(private http: HttpClient,
               private route: ActivatedRoute,
               private router: Router,
@@ -179,19 +185,33 @@ export class ApplicationDetailComponent implements OnInit {
   interviewService: InterviewService = new InterviewService(this.http);
 
   ngOnInit(): void {
-    const raw = this.route.snapshot.paramMap.get('id');
-    const id = Number(raw);
-    if (!raw || !Number.isInteger(id) || id <= 0) {
-      // Đường dẫn bịa tay. Không gọi API với mã rác, về danh sách luôn.
-      this.router.navigate(['/applications']);
-      return;
-    }
-    this.applicationId = id;
-    this.loadReasons();
-    this.load();
-    this.loadResume();
-    this.loadHistories();
-    this.loadNotes();
+    // Một route, nhiều bản ghi: /applications/1 sang /applications/2 dùng LẠI đúng
+    // thành phần này, ngOnInit không chạy lần nữa. Đọc ảnh chụp một lần thì
+    // bấm cái thứ hai là đường dẫn đổi mà màn hình đứng yên — bảng thông báo
+    // bày nhiều mục cùng loại nên bấm liên tiếp là chuyện thường.
+    // Dòng tham số phát ngay giá trị hiện tại nên kiêm luôn lần nạp đầu.
+    this.route.paramMap.subscribe(params => {
+      const raw = params.get('id');
+      const id = Number(raw);
+      if (!raw || !Number.isInteger(id) || id <= 0) {
+        // Đường dẫn bịa tay. Không gọi API với mã rác, về danh sách luôn.
+        this.router.navigate(['/applications']);
+        return;
+      }
+      if (id === this.applicationId) {
+        return;
+      }
+      const first = !this.applicationId;
+      this.applicationId = id;
+      this.loadReasons();
+      this.load();
+      this.loadResume();
+      this.loadHistories();
+      this.loadNotes();
+      if (!first) {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
+    });
   }
 
   // Khung hẹp lại thì tờ CV phải thu theo.
@@ -664,6 +684,15 @@ export class ApplicationDetailComponent implements OnInit {
         // có chồng lịch hay không. Xem ghi chú ở interview-detail.
         if (error.status === 409) {
           this.scheduleConflict = true;
+          return;
+        }
+        // Buổi TRỰC TUYẾN giữ sẵn số phút của gói ngay lúc đặt lịch, nên hết
+        // phút là bị chặn ở đây. Đóng hộp đặt lịch rồi mới mở hộp hết hạn mức:
+        // hai hộp chồng nhau thì không bấm được cái nào.
+        const quota = quotaFrom(error);
+        if (quota) {
+          this.scheduleOpen = false;
+          this.quota = quota;
           return;
         }
         this.toast.error(error.error?.message ?? this.translate.instant('appDetail.scheduleFailed'));

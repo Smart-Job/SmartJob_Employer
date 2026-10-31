@@ -24,7 +24,11 @@ let redirecting = false;
 // trong luc TranslateService con dang khoi tao. Neu request do lot vao day thi
 // injector.get(TranslateService) ben duoi doi lai chinh cai chua dung xong, DI
 // bao vong lap, va toan bo giao dien hien ra dang key.
-const SKIP_URLS = ['assets/', 'auth/refresh-token', 'auth/employer/login', 'auth/employer/register'];
+// 'auth/logout' phải có mặt: đăng xuất với token đã hết hạn thì backend trả
+// 401, và bộ bắt lỗi bên dưới sẽ đi làm mới token rồi đá về màn đăng nhập kèm
+// lời than "phiên đã hết hạn" — giữa lúc người dùng đang chủ động thoát ra.
+const SKIP_URLS = ['assets/', 'auth/refresh-token', 'auth/employer/login', 'auth/employer/register',
+  'auth/logout'];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (SKIP_URLS.some(url => req.url.includes(url))) {

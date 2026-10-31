@@ -1,0 +1,491 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Gói dịch vụ. Bộ .card / .page-head / nút nằm trong styles/_forms.scss, còn
+ * .badge / .confirm-* nằm trong styles/_post-ui.scss — cả hai đều toàn cục.
+ * File này giữ phần riêng: thẻ gói hiện tại, thanh hạn mức, bảng gói và hộp
+ * xác nhận giá.
+ * ============================================================ */
+
+.subs-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .subs-page {
+    padding-left: 24px;
+  }
+}
+
+.subs-wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+// Nhắc việc đang làm dở. Tông nhắc việc chứ không phải tông lỗi: không có gì
+// sai, chỉ là đang kể cho người dùng biết họ tới đây vì việc gì.
+.work-note {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+/* ---------- Gói hiện tại ---------- */
+
+.plan-now {
+  margin-bottom: 26px;
+}
+
+.plan-now-top {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.plan-id {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.plan-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.plan-badge {
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 999px;
+}
+
+.plan-dates {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: $muted;
+
+  // Sắp hết hạn: đổi màu chứ không thêm chữ "sắp hết hạn". Ngày vẫn phải đọc
+  // được, chỉ cần nó đập vào mắt.
+  .is-soon {
+    font-weight: 700;
+    color: #92400E;
+  }
+}
+
+/* ---------- Thanh hạn mức ---------- */
+
+.quotas {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  margin-top: 22px;
+}
+
+.quota-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.quota-name {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.quota-num {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: $muted;
+
+  &.is-unlimited {
+    font-weight: 700;
+    color: #166534;
+  }
+}
+
+.bar {
+  overflow: hidden;
+  height: 7px;
+  background-color: $field-off;
+  border-radius: 999px;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background-color: $brand;
+  border-radius: 999px;
+  transition: width .3s ease;
+
+  // Sắp cạn: hổ phách. Hết hẳn thì thanh rỗng — rãnh trống đã nói đủ, tô thêm
+  // màu đỏ vào một thanh không có gì chỉ là tô cái rãnh.
+  &.is-low {
+    background-color: #D97706;
+  }
+}
+
+.quota-note {
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+/* ---------- Bảng gói ---------- */
+
+.section-title {
+  margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.plan-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-bottom: 26px;
+}
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+
+  // Gói đang dùng: viền đậm hơn, không đổi nền. Đổi nền thì ba thẻ cạnh nhau
+  // mất mạch, mà thẻ đang dùng lại là thẻ ít cần nhìn nhất ở đây.
+  &.is-current {
+    border-color: $brand;
+  }
+}
+
+.plan-card-head {
+  margin-bottom: 14px;
+}
+
+.tag-current {
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: $brand-deep;
+  background-color: $tint-strong;
+  border-radius: 999px;
+}
+
+.plan-desc {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+.plan-price {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 14px;
+
+  b {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .per {
+    font-size: 13px;
+    color: $muted;
+  }
+
+  .off {
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #166534;
+    background-color: #DCFCE7;
+    border-radius: 999px;
+  }
+}
+
+.months {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.month {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  padding: 6px 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: $muted;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+
+  small {
+    font-size: 11px;
+    font-weight: 700;
+    color: #166534;
+  }
+
+  &:hover:not(.is-on) {
+    border-color: $line-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 1px;
+  }
+
+  &.is-on {
+    color: $brand-deep;
+    background-color: $tint;
+    border-color: $brand;
+  }
+}
+
+.plan-feats {
+  flex: 1;
+  margin-bottom: 18px;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: $ink;
+}
+
+.plan-act .btn-primary {
+  width: 100%;
+}
+
+.plan-why {
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: $muted;
+}
+
+/* ---------- Lịch sử ---------- */
+
+.history-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: $muted;
+    transition: transform .18s ease;
+
+    &.is-open {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.history-table {
+  overflow-x: auto;
+  margin-top: 16px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 11px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 13.5px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.months-note,
+.credit,
+.granted {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: $muted;
+}
+
+// Ba tình trạng của một lần đăng ký. Bộ màu riêng, không mượn của tin đăng hay
+// hồ sơ ứng tuyển: ba thứ hay nằm gần nhau trên cùng một phiên làm việc.
+.subs-status--ACTIVE {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.subs-status--EXPIRED {
+  color: #64748B;
+  background-color: #F1F5F9;
+}
+
+.subs-status--REPLACED {
+  color: $brand-deep;
+  background-color: $tint-strong;
+}
+
+.orders-link {
+  margin-top: 16px;
+}
+
+/* ---------- Hộp xác nhận giá ---------- */
+
+.quote-box {
+  max-width: 440px;
+}
+
+.quote-kind {
+  margin-top: 4px;
+  font-size: 13px;
+  color: $muted;
+}
+
+.price-changed {
+  margin-top: 14px;
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+}
+
+.quote-lines {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.line {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 7px 0;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .minus {
+    color: #166534;
+  }
+
+  // Dòng phải trả: to hơn hẳn và có vạch ngăn. Đây là con số duy nhất người
+  // dùng thật sự phải đồng ý.
+  &.is-total {
+    margin-top: 7px;
+    padding-top: 13px;
+    border-top: 1px solid $line;
+
+    dt {
+      font-weight: 700;
+      color: $ink;
+    }
+
+    dd {
+      font-size: 19px;
+      font-weight: 800;
+    }
+  }
+}
+
+.quote-term {
+  margin-top: 12px;
+  font-size: 13px;
+  color: $muted;
+}
+
+/* ---------- Màn hẹp ---------- */
+
+@media (max-width: 720px) {
+  .subs-page {
+    padding: 22px 16px 16px;
+  }
+
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subs-page,
+  .month,
+  .bar-fill,
+  .history-toggle svg {
+    transition: none;
+  }
+}

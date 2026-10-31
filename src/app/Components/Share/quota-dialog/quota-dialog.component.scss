@@ -1,0 +1,24 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Hộp "hết hạn mức". Gần hết phần hình dáng nằm ở .confirm-backdrop /
+ * .confirm / .confirm-actions trong styles/_post-ui.scss (toàn cục); file này
+ * chỉ thêm lối thoát thứ hai cho hạn mức phút phỏng vấn.
+ * ============================================================ */
+
+.quota-box {
+  max-width: 440px;
+}
+
+// Nút "chuyển sang phỏng vấn trực tiếp" đứng riêng một hàng phía trên, cách ly
+// khỏi cặp Đóng / Nâng cấp: nó là một lựa chọn khác hẳn về bản chất, không
+// phải một nút phụ của cặp kia.
+.quota-alt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+
+  .btn-ghost {
+    width: 100%;
+  }
+}

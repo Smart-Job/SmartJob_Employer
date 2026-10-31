@@ -1,11 +1,15 @@
 import {CommonModule} from '@angular/common';
+import {HttpClient} from '@angular/common/http';
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Router} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {Menu} from '../../../Models/menu';
+import {NotificationHub} from '../../../Services/notificationHub';
 import {TokenService} from '../../../Services/tokenService';
+import {UserService} from '../../../Services/userService';
 import {LanguageSwitcherComponent} from '../language-switcher/language-switcher.component';
 import {MascotComponent} from '../mascot/mascot.component';
+import {NotificationBellComponent} from '../notification-bell/notification-bell.component';
 
 
 /**
@@ -17,7 +21,8 @@ import {MascotComponent} from '../mascot/mascot.component';
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, TranslateModule, LanguageSwitcherComponent, MascotComponent],
+  imports: [CommonModule, TranslateModule, LanguageSwitcherComponent, MascotComponent,
+    NotificationBellComponent],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss'
 })
@@ -74,6 +79,27 @@ export class MenuComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      labelKey: 'menu.billing',
+      path: '',
+      // Thẻ ngân hàng với một vạch từ.
+      icon: 'M3 5.5h14A1.5 1.5 0 0 1 18.5 7v6A1.5 1.5 0 0 1 17 14.5H3A1.5 1.5 0 0 1 1.5 13V7A1.5 1.5 0 0 1 3 5.5Z'
+        + 'M1.5 9h17M4.5 12h3',
+      children: [
+        {
+          labelKey: 'menu.subscription',
+          path: '/subscription',
+          // Ngôi sao: gói dịch vụ, không phải hoá đơn.
+          icon: 'M10 2.5l2.3 4.7 5.2.8-3.75 3.65.9 5.15L10 14.35 5.35 16.8l.9-5.15L2.5 8l5.2-.8Z'
+        },
+        {
+          labelKey: 'menu.payments',
+          path: '/payments',
+          icon: 'M5.5 2.5h9A1.5 1.5 0 0 1 16 4v13l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5V4a1.5 1.5 0 0 1 1.5-1.5Z'
+            + 'M7.5 6.5h5M7.5 9.5h5'
+        }
+      ]
+    },
+    {
       labelKey: 'menu.companyInfo',
       path: '/update-company-info',
       icon: 'M4 17.5V5.5A1.5 1.5 0 0 1 5.5 4h6A1.5 1.5 0 0 1 13 5.5v12M13 9h1.5A1.5 1.5 0 0 1 16 10.5v7'
@@ -92,8 +118,13 @@ export class MenuComponent implements OnInit, OnDestroy {
   /** Cột đang thu về rãnh hẹp hay không. */
   collapsed: boolean = false;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private http: HttpClient, private hub: NotificationHub) {
   }
+
+  userService: UserService = new UserService(this.http);
+
+  /** Đang thoát ra: chặn bấm lần hai trong lúc chờ backend thu hồi phiên. */
+  loggingOut: boolean = false;
 
   ngOnInit(): void {
     this.applyWidth();
@@ -150,8 +181,30 @@ export class MenuComponent implements OnInit, OnDestroy {
   }
 
 
+  /**
+   * Thoát ra. Gọi backend TRƯỚC khi xoá token, vì lệnh thu hồi phiên cần chính
+   * token đó; xoá trước thì lệnh đi tay không và phiên vẫn sống ở phía server.
+   *
+   * Lệnh hỏng cũng vẫn dọn sạch ở máy: không bao giờ được giữ người dùng lại
+   * trong trạng thái đang-đăng-nhập chỉ vì mạng rớt.
+   */
   onLogOut() {
+    if (this.loggingOut) {
+      return;
+    }
+    this.loggingOut = true;
+    this.userService.logout().subscribe({
+      next: () => this.finishLogOut(),
+      error: () => this.finishLogOut()
+    });
+  }
+
+  private finishLogOut(): void {
     this.tokenService.clearToken();
+    // Hub là singleton providedIn: 'root' nên nó SỐNG QUA lần chuyển trang này:
+    // không tự bảo nó thôi thì kết nối realtime và hộp thư của người vừa thoát
+    // còn nguyên cho người kế tiếp.
+    this.hub.stop();
     // Truoc day phai reload khi dang dung o /home vi dieu huong ve chinh no
     // thi Angular khong ve lai gi. Bo trang home roi, dang xuat luon la mot
     // lan chuyen trang that sang /login nen khong can nhanh reload nua.

@@ -1,0 +1,190 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Danh sách đơn thanh toán. .status-tab / .tab-dot / .badge / .pager /
+ * .confirm-* nằm trong styles/_post-ui.scss (toàn cục), kể cả bộ màu
+ * .pay-status--* — để ở đó vì dãy lọc và cột trạng thái phải dùng chung một
+ * bộ màu, mà Angular thì nhét SCSS của component vào CSS riêng của nó.
+ * ============================================================ */
+
+.po-page {
+  flex: 1;
+  padding: 32px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .po-page {
+    padding-left: 24px;
+  }
+}
+
+.po-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.filters {
+  display: flex;
+  gap: 16px;
+  flex-direction: column;
+}
+
+.search {
+  position: relative;
+  max-width: 320px;
+
+  svg {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    color: $muted;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    padding-left: 39px;
+  }
+}
+
+/* ---------- Bảng ---------- */
+
+.po-table {
+  padding: 0;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 13px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 13.5px;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $tint;
+  }
+}
+
+// Mã đơn là chữ số dài và người dùng hay phải đọc nó cho bộ phận hỗ trợ, nên
+// dùng font đều ô để không nhầm 0 với O.
+.code-link {
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  color: $ink;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .15s;
+
+  &:hover {
+    color: $brand-deep;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.when,
+.months,
+.cancel-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: $muted;
+}
+
+.amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// width 1% + nowrap: cột co lại vừa đúng mấy cái nút. Để nó tự giãn thì hai
+// nút bị đẩy ra sát mép phải, cách nhãn trạng thái gần nửa bề ngang bảng, nhìn
+// như chúng thuộc về một dòng khác.
+.po-table td.acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.btn-ghost.small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.no-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 44px 24px;
+  text-align: center;
+
+  b {
+    font-size: 16px;
+  }
+
+  p {
+    font-size: 14px;
+    color: $muted;
+  }
+}
+
+@media (max-width: 720px) {
+  .po-page {
+    padding: 22px 16px 16px;
+  }
+
+  .search {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-page,
+  .code-link {
+    transition: none;
+  }
+}

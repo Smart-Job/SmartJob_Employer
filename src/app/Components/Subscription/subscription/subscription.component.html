@@ -1,0 +1,262 @@
+<app-menu></app-menu>
+
+<main class="subs-page">
+  <div class="subs-wrap">
+
+    <header class="page-head">
+      <h1>{{ 'subs.pageTitle' | translate }}</h1>
+      <p>{{ 'subs.pageSub' | translate }}</p>
+    </header>
+
+    <!-- Đang dở việc gì đó thì nói ngay ở trên cùng: người dùng tới đây không
+         phải vì muốn xem bảng giá mà vì bị chặn giữa chừng, và họ cần biết là
+         mua xong sẽ quay lại được. -->
+    <p class="work-note" *ngIf="work">
+      {{ 'subs.pendingWork.' + work!.action | translate }}
+    </p>
+
+    <!-- ---------- Gói hiện tại ---------- -->
+
+    <section class="card plan-now" *ngIf="loading">
+      <p class="muted">{{ 'subs.loading' | translate }}</p>
+    </section>
+
+    <section class="card plan-now" *ngIf="!loading && failed">
+      <p class="muted">{{ 'subs.loadFailed' | translate }}</p>
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'subs.retry' | translate }}</button>
+    </section>
+
+    <section class="card plan-now" *ngIf="!loading && !failed && overview">
+      <header class="card-head">
+        <h2>{{ 'subs.yourPlan' | translate }}</h2>
+      </header>
+
+      <div class="plan-now-top">
+        <div class="plan-id">
+          <b class="plan-name">{{ overview!.planName || overview!.planCode }}</b>
+          <span class="plan-badge" *ngIf="overview!.badgeLabel">{{ overview!.badgeLabel }}</span>
+        </div>
+
+        <div class="plan-dates">
+          <!-- Gói miễn phí không có ngày hết hạn, chỉ có mốc cấp lại hạn mức. -->
+          <span *ngIf="overview!.endsAt" [class.is-soon]="expiringSoon">
+            {{ 'subs.endsAt' | translate: {time: dateText(overview!.endsAt)} }}
+          </span>
+          <span *ngIf="overview!.cycleEnd">
+            {{ 'subs.cycleEnd' | translate: {time: dateText(overview!.cycleEnd)} }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Ba hạn mức. Gói không giới hạn không vẽ thanh: không có mẫu số thì
+           một thanh đầy hay rỗng đều nói sai. -->
+      <div class="quotas">
+        <div class="quota" *ngFor="let item of [
+               {key: 'posts', quota: overview!.posts},
+               {key: 'featured', quota: overview!.featured},
+               {key: 'minutes', quota: overview!.interviewMinutes}]">
+          <div class="quota-head">
+            <span class="quota-name">{{ 'subs.quota.' + item.key | translate }}</span>
+            <span class="quota-num" *ngIf="!unlimited(item.quota)">
+              {{ 'subs.quotaLeft' | translate: {n: remaining(item.quota), limit: item.quota?.limit} }}
+            </span>
+            <span class="quota-num is-unlimited" *ngIf="unlimited(item.quota)">
+              {{ 'subs.unlimited' | translate }}
+            </span>
+          </div>
+
+          <!-- Thanh vẽ phần CÒN LẠI, cùng chiều với con số "Còn 2/3" ở trên.
+               Vẽ phần đã dùng thì hết sạch hạn mức lại thành một thanh đầy. -->
+          <div class="bar" *ngIf="!unlimited(item.quota)">
+            <span class="bar-fill" [class.is-low]="lowOn(item.quota)"
+                  [style.width.%]="leftPercent(item.quota)"></span>
+          </div>
+
+          <!-- Phút đang giữ cho buổi chưa diễn ra: nếu không nói ra thì người
+               dùng thấy "đã dùng 135" trong khi mới gọi có 45 phút. -->
+          <p class="quota-note" *ngIf="item.key === 'minutes' && overview!.interviewMinutes?.reserved">
+            {{ 'subs.reserved' | translate: {n: overview!.interviewMinutes!.reserved} }}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Bảng gói ---------- -->
+
+    <h2 class="section-title">{{ 'subs.plans' | translate }}</h2>
+
+    <p class="muted" *ngIf="plansFailed">{{ 'subs.plansFailed' | translate }}</p>
+
+    <div class="plan-grid">
+      <section class="card plan-card" *ngFor="let plan of plans" [class.is-current]="plan.current">
+        <header class="plan-card-head">
+          <div class="plan-id">
+            <b class="plan-name">{{ plan.name || plan.code }}</b>
+            <span class="tag-current" *ngIf="plan.current">{{ 'subs.current' | translate }}</span>
+          </div>
+          <p class="plan-desc" *ngIf="plan.description">{{ plan.description }}</p>
+        </header>
+
+        <!-- Giá của kỳ đang chọn. Gói miễn phí không có prices nên hiện 0đ. -->
+        <p class="plan-price">
+          <ng-container *ngIf="priceOf(plan) as price">
+            <b>{{ money(price.amount) }}</b>
+            <span class="per">{{ 'subs.perMonths' | translate: {n: price.months} }}</span>
+            <span class="off" *ngIf="price.discountPercent">
+              {{ 'subs.off' | translate: {n: price.discountPercent} }}
+            </span>
+          </ng-container>
+          <ng-container *ngIf="!priceOf(plan)">
+            <b>{{ money(plan.monthlyPrice ?? 0) }}</b>
+            <span class="per">{{ 'subs.perMonth' | translate }}</span>
+          </ng-container>
+        </p>
+
+        <!-- Chọn số tháng. Mua dài được giảm nhiều hơn, nên bày sẵn cả dải. -->
+        <div class="months" *ngIf="plan.prices?.length">
+          <button type="button" class="month" *ngFor="let price of plan.prices"
+                  [class.is-on]="monthsOf(plan) === price.months"
+                  [attr.aria-pressed]="monthsOf(plan) === price.months"
+                  (click)="setMonths(plan, price.months)">
+            {{ 'subs.months' | translate: {n: price.months} }}
+            <small *ngIf="price.discountPercent">−{{ price.discountPercent }}%</small>
+          </button>
+        </div>
+
+        <ul class="plan-feats">
+          <li>{{ 'subs.featPosts' | translate: {n: limitText(plan.postQuota)} }}</li>
+          <li>{{ 'subs.featVisible' | translate: {n: plan.postVisibleDays} }}</li>
+          <!-- Gói không có lượt nào thì nói thẳng là không có; "0 lượt đẩy nổi
+               bật, mỗi lượt 7 ngày" là một câu tự mâu thuẫn. -->
+          <li *ngIf="plan.featuredQuota === 0">{{ 'subs.featNoFeatured' | translate }}</li>
+          <li *ngIf="plan.featuredQuota !== 0">{{ 'subs.featFeatured' | translate:
+                 {n: limitText(plan.featuredQuota), days: plan.featuredDays} }}</li>
+          <li>{{ 'subs.featMinutes' | translate: {n: limitText(plan.interviewMinutes)} }}</li>
+          <li *ngIf="plan.badgeLabel">{{ 'subs.featBadge' | translate: {label: plan.badgeLabel} }}</li>
+        </ul>
+
+        <div class="plan-act">
+          <button type="button" class="btn-primary" *ngIf="canBuy(plan)"
+                  [disabled]="quoting" (click)="askQuote(plan)">
+            {{ (quoting ? 'subs.checking' : actionKey(plan)) | translate }}
+          </button>
+          <!-- Không mua được thì nói VÌ SAO, đừng chỉ ẩn nút đi: gói thấp hơn
+               bị chặn là một quy tắc, không phải một lỗi hiển thị. -->
+          <p class="plan-why" *ngIf="!canBuy(plan)">
+            {{ (plan.free ? 'subs.freeAlways' : 'subs.noDowngrade') | translate }}
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---------- Lịch sử ---------- -->
+
+    <section class="card history">
+      <button type="button" class="history-toggle" (click)="toggleHistory()"
+              [attr.aria-expanded]="historyOpen">
+        <span>{{ 'subs.history' | translate }}</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+             [class.is-open]="historyOpen">
+          <path d="M4 6l4 4 4-4"/>
+        </svg>
+      </button>
+
+      <ng-container *ngIf="historyOpen">
+        <p class="muted" *ngIf="historyLoaded && !history.length">{{ 'subs.noHistory' | translate }}</p>
+        <p class="muted" *ngIf="!historyLoaded">{{ 'subs.loading' | translate }}</p>
+
+        <div class="history-table" *ngIf="history.length">
+          <table>
+            <thead>
+            <tr>
+              <th>{{ 'subs.colPlan' | translate }}</th>
+              <th>{{ 'subs.colTerm' | translate }}</th>
+              <th>{{ 'subs.colAmount' | translate }}</th>
+              <th>{{ 'subs.colStatus' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let row of history">
+              <td>
+                <b>{{ row.planName || row.planCode }}</b>
+                <span class="granted" *ngIf="row.granted">{{ 'subs.granted' | translate }}</span>
+              </td>
+              <td class="nowrap">
+                {{ dateText(row.startsAt) }} → {{ dateText(row.endsAt) }}
+                <span class="months-note" *ngIf="row.months">
+                  {{ 'subs.months' | translate: {n: row.months} }}
+                </span>
+              </td>
+              <td class="nowrap">
+                {{ money(row.amountPaid) }}
+                <!-- amountPaid là GIÁ TRỊ GÓI, không phải tiền thực trả: nâng
+                     cấp còn được trừ bù trừ. Nói rõ để khỏi đối chiếu nhầm với
+                     số trên đơn. -->
+                <span class="credit" *ngIf="row.creditApplied">
+                  {{ 'subs.credited' | translate: {amount: money(row.creditApplied)} }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="'subs-status--' + row.status">
+                  {{ 'subs.status.' + row.status | translate }}
+                </span>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button type="button" class="btn-ghost orders-link" (click)="goPayments()">
+          {{ 'subs.seeOrders' | translate }}
+        </button>
+      </ng-container>
+    </section>
+
+  </div>
+</main>
+
+<!-- ---------- Hộp xác nhận mua ---------- -->
+
+<div class="confirm-backdrop" *ngIf="quote" (click)="closeQuote()">
+  <div class="confirm quote-box" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h2>{{ quote!.planName || quote!.planCode }} · {{ 'subs.months' | translate: {n: quote!.months} }}</h2>
+    <p class="quote-kind">{{ 'subs.kind.' + (quote!.purchaseType || 'NEW') | translate }}</p>
+
+    <!-- Giá vừa đổi: phải nói trước khi người ta nhìn số, không phải sau. -->
+    <p class="price-changed" *ngIf="priceChanged">{{ 'subs.priceChanged' | translate }}</p>
+
+    <dl class="quote-lines">
+      <div class="line">
+        <dt>{{ 'subs.listAmount' | translate }}</dt>
+        <dd>{{ money(quote!.listAmount) }}</dd>
+      </div>
+      <div class="line" *ngIf="quote!.discountAmount">
+        <dt>{{ 'subs.discount' | translate: {n: quote!.discountPercent} }}</dt>
+        <dd class="minus">−{{ money(quote!.discountAmount) }}</dd>
+      </div>
+      <div class="line" *ngIf="quote!.creditAmount">
+        <dt>{{ 'subs.credit' | translate: {plan: quote!.currentPlanCode} }}</dt>
+        <dd class="minus">−{{ money(quote!.creditAmount) }}</dd>
+      </div>
+      <div class="line is-total">
+        <dt>{{ 'subs.toPay' | translate }}</dt>
+        <dd>{{ money(quote!.amount) }}</dd>
+      </div>
+    </dl>
+
+    <p class="quote-term" *ngIf="quote!.startsAt && quote!.endsAt">
+      {{ 'subs.effective' | translate:
+         {from: dateText(quote!.startsAt), to: dateText(quote!.endsAt)} }}
+    </p>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="paying" (click)="closeQuote()">
+        {{ 'subs.cancel' | translate }}
+      </button>
+      <button type="button" class="btn-primary" [disabled]="paying" (click)="pay()">
+        {{ (paying ? 'subs.goingToPay' : 'subs.payNow') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

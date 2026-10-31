@@ -1,0 +1,33 @@
+<!-- Dùng lại .confirm-backdrop / .confirm / .confirm-actions của styles/_post-ui.scss
+     (toàn cục) để hộp này giống hệt mọi hộp xác nhận khác trong ứng dụng. -->
+<div class="confirm-backdrop" *ngIf="quota" (click)="close()">
+  <div class="confirm quota-box" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h2>{{ 'quota.title' | translate: {feature: featureName} }}</h2>
+
+    <p>
+      {{ 'quota.body' | translate: {plan: quota!.planCode, usage: usage, feature: featureName} }}
+      <ng-container *ngIf="resetText">
+        {{ 'quota.resetAt' | translate: {time: resetText} }}
+      </ng-container>
+    </p>
+
+    <!-- Hết phút phỏng vấn: gặp trực tiếp không tốn phút nào, và với phần lớn
+         vòng phỏng vấn thì đó là lối ra rẻ hơn mua gói. Đặt trước nút nâng cấp
+         để không biến hộp này thành một cái phễu bán hàng. -->
+    <div class="quota-alt" *ngIf="isMinutes">
+      <button type="button" class="btn-ghost" (click)="chooseOnsite()">
+        {{ 'quota.useOnsite' | translate }}
+      </button>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" (click)="close()">
+        {{ 'quota.close' | translate }}
+      </button>
+      <button type="button" class="btn-primary" *ngIf="quota!.upgradeSuggested"
+              (click)="goUpgrade()">
+        {{ 'quota.upgrade' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -84,6 +84,30 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'subscription',
+    loadComponent: () => import('./Components/Subscription/subscription/subscription.component')
+      .then(m => m.SubscriptionComponent),
+    canActivate: [authGuard]
+  },
+  // ĐƯỜNG DẪN CỐ ĐỊNH, không đổi được: backend ghim nó trong cấu hình
+  // PAYMENT_RESULT_URL và VNPay chuyển trình duyệt khách về đúng đây sau khi
+  // trả tiền. Đổi thành /payments/result là khách trả tiền xong rơi vào 404.
+  //
+  // Khai TRƯỚC 'payments' thì không cần, vì hai đường khác gốc hẳn nhau
+  // ('payment' số ít), nhưng để cạnh nhau cho dễ thấy quan hệ.
+  {
+    path: 'payment/result',
+    loadComponent: () => import('./Components/Payment/payment-result/payment-result.component')
+      .then(m => m.PaymentResultComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'payments',
+    loadComponent: () => import('./Components/Payment/payment-list/payment-list.component')
+      .then(m => m.PaymentListComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'profile',
     loadComponent: () => import('./Components/Profile/profile/profile.component')
       .then(m => m.ProfileComponent),

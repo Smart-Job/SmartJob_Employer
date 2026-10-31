@@ -9,7 +9,10 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {PageResult, POST_STATUSES, PostStatus, PostSummary} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
+import {QuotaExceeded} from '../../../Models/payment';
+import {quotaFrom} from '../../../Services/apiError';
 import {PostService} from '../../../Services/postService';
+import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
@@ -18,7 +21,8 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-post-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent,
+    QuotaDialogComponent],
   templateUrl: './post-list.component.html',
   styleUrl: './post-list.component.scss'
 })
@@ -46,6 +50,11 @@ export class PostListComponent implements OnInit {
   openStatusId: number | null = null;
   /** id bài đang gọi API đổi trạng thái. Khoá đúng dòng đó, các dòng khác vẫn bấm được. */
   changingId: number | null = null;
+
+  /** Khác null là hộp "hết lượt đăng tin" đang mở. */
+  quota: QuotaExceeded | null = null;
+  /** Tin nào vừa bị chặn — để mua gói xong còn quay lại đúng tin đó. */
+  quotaPostId: number | null = null;
 
   constructor(private http: HttpClient,
               private router: Router,
@@ -191,6 +200,14 @@ export class PostListComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.changingId = null;
+        // Bật tin sang ACTIVE tiêu một lượt đăng của gói khi thời hạn hiển thị
+        // đã qua. Hết lượt thì tin giữ nguyên trạng thái cũ.
+        const quota = quotaFrom(error);
+        if (quota) {
+          this.quota = quota;
+          this.quotaPostId = post.id ?? null;
+          return;
+        }
         this.toast.error(error.error?.message ?? this.translate.instant('post.statusFailed'));
       }
     });

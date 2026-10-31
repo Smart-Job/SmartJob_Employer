@@ -374,3 +374,11 @@
                     [conflict]="scheduleConflict"
                     (save)="onScheduleSave($event)"
                     (cancel)="closeSchedule()"></app-interview-form>
+
+<!-- Hết phút phỏng vấn trực tuyến. "Chuyển sang gặp trực tiếp" mở lại đúng hộp
+     đặt lịch, nơi người dùng tự chọn lại hình thức — buổi trực tiếp không tiêu
+     phút nào. -->
+<app-quota-dialog [quota]="quota"
+                  [work]="{action: 'SCHEDULE_INTERVIEW', applicationId: applicationId || undefined}"
+                  (closed)="quota = null"
+                  (useOnsite)="openSchedule()"></app-quota-dialog>

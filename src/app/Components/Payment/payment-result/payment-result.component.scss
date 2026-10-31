@@ -1,0 +1,177 @@
+@use '../../../../styles/tokens' as *;
+
+/* ============================================================
+ * Kết quả thanh toán. Một thẻ duy nhất, giữa trang: người dùng tới đây chỉ để
+ * biết một điều — tiền đã vào chưa — nên không có gì khác tranh chỗ.
+ * ============================================================ */
+
+.pay-page {
+  flex: 1;
+  padding: 48px 24px 24px;
+  padding-left: calc(var(--sidebar-w) + 24px);
+  transition: padding-left .22s ease;
+  font-family: $sans;
+  color: $ink;
+  background-color: $ground;
+}
+
+@media (max-width: $sidebar-breakpoint) {
+  .pay-page {
+    padding-left: 24px;
+  }
+}
+
+.pay-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.result {
+  text-align: center;
+
+  h1 {
+    margin-top: 18px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -.01em;
+  }
+}
+
+.code {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: $faint;
+}
+
+/* ---------- Dấu hiệu kết quả ---------- */
+
+// Một vòng tròn, ba sắc. To vừa đủ để nhìn từ xa biết ngay là xong hay hỏng,
+// nhưng không to tới mức át dòng chữ nói rõ chuyện gì đã xảy ra.
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 8px auto 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.mark.is-ok {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.mark.is-fail {
+  color: $danger;
+  background-color: $danger-bg;
+}
+
+.mark.is-wait {
+  color: #92400E;
+  background-color: #FEF3C7;
+}
+
+// Vòng quay lúc đang chờ: chỉ khi ô trống, tức chưa có ký hiệu nào bên trong.
+.mark.is-wait:empty {
+  border: 3px solid #FDE68A;
+  border-top-color: #92400E;
+  background: none;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sub {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: $muted;
+}
+
+.acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+/* ---------- Tóm tắt đơn ---------- */
+
+.order-lines {
+  margin-top: 26px;
+  padding-top: 18px;
+  font-size: 13.5px;
+  text-align: left;
+  border-top: 1px solid $line;
+}
+
+.line {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 0;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.old-order {
+  margin-top: 22px;
+  font-size: 13px;
+  color: $muted;
+}
+
+/* ---------- Giả lập ---------- */
+
+// Cố tình trông như một khối công cụ, không như một phần của sản phẩm: nó chỉ
+// tồn tại ở môi trường dev và không ai nên nhầm nó với nút thanh toán thật.
+.mock {
+  margin-top: 24px;
+  padding: 14px;
+  background-color: $field-off;
+  border: 1px dashed $line-hover;
+  border-radius: 10px;
+
+  p {
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  .acts {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pay-page {
+    padding: 28px 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-page {
+    transition: none;
+  }
+
+  .mark.is-wait:empty {
+    animation: none;
+  }
+}

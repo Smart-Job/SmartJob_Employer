@@ -1,0 +1,125 @@
+<app-menu></app-menu>
+
+<main class="po-page">
+  <div class="po-wrap">
+
+    <header class="page-head">
+      <h1>{{ 'payList.pageTitle' | translate }}</h1>
+      <p>{{ 'payList.pageSub' | translate }}</p>
+    </header>
+
+    <section class="card filters">
+      <div class="status-tabs" role="group" [attr.aria-label]="'payList.filterByStatus' | translate">
+        <!-- Lớp màu đặt trên CHẤM chứ không trên nút: .tab-dot lấy currentColor,
+             mà .status-tab tự đặt color là màu chữ phụ và nền trong suốt — đặt
+             lên nút thì chấm nào cũng xám như nhau, mất hết tác dụng. -->
+        <button type="button" class="status-tab" *ngFor="let tab of tabs"
+                [class.is-on]="status === tab" [attr.aria-pressed]="status === tab"
+                (click)="setStatus(tab)">
+          <span class="tab-dot" *ngIf="tab" [ngClass]="'pay-status--' + tab" aria-hidden="true"></span>
+          <span>{{ (tab ? 'payList.status.' + tab : 'payList.allStatuses') | translate }}</span>
+        </button>
+      </div>
+
+      <form class="search" (ngSubmit)="onSearch()">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="6"/>
+          <path d="m13.5 13.5 3.5 3.5"/>
+        </svg>
+        <input type="search" name="code" [(ngModel)]="keyword"
+               placeholder="{{ 'payList.searchPlaceholder' | translate }}"/>
+      </form>
+    </section>
+
+    <p class="muted" *ngIf="loading">{{ 'payList.loading' | translate }}</p>
+
+    <section class="card" *ngIf="!loading && failed">
+      <p class="muted">{{ 'payList.loadFailed' | translate }}</p>
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'payList.retry' | translate }}</button>
+    </section>
+
+    <section class="card no-orders" *ngIf="!loading && !failed && !orders.length">
+      <b>{{ 'payList.empty' | translate }}</b>
+      <p>{{ 'payList.emptySub' | translate }}</p>
+    </section>
+
+    <section class="card po-table" *ngIf="!loading && !failed && orders.length">
+      <table>
+        <thead>
+        <tr>
+          <th>{{ 'payList.colCode' | translate }}</th>
+          <th>{{ 'payList.colPlan' | translate }}</th>
+          <th>{{ 'payList.colAmount' | translate }}</th>
+          <th>{{ 'payList.colStatus' | translate }}</th>
+          <th><span class="sr-only">{{ 'payList.colActions' | translate }}</span></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let order of orders">
+          <td>
+            <button type="button" class="code-link" (click)="openOrder(order)">{{ order.code }}</button>
+            <span class="when">{{ timeText(order.createdAt) }}</span>
+          </td>
+          <td>
+            <ng-container *ngIf="order.planCode">
+              {{ order.planName || order.planCode }}
+              <span class="months">{{ 'payList.months' | translate: {n: order.months} }}</span>
+            </ng-container>
+            <!-- Đơn nạp ví của mô hình cũ không gắn với gói nào. -->
+            <span class="muted" *ngIf="!order.planCode">{{ 'payList.oldWallet' | translate }}</span>
+          </td>
+          <td class="amount">{{ money(order.amount) }}</td>
+          <td>
+            <span class="badge" [ngClass]="'pay-status--' + order.status">
+              {{ 'payList.status.' + order.status | translate }}
+            </span>
+            <!-- Đã xin huỷ mà đơn vẫn ở trạng thái chờ: nói rõ, vì nhãn trạng
+                 thái một mình sẽ khiến người dùng tưởng yêu cầu chưa được ghi. -->
+            <span class="cancel-note" *ngIf="order.cancelRequestedAt">
+              {{ 'payList.cancelRequested' | translate }}
+            </span>
+          </td>
+          <td class="acts">
+            <button type="button" class="btn-ghost small" *ngIf="canPay(order)"
+                    (click)="payNow(order)">{{ 'payList.payNow' | translate }}</button>
+            <button type="button" class="btn-ghost small" *ngIf="canCancel(order)"
+                    (click)="askCancel(order)">{{ 'payList.cancel' | translate }}</button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="pager" *ngIf="totalPages > 1">
+      <button type="button" class="pager-btn" [disabled]="page === 0" (click)="goPage(-1)">
+        {{ 'payList.prev' | translate }}
+      </button>
+      <span class="pager-info">
+        {{ 'payList.pageOf' | translate: {page: page + 1, total: totalPages, items: totalItems} }}
+      </span>
+      <button type="button" class="pager-btn" [disabled]="page + 1 >= totalPages" (click)="goPage(1)">
+        {{ 'payList.next' | translate }}
+      </button>
+    </div>
+
+  </div>
+</main>
+
+<!-- Hỏi lại trước khi xin huỷ. Không phải vì nó nguy hiểm — nó chỉ là một yêu
+     cầu — mà vì chữ "huỷ" hứa nhiều hơn thứ backend thật sự làm, nên chỗ này
+     phải nói rõ điều đó trước khi người dùng bấm. -->
+<div class="confirm-backdrop" *ngIf="cancelling" (click)="closeCancel()">
+  <div class="confirm" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h2>{{ 'payList.cancelTitle' | translate }}</h2>
+    <p>{{ 'payList.cancelBody' | translate: {code: cancelling!.code} }}</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="busy" (click)="closeCancel()">
+        {{ 'payList.keep' | translate }}
+      </button>
+      <button type="button" class="btn-danger" [disabled]="busy" (click)="confirmCancel()">
+        {{ (busy ? 'payList.cancelling' : 'payList.cancelConfirm') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

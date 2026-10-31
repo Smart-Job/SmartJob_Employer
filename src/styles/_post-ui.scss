@@ -147,6 +147,41 @@
   background-color: #E2E8F0;
 }
 
+/* ---------- Trạng thái đơn thanh toán ---------- */
+
+// Năm trạng thái. Cũng như hai bộ trên, để ở đây chứ không để trong SCSS của
+// component: dãy lọc và cột trạng thái phải dùng chung một bộ màu, mà Angular
+// nhét SCSS của component vào CSS của riêng component đó.
+//
+// Chờ dùng tông nhắc việc, xong dùng xanh lá, hai kiểu hỏng tách ra: đỏ cho
+// thất bại, xám cho hết hạn (không ai làm gì sai, chỉ là hết giờ).
+.pay-status--PENDING {
+  color: #92400E;
+  background-color: #FEF3C7;
+}
+
+.pay-status--SUCCESS {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.pay-status--FAILED {
+  color: #991B1B;
+  background-color: #FEE2E2;
+}
+
+.pay-status--EXPIRED {
+  color: #64748B;
+  background-color: #F1F5F9;
+}
+
+// Cần người kiểm tra: tím, cố tình khác hẳn bốn cái trên vì nó không phải một
+// kết cục mà là một việc còn treo.
+.pay-status--REVIEW_REQUIRED {
+  color: #5B21B6;
+  background-color: #EDE9FE;
+}
+
 /* ---------- Dãy lọc theo trạng thái ---------- */
 
 .status-tabs {

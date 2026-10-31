@@ -315,3 +315,8 @@
 
   </form>
 </main>
+
+<!-- Hết lượt đăng tin. KHÔNG rời biểu mẫu khi hộp này mở: tin chưa được tạo và
+     cả bài vừa gõ còn nằm đây. -->
+<app-quota-dialog [quota]="quota" [work]="{action: 'PUBLISH_POST', postId: postId || undefined}"
+                  (closed)="quota = null"></app-quota-dialog>

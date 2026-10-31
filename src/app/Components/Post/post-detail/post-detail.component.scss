@@ -214,3 +214,116 @@
     transition: none;
   }
 }
+
+/* ---------- Hiệu quả tin ---------- */
+
+.stats-toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: $muted;
+    transition: transform .18s ease;
+
+    &.is-open {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.avg-table,
+.day-table {
+  overflow-x: auto;
+  margin-top: 16px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid $line;
+  }
+
+  thead th {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: $muted;
+    background-color: $field;
+  }
+
+  td {
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  tbody tr:last-child td,
+  tbody tr:last-child th {
+    border-bottom: none;
+  }
+}
+
+// Bảng so sánh: cột đầu là nhãn hàng nên để nó nhạt hơn số liệu, số mới là thứ
+// cần đọc.
+.avg-table tbody th {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: $muted;
+}
+
+.avg-table .hint {
+  margin-top: 8px;
+}
+
+// Ngày tin được đẩy nổi bật: nền nhạt theo thương hiệu, cộng một dấu sao. Chỉ
+// đổi nền thì người dùng phải đoán nền ấy nghĩa là gì.
+.day-table tbody tr.was-featured {
+  background-color: $tint;
+}
+
+.day-star {
+  margin-left: 5px;
+  font-size: 12px;
+  color: $brand;
+}
+
+.day-table .nowrap {
+  white-space: nowrap;
+}
+
+// Nhãn "Nổi bật" cạnh nhãn trạng thái. Tím, không trùng với bốn màu trạng thái
+// bài đăng: đây là một chiều khác hẳn, không phải trạng thái thứ năm.
+.badge--featured {
+  color: #5B21B6;
+  background-color: #EDE9FE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-toggle svg {
+    transition: none;
+  }
+}

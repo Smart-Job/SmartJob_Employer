@@ -385,6 +385,12 @@ app-language-switcher {
     left: auto;
     bottom: auto;
     width: auto;
+    // Cả HAI trục phải visible. Khai một trục visible mà trục kia còn hidden
+    // thì CSS tự đổi trục visible thành auto, và thanh đầu trang vẫn là một
+    // khung cắt — bảng thông báo thả xuống dưới nó liền bị cắt mất. Khổ này
+    // thanh không cần tự cuộn: nó cao theo nội dung, còn dải điều hướng thì
+    // đã có overflow-x riêng ở .main-nav.
+    overflow-x: visible;
     overflow-y: visible;
     border-right: none;
     border-bottom: 1px solid $line;

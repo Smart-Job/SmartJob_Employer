@@ -1,0 +1,158 @@
+<app-menu></app-menu>
+
+<main class="pay-page">
+  <div class="pay-wrap">
+
+    <section class="card result">
+
+      <!-- Không có mã đơn: vào thẳng địa chỉ này mà không qua cổng thanh toán.
+           Không có gì để tra, nên chỉ ra lối đi tiếp. -->
+      <ng-container *ngIf="noCode">
+        <div class="mark is-wait" aria-hidden="true">?</div>
+        <h1>{{ 'pay.noCode' | translate }}</h1>
+        <p class="sub">{{ 'pay.noCodeSub' | translate }}</p>
+        <div class="acts">
+          <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!noCode">
+        <p class="code">{{ 'pay.code' | translate: {code: code} }}</p>
+
+        <ng-container *ngIf="loading && !order">
+          <div class="mark is-wait" aria-hidden="true"></div>
+          <h1>{{ 'pay.checking' | translate }}</h1>
+        </ng-container>
+
+        <ng-container *ngIf="failed && !order">
+          <div class="mark is-fail" aria-hidden="true">!</div>
+          <h1>{{ 'pay.loadFailed' | translate }}</h1>
+          <div class="acts">
+            <button type="button" class="btn-primary" (click)="checkAgain()">{{ 'pay.checkAgain' | translate }}</button>
+            <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="order">
+
+          <!-- Hết thời gian thanh toán. Xét TRƯỚC trạng thái chờ: đơn vẫn mang
+               nhãn PENDING nhưng đã hết đường trả tiền, nên hiện "đang xác
+               nhận" ở đây là bắt người ta chờ một thứ không bao giờ tới. -->
+          <ng-container *ngIf="timedOut">
+            <div class="mark is-wait" aria-hidden="true">⏱</div>
+            <h1>{{ 'pay.timedOut' | translate }}</h1>
+            <p class="sub">{{ 'pay.timedOutSub' | translate }}</p>
+            <div class="acts">
+              <button type="button" class="btn-primary" (click)="goSubscription()">{{ 'pay.buyAgain' | translate }}</button>
+              <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="waiting && !timedOut">
+            <div class="mark is-wait" aria-hidden="true"></div>
+            <h1>{{ 'pay.waiting' | translate }}</h1>
+            <p class="sub">{{ 'pay.waitingSub' | translate }}</p>
+            <div class="acts" *ngIf="order!.paymentUrl">
+              <button type="button" class="btn-primary" (click)="payAgain()">{{ 'pay.continuePay' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <!-- Hỏi mãi vẫn chưa ngã ngũ. Không đoán kết quả: nói thật là chưa
+               biết, và chỉ chỗ xem lại sau. -->
+          <ng-container *ngIf="status === 'PENDING' && gaveUp && !timedOut">
+            <div class="mark is-wait" aria-hidden="true">⏱</div>
+            <h1>{{ 'pay.stillPending' | translate }}</h1>
+            <p class="sub">{{ 'pay.stillPendingSub' | translate }}</p>
+            <div class="acts">
+              <button type="button" class="btn-primary" (click)="checkAgain()">{{ 'pay.checkAgain' | translate }}</button>
+              <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="activated">
+            <div class="mark is-ok" aria-hidden="true">✓</div>
+            <h1>{{ 'pay.activated' | translate:
+                   {plan: order!.planName || order!.planCode, n: order!.months} }}</h1>
+            <p class="sub">{{ 'pay.paidAmount' | translate: {amount: money(order!.amount)} }}</p>
+            <div class="acts">
+              <!-- Việc đang dở lúc bị chặn. Đặt trước nút "Xem gói": người ta
+                   mua gói để làm xong việc đó, không phải để ngắm cái gói. -->
+              <button type="button" class="btn-primary" *ngIf="action"
+                      [disabled]="busy" (click)="continueWork()">
+                {{ (busy ? 'pay.working' : 'pay.continue.' + action) | translate }}
+              </button>
+              <button type="button" [class]="action ? 'btn-ghost' : 'btn-primary'"
+                      (click)="goSubscription()">
+                {{ 'pay.seePlan' | translate }}
+              </button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="needsSupport">
+            <div class="mark is-wait" aria-hidden="true">!</div>
+            <h1>{{ 'pay.needsSupport' | translate }}</h1>
+            <p class="sub">{{ 'pay.needsSupportSub' | translate: {code: code} }}</p>
+            <div class="acts">
+              <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="status === 'FAILED'">
+            <div class="mark is-fail" aria-hidden="true">✕</div>
+            <!-- Khách tự bấm huỷ khác hẳn giao dịch bị từ chối. Gộp hai thứ
+                 thành "thanh toán thất bại" là tự dựng một sự cố không có. -->
+            <h1>{{ (userCancelled ? 'pay.cancelled' : 'pay.failed') | translate }}</h1>
+            <p class="sub">{{ (userCancelled ? 'pay.cancelledSub' : 'pay.failedSub') | translate }}</p>
+            <div class="acts">
+              <button type="button" class="btn-primary" (click)="goSubscription()">{{ 'pay.tryAgain' | translate }}</button>
+              <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="status === 'EXPIRED'">
+            <div class="mark is-fail" aria-hidden="true">⏱</div>
+            <h1>{{ 'pay.expired' | translate }}</h1>
+            <p class="sub">{{ 'pay.expiredSub' | translate }}</p>
+            <div class="acts">
+              <button type="button" class="btn-primary" (click)="goSubscription()">{{ 'pay.buyAgain' | translate }}</button>
+              <button type="button" class="btn-ghost" (click)="goOrders()">{{ 'pay.seeOrders' | translate }}</button>
+            </div>
+          </ng-container>
+
+          <!-- Đơn giả lập. Chỉ tồn tại khi máy chủ bật cờ giả lập, nên khối này
+               không bao giờ hiện trên môi trường thật. -->
+          <div class="mock" *ngIf="canMock">
+            <p>{{ 'pay.mockNote' | translate }}</p>
+            <div class="acts">
+              <button type="button" class="btn-ghost" [disabled]="mocking"
+                      (click)="completeMock(true)">{{ 'pay.mockOk' | translate }}</button>
+              <button type="button" class="btn-ghost" [disabled]="mocking"
+                      (click)="completeMock(false)">{{ 'pay.mockFail' | translate }}</button>
+            </div>
+          </div>
+
+          <dl class="order-lines" *ngIf="order!.planCode">
+            <div class="line">
+              <dt>{{ 'pay.plan' | translate }}</dt>
+              <dd>{{ order!.planName || order!.planCode }} ·
+                {{ 'pay.months' | translate: {n: order!.months} }}</dd>
+            </div>
+            <div class="line">
+              <dt>{{ 'pay.amount' | translate }}</dt>
+              <dd>{{ money(order!.amount) }}</dd>
+            </div>
+            <div class="line" *ngIf="order!.paidAt">
+              <dt>{{ 'pay.paidAt' | translate }}</dt>
+              <dd>{{ timeText(order!.paidAt) }}</dd>
+            </div>
+          </dl>
+
+          <!-- Đơn nạp ví của mô hình cũ: không có gói nào để hiện. -->
+          <p class="old-order" *ngIf="!order!.planCode">{{ 'pay.oldWalletOrder' | translate }}</p>
+
+        </ng-container>
+      </ng-container>
+
+    </section>
+  </div>
+</main>

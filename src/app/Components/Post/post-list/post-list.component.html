@@ -193,3 +193,7 @@
     </div>
   </div>
 </div>
+
+<!-- Hết lượt đăng tin khi bật một tin sang đang hiển thị. -->
+<app-quota-dialog [quota]="quota" [work]="{action: 'PUBLISH_POST', postId: quotaPostId || undefined}"
+                  (closed)="quota = null"></app-quota-dialog>

@@ -461,3 +461,11 @@
     </div>
   </div>
 </div>
+
+<!-- Hết phút phỏng vấn trực tuyến khi dời giờ hoặc kéo dài buổi. "Chuyển sang
+     gặp trực tiếp" mở lại hộp sửa lịch để người dùng tự đổi hình thức. -->
+<app-quota-dialog [quota]="quota"
+                  [work]="{action: 'SCHEDULE_INTERVIEW',
+                           applicationId: interview?.applicationId || undefined}"
+                  (closed)="quota = null"
+                  (useOnsite)="openForm()"></app-quota-dialog>

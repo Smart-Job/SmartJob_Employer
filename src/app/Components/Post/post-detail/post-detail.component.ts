@@ -1,9 +1,14 @@
 // Chi tiết một bài đăng — GET employer/posts/{id}.
 //
 // Màn chỉ đọc. Mọi thao tác sửa đổi đều đẩy sang nơi khác:
-//   Sửa     → /posts/{id}/edit  (dùng lại biểu mẫu tạo tin)
-//   Đóng/Mở → PATCH employer/posts/{id}/status
-//   Xoá     → DELETE employer/posts/{id}
+//   Sửa        → /posts/{id}/edit  (dùng lại biểu mẫu tạo tin)
+//   Đóng/Mở    → PATCH employer/posts/{id}/status
+//   Xoá        → DELETE employer/posts/{id}
+//   Nổi bật    → POST employer/posts/{id}/feature
+//   Hiệu quả   → GET employer/posts/{id}/stats
+//
+// Hai lệnh đầu tiêu HẠN MỨC của gói dịch vụ nên đều có thể trả 400 kèm lỗi hết
+// hạn mức. Bắt nó ở một chỗ (onQuota) rồi mở hộp thoại dùng chung.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
@@ -12,16 +17,19 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {Lookup} from '../../../Models/lookup';
+import {PostFeatureResult, PostStats, QuotaExceeded} from '../../../Models/payment';
 import {PostStatus, PostSummary} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
+import {errorMessage, quotaFrom} from '../../../Services/apiError';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, HttpClientModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, HttpClientModule, TranslateModule, MenuComponent, QuotaDialogComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
@@ -40,6 +48,20 @@ export class PostDetailComponent implements OnInit {
   confirmingDelete: boolean = false;
   deleting: boolean = false;
 
+  /* ---------- Gói dịch vụ ---------- */
+
+  /** Khác null là hộp "hết hạn mức" đang mở. */
+  quota: QuotaExceeded | null = null;
+  /** Việc đang làm dở lúc bị chặn, để mua gói xong còn quay lại. */
+  quotaWork: 'PUBLISH_POST' | 'FEATURE_POST' = 'PUBLISH_POST';
+
+  featuring: boolean = false;
+
+  stats: PostStats | null = null;
+  statsOpen: boolean = false;
+  statsLoading: boolean = false;
+  statsFailed: boolean = false;
+
   constructor(private http: HttpClient,
               private route: ActivatedRoute,
               private router: Router,
@@ -50,15 +72,29 @@ export class PostDetailComponent implements OnInit {
   postService: PostService = new PostService(this.http);
 
   ngOnInit(): void {
-    const idParam = this.route.snapshot.paramMap.get('id');
-    const id = Number(idParam);
-    if (!idParam || !Number.isInteger(id) || id <= 0) {
-      // URL bịa tay. Không gọi API với id rác, về danh sách luôn.
-      this.router.navigate(['/posts']);
-      return;
-    }
-    this.postId = id;
-    this.load();
+    // Một route, nhiều bản ghi: /posts/1 sang /posts/2 dùng LẠI đúng
+    // thành phần này, ngOnInit không chạy lần nữa. Đọc ảnh chụp một lần thì
+    // bấm cái thứ hai là đường dẫn đổi mà màn hình đứng yên — bảng thông báo
+    // bày nhiều mục cùng loại nên bấm liên tiếp là chuyện thường.
+    // Dòng tham số phát ngay giá trị hiện tại nên kiêm luôn lần nạp đầu.
+    this.route.paramMap.subscribe(params => {
+      const raw = params.get('id');
+      const id = Number(raw);
+      if (!raw || !Number.isInteger(id) || id <= 0) {
+        // URL bịa tay. Không gọi API với id rác, về danh sách luôn.
+        this.router.navigate(['/posts']);
+        return;
+      }
+      if (id === this.postId) {
+        return;
+      }
+      const first = !this.postId;
+      this.postId = id;
+      this.load();
+      if (!first) {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
+    });
   }
 
   load(): void {
@@ -131,9 +167,143 @@ export class PostDetailComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.changingStatus = false;
-        this.toast.error(error.error?.message ?? this.translate.instant('post.statusFailed'));
+        // Bật tin sang ACTIVE có thể tốn một lượt đăng của gói. Hết lượt thì
+        // tin KHÔNG đổi trạng thái — nên không được vẽ lạc quan gì ở đây.
+        if (this.onQuota(error, 'PUBLISH_POST')) {
+          return;
+        }
+        this.toast.error(errorMessage(error) || this.translate.instant('post.statusFailed'));
       }
     });
+  }
+
+  /* ---------- Gói dịch vụ: nổi bật, hiệu quả, hạn mức ---------- */
+
+  /**
+   * Bắt lỗi hết hạn mức. Trả về true nếu đã xử lý xong.
+   *
+   * Nhận dạng theo hình dạng `data` chứ không so chuỗi thông báo — thông báo
+   * đã dịch theo ngôn ngữ người dùng nên so chuỗi là hỏng ngay khi đổi sang
+   * tiếng Anh. Xem Services/apiError.ts.
+   */
+  private onQuota(error: HttpErrorResponse, work: 'PUBLISH_POST' | 'FEATURE_POST'): boolean {
+    const quota = quotaFrom(error);
+    if (!quota) {
+      return false;
+    }
+    this.quotaWork = work;
+    this.quota = quota;
+    return true;
+  }
+
+  /**
+   * Mở lại tin này có tốn lượt đăng không.
+   *
+   * Còn trong thời hạn hiển thị đã trả tiền (`paidUntil` ở tương lai) thì đóng
+   * rồi mở lại là miễn phí. Hết rồi thì lần bật tiếp theo tốn một lượt — nói
+   * trước trên nút, vì "còn 2 lượt" là thứ người dùng cần biết TRƯỚC khi bấm.
+   */
+  get reopenIsFree(): boolean {
+    const paidUntil = this.post?.paidUntil;
+    if (!paidUntil) {
+      return false;
+    }
+    const until = Date.parse(paidUntil);
+    return !isNaN(until) && until > Date.now();
+  }
+
+  /** Đang nổi bật và chưa hết hạn nổi bật. */
+  get isFeatured(): boolean {
+    if (!this.post?.featured || !this.post?.featuredUntil) {
+      return !!this.post?.featured;
+    }
+    const until = Date.parse(this.post.featuredUntil);
+    return isNaN(until) || until > Date.now();
+  }
+
+  /**
+   * Đẩy nổi bật được không.
+   *
+   * Chỉ tin đang hiển thị. Backend còn từ chối nếu thời hạn hiển thị còn lại
+   * ngắn hơn số ngày nổi bật, nhưng số ngày đó là của GÓI chứ không nằm trong
+   * bản ghi tin, nên không đoán trước ở đây được — để backend trả lời, rồi
+   * hiện nguyên câu của nó.
+   */
+  get canFeature(): boolean {
+    return this.post?.status === 'ACTIVE';
+  }
+
+  featurePost(): void {
+    if (this.postId === null || this.featuring || !this.canFeature) {
+      return;
+    }
+    this.featuring = true;
+
+    this.postService.featurePost(this.postId).subscribe({
+      next: (response: ResponseBackend) => {
+        this.featuring = false;
+        if (!response.success) {
+          this.toast.error(response.message);
+          return;
+        }
+        const result = response.data as PostFeatureResult;
+        this.toast.success(this.translate.instant('post.featuredDone', {
+          time: this.dateText(result?.featuredUntil)
+        }));
+        // Đọc lại tin: featured/featuredUntil nằm trong bản ghi tin, mà bản
+        // trả về của lệnh đẩy là một hình dạng khác (kết quả tiêu hạn mức).
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.featuring = false;
+        if (this.onQuota(error, 'FEATURE_POST')) {
+          return;
+        }
+        this.toast.error(errorMessage(error) || this.translate.instant('post.featureFailed'));
+      }
+    });
+  }
+
+  toggleStats(): void {
+    this.statsOpen = !this.statsOpen;
+    if (this.statsOpen && !this.stats && !this.statsLoading) {
+      this.loadStats();
+    }
+  }
+
+  loadStats(): void {
+    if (this.postId === null) {
+      return;
+    }
+    this.statsLoading = true;
+    this.statsFailed = false;
+
+    this.postService.getStats(this.postId).subscribe({
+      next: (response: ResponseBackend) => {
+        this.statsLoading = false;
+        if (!response.success) {
+          this.statsFailed = true;
+          this.toast.error(response.message);
+          return;
+        }
+        this.stats = (response.data ?? {}) as PostStats;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.statsLoading = false;
+        this.statsFailed = true;
+        this.toast.error(errorMessage(error) || this.translate.instant('post.statsFailed'));
+      }
+    });
+  }
+
+  /** Mấy ngày gần nhất, mới nhất trước. Bảng đủ dài thì không ai đọc hết. */
+  get recentDays() {
+    return (this.stats?.days ?? []).slice(-14).reverse();
+  }
+
+  /** Số làm tròn một chữ số thập phân, cho bảng trung bình. */
+  avg(value?: number): string {
+    return value == null ? '—' : value.toFixed(1);
   }
 
   /* ---------- Xoá ---------- */

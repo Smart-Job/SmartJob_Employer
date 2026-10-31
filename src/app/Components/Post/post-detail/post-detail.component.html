@@ -27,6 +27,11 @@
           <span class="badge" [ngClass]="'badge--' + post.status">
             {{ 'postList.status.' + post.status | translate }}
           </span>
+          <!-- Đang nổi bật: nhãn riêng cạnh trạng thái, vì đây là thứ công ty
+               vừa trả một lượt để có, và nó có hạn. -->
+          <span class="badge badge--featured" *ngIf="isFeatured">
+            {{ 'post.featured' | translate }}
+          </span>
           <h1>{{ post.title || ('postDetail.noTitle' | translate) }}</h1>
           <p class="head-sub" *ngIf="post.jobPosition?.name || post.jobPositionCode">
             {{ post.jobPosition?.name || post.jobPositionCode }}
@@ -34,9 +39,16 @@
         </div>
 
         <div class="head-actions">
+          <!-- Mở lại trong thời hạn đã trả tiền thì không tốn lượt; hết hạn rồi
+               thì lần bật này tiêu một lượt đăng của gói. Nói trước trên nút,
+               không để người dùng biết sau khi bấm. -->
           <button type="button" class="btn-ghost" *ngIf="canActivate"
                   [disabled]="changingStatus" (click)="changeStatus('ACTIVE')">
-            {{ 'postDetail.publish' | translate }}
+            {{ (reopenIsFree ? 'postDetail.reopen' : 'postDetail.publish') | translate }}
+          </button>
+          <button type="button" class="btn-ghost" *ngIf="canFeature"
+                  [disabled]="featuring" (click)="featurePost()">
+            {{ (featuring ? 'post.featuring' : 'post.feature') | translate }}
           </button>
           <button type="button" class="btn-ghost" *ngIf="canClose"
                   [disabled]="changingStatus" (click)="changeStatus('CLOSED')">
@@ -96,7 +108,107 @@
             <dt>{{ 'postDetail.activeDate' | translate }}</dt>
             <dd>{{ dateText(post.activeDate) }}</dd>
           </div>
+
+          <!-- Thời hạn HIỂN THỊ đã trả tiền. Khác hạn nhận hồ sơ ở trên và hay
+               bị lẫn với nó, nên đặt ngay cạnh để so được. -->
+          <div class="info" *ngIf="dateText(post.paidUntil)">
+            <dt>{{ 'post.paidUntil' | translate }}</dt>
+            <dd>{{ dateText(post.paidUntil) }}</dd>
+          </div>
+
+          <div class="info" *ngIf="isFeatured && dateText(post.featuredUntil)">
+            <dt>{{ 'post.featuredUntil' | translate }}</dt>
+            <dd>{{ dateText(post.featuredUntil) }}</dd>
+          </div>
         </dl>
+      </section>
+
+      <!-- ---------- Hiệu quả tin ---------- -->
+      <section class="card">
+        <button type="button" class="stats-toggle" (click)="toggleStats()"
+                [attr.aria-expanded]="statsOpen">
+          <span>{{ 'post.stats' | translate }}</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+               [class.is-open]="statsOpen">
+            <path d="M4 6l4 4 4-4"/>
+          </svg>
+        </button>
+
+        <ng-container *ngIf="statsOpen">
+          <p class="muted" *ngIf="statsLoading">{{ 'common.loading' | translate }}</p>
+
+          <div class="load-failed" *ngIf="statsFailed && !statsLoading">
+            <span>{{ 'post.statsFailed' | translate }}</span>
+            <button type="button" class="btn-ghost" (click)="loadStats()">{{ 'post.retry' | translate }}</button>
+          </div>
+
+          <ng-container *ngIf="stats && !statsLoading && !statsFailed">
+            <!-- So hai nhóm ngày với nhau: đây là lý do duy nhất để trả tiền
+                 đẩy nổi bật, nên nó phải đứng trước bảng số liệu thô. Nhóm nào
+                 chưa có ngày nào thì cột đó là "—", KHÔNG phải số 0. -->
+            <div class="avg-table">
+              <table>
+                <thead>
+                <tr>
+                  <th></th>
+                  <th>{{ 'post.avgFeatured' | translate }}</th>
+                  <th>{{ 'post.avgNormal' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <th scope="row">{{ 'post.statDays' | translate }}</th>
+                  <td>{{ stats.featuredAverage?.days ?? '—' }}</td>
+                  <td>{{ stats.normalAverage?.days ?? '—' }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{{ 'post.statImpressions' | translate }}</th>
+                  <td>{{ avg(stats.featuredAverage?.featuredImpressions) }}</td>
+                  <td>{{ avg(stats.normalAverage?.featuredImpressions) }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{{ 'post.statViews' | translate }}</th>
+                  <td>{{ avg(stats.featuredAverage?.detailViews) }}</td>
+                  <td>{{ avg(stats.normalAverage?.detailViews) }}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{{ 'post.statApplications' | translate }}</th>
+                  <td>{{ avg(stats.featuredAverage?.applications) }}</td>
+                  <td>{{ avg(stats.normalAverage?.applications) }}</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="hint">{{ 'post.avgHint' | translate }}</p>
+            </div>
+
+            <p class="muted" *ngIf="!recentDays.length">{{ 'post.noStats' | translate }}</p>
+
+            <div class="day-table" *ngIf="recentDays.length">
+              <table>
+                <thead>
+                <tr>
+                  <th>{{ 'post.statDate' | translate }}</th>
+                  <th>{{ 'post.statImpressions' | translate }}</th>
+                  <th>{{ 'post.statViews' | translate }}</th>
+                  <th>{{ 'post.statApplications' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let day of recentDays" [class.was-featured]="day.featured">
+                  <td class="nowrap">
+                    {{ dateText(day.date) }}
+                    <span class="day-star" *ngIf="day.featured" [attr.title]="'post.featured' | translate">★</span>
+                  </td>
+                  <td>{{ day.featuredImpressions ?? 0 }}</td>
+                  <td>{{ day.detailViews ?? 0 }}</td>
+                  <td>{{ day.applications ?? 0 }}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </ng-container>
+        </ng-container>
       </section>
 
       <!-- ---------- Mô tả ---------- -->
@@ -212,3 +324,8 @@
     </div>
   </div>
 </div>
+
+<!-- Hết hạn mức của gói. Dùng chung với màn đặt lịch phỏng vấn — xem
+     Components/Share/quota-dialog. -->
+<app-quota-dialog [quota]="quota" [work]="{action: quotaWork, postId: postId || undefined}"
+                  (closed)="quota = null"></app-quota-dialog>

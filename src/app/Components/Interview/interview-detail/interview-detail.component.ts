@@ -46,6 +46,9 @@ import {ServerClock} from '../../../Services/serverClock';
 import {ToastService} from '../../../Services/toastService';
 import {TokenService} from '../../../Services/tokenService';
 import {roomUrl} from '../../../Services/videoRoom';
+import {QuotaExceeded} from '../../../Models/payment';
+import {quotaFrom} from '../../../Services/apiError';
+import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {InterviewFormComponent} from '../interview-form/interview-form.component';
 
@@ -62,7 +65,7 @@ type JoinState = 'none' | 'early' | 'open' | 'closed';
   selector: 'app-interview-detail',
   standalone: true,
   imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule,
-    MenuComponent, InterviewFormComponent],
+    MenuComponent, InterviewFormComponent, QuotaDialogComponent],
   templateUrl: './interview-detail.component.html',
   styleUrl: './interview-detail.component.scss'
 })
@@ -102,6 +105,9 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
   /** Giờ ứng viên đề xuất cũng trùng buổi khác. */
   acceptConflict: boolean = false;
 
+  /** Khác null là hộp "hết phút phỏng vấn" đang mở. */
+  quota: QuotaExceeded | null = null;
+
   /* ---------- Đánh giá ---------- */
 
   feedbackOpen: boolean = false;
@@ -124,14 +130,29 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
   tokenService: TokenService = new TokenService();
 
   ngOnInit(): void {
-    const raw = this.route.snapshot.paramMap.get('id');
-    const id = Number(raw);
-    if (!raw || !Number.isInteger(id) || id <= 0) {
-      this.router.navigate(['/interviews']);
-      return;
-    }
-    this.interviewId = id;
-    this.load();
+    // Một route, nhiều bản ghi: /interviews/1 sang /interviews/2 dùng LẠI đúng
+    // thành phần này, ngOnInit không chạy lần nữa. Đọc ảnh chụp một lần thì
+    // bấm cái thứ hai là đường dẫn đổi mà màn hình đứng yên — bảng thông báo
+    // bày nhiều mục cùng loại nên bấm liên tiếp là chuyện thường.
+    // Dòng tham số phát ngay giá trị hiện tại nên kiêm luôn lần nạp đầu.
+    this.route.paramMap.subscribe(params => {
+      const raw = params.get('id');
+      const id = Number(raw);
+      if (!raw || !Number.isInteger(id) || id <= 0) {
+        // Đường dẫn bịa tay. Không gọi API với mã rác, về danh sách luôn.
+        this.router.navigate(['/interviews']);
+        return;
+      }
+      if (id === this.interviewId) {
+        return;
+      }
+      const first = !this.interviewId;
+      this.interviewId = id;
+      this.load();
+      if (!first) {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -429,6 +450,14 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
           this.formConflict = true;
           return;
         }
+        // Dời buổi trực tuyến sang giờ khác hoặc kéo dài thêm cũng tiêu phút
+        // của gói. Đóng hộp sửa lịch trước rồi mới mở hộp hết hạn mức.
+        const quota = quotaFrom(error);
+        if (quota) {
+          this.formOpen = false;
+          this.quota = quota;
+          return;
+        }
         this.toast.error(error.error?.message ?? this.translate.instant('ivDetail.saveFailed'));
       }
     });
@@ -479,6 +508,11 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
         this.busy = false;
         if (this.isConflict(error)) {
           this.acceptConflict = true;
+          return;
+        }
+        const quota = quotaFrom(error);
+        if (quota) {
+          this.quota = quota;
           return;
         }
         this.toast.error(error.error?.message ?? this.translate.instant('ivDetail.saveFailed'));

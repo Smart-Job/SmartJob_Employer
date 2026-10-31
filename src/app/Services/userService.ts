@@ -65,6 +65,20 @@ export class UserService {
       }));
   }
 
+  /**
+   * Báo backend thu hồi phiên hiện tại. Phải gọi KHI TOKEN CÒN TRONG MÁY: xoá
+   * trước rồi gọi thì lệnh đi không kèm token, backend trả 401 và phiên vẫn
+   * sống ở phía nó.
+   *
+   * Lệnh này không tự xoá gì ở máy — nơi gọi quyết định, vì dọn phiên phải xảy
+   * ra kể cả khi lệnh hỏng.
+   */
+  logout(): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'auth/logout';
+    this.idToken = this.tokenService.getToken();
+    return this.http.post<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+  }
+
   register(fullName: string, email: string, password: string, confirmPassword: string): Observable<ResponseBackend> {
     this.apiUrl = API_URL + 'auth/employer/register';
     const registerData = {

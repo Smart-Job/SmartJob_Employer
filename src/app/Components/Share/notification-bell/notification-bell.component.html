@@ -1,0 +1,68 @@
+<div class="nb" [class.is-collapsed]="collapsed" #box>
+
+  <button type="button" class="nb-button" [class.open]="open"
+          [attr.aria-expanded]="open"
+          [attr.title]="collapsed ? ('notif.title' | translate) : null"
+          [attr.aria-label]="hub.unreadCount()
+            ? ('notif.openUnread' | translate: {count: hub.unreadCount()})
+            : ('notif.open' | translate)"
+          (click)="toggle()">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 2.6a4.6 4.6 0 0 0-4.6 4.6c0 3.3-1.2 4.4-1.2 4.4h11.6s-1.2-1.1-1.2-4.4A4.6 4.6 0 0 0 10 2.6Z"/>
+      <path d="M8.3 15a1.9 1.9 0 0 0 3.4 0"/>
+    </svg>
+
+    <!-- Nhãn chữ phải có để nút không thành một viên thuốc rỗng khi cột mở;
+         thu gọn cột thì nó ẩn đi, đúng như nút đăng xuất bên cạnh. -->
+    <span class="nb-label">{{ 'notif.title' | translate }}</span>
+
+    <!-- Huy hiệu là con số, không phải một chấm: "bạn có thông báo" thì ai
+         cũng đoán được, "bạn có bảy thông báo chưa đọc" mới đáng mở ra xem. -->
+    <span class="nb-badge" *ngIf="hub.unreadCount()">{{ badge }}</span>
+  </button>
+
+  <div class="nb-panel" *ngIf="open" role="group" [attr.aria-label]="'notif.title' | translate">
+
+    <div class="nb-head">
+      <b>{{ 'notif.title' | translate }}</b>
+      <button type="button" class="nb-link" *ngIf="hub.unreadCount()" (click)="hub.readAll()">
+        {{ 'notif.readAll' | translate }}
+      </button>
+    </div>
+
+    <p class="nb-note" *ngIf="hub.loading() && !hub.items().length">{{ 'common.loading' | translate }}</p>
+
+    <p class="nb-note" *ngIf="!hub.loading() && !hub.items().length">{{ 'notif.empty' | translate }}</p>
+
+    <ul class="nb-list" *ngIf="hub.items().length">
+      <li *ngFor="let row of hub.items()">
+
+        <!-- Cả hàng bấm được chứ không chỉ tiêu đề: đích bấm to hơn thì tay
+             không phải ngắm. -->
+        <button type="button" class="nb-row" [class.is-new]="!row.read" (click)="pick(row)">
+          <span class="nb-dot" *ngIf="!row.read" aria-hidden="true"></span>
+
+          <span class="nb-text">
+            <b class="nb-title">{{ row.title }}</b>
+            <span class="nb-body">{{ row.content }}</span>
+            <span class="nb-time">{{ timeText(row.createdAt) }}</span>
+          </span>
+        </button>
+
+        <button type="button" class="nb-drop" (click)="drop($event, row)"
+                [attr.aria-label]="'notif.remove' | translate">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" aria-hidden="true">
+            <path d="m4.5 4.5 7 7m0-7-7 7"/>
+          </svg>
+        </button>
+      </li>
+    </ul>
+
+    <button type="button" class="nb-more" *ngIf="hub.items().length && !hub.done()"
+            [disabled]="hub.loading()" (click)="hub.more()">
+      {{ (hub.loading() ? 'common.loading' : 'notif.more') | translate }}
+    </button>
+  </div>
+</div>

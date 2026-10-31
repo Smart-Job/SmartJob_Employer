@@ -7,13 +7,16 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {CreatePostRequest} from '../../../DTO/Request/createPostRequest';
 import {Lookup, Province, Ward} from '../../../Models/lookup';
+import {QuotaExceeded} from '../../../Models/payment';
 import {PostStatus, PostSummary, SalaryMode, SalaryTarget} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
+import {quotaFrom} from '../../../Services/apiError';
 import {LookupService} from '../../../Services/lookupService';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 
 /**
  * Một biểu mẫu, hai chế độ:
@@ -34,7 +37,7 @@ import {MenuComponent} from '../../Share/menu/menu.component';
   selector: 'app-create-post',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, HttpClientModule, CommonModule, TranslateModule,
-    MenuComponent, DatePickerComponent],
+    MenuComponent, DatePickerComponent, QuotaDialogComponent],
   templateUrl: './create-post.component.html',
   styleUrl: './create-post.component.scss'
 })
@@ -127,6 +130,9 @@ export class CreatePostComponent implements OnInit {
 
   loadingWards: boolean = false;
   saving: boolean = false;
+
+  /** Khác null là hộp "hết lượt đăng tin" đang mở. */
+  quota: QuotaExceeded | null = null;
 
   constructor(private http: HttpClient,
               private route: ActivatedRoute,
@@ -360,6 +366,14 @@ export class CreatePostComponent implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
+        // Lưu tin ở trạng thái ACTIVE tiêu một lượt đăng của gói. Hết lượt thì
+        // TIN KHÔNG ĐƯỢC TẠO — nên đừng rời biểu mẫu, người dùng còn cả bài
+        // vừa gõ ở đây; mua gói xong quay lại là chuyện của returnContext.
+        const quota = quotaFrom(error);
+        if (quota) {
+          this.quota = quota;
+          return;
+        }
         this.toast.error(error.error?.message ?? this.translate.instant('post.saveFailed'));
       }
     });

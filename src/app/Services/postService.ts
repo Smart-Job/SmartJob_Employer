@@ -71,6 +71,11 @@ export class PostService {
    * Đây là cách "hạ" một bài mà vẫn giữ nguyên dữ liệu: đặt CLOSED thì bài
    * không còn hiển thị với người tìm việc nhưng vẫn nằm trong danh sách và
    * bật lại ACTIVE được. Khác hẳn deletePost() — cái đó xoá hẳn.
+   *
+   * CÓ THỂ TỐN MỘT LƯỢT ĐĂNG TIN khi bật sang ACTIVE: tốn nếu `paidUntil` của
+   * tin đã qua (hoặc tin chưa từng đăng), miễn phí nếu còn ở tương lai (đóng
+   * rồi mở lại trong thời hạn hiển thị). Hết lượt thì trả 400
+   * SUBSCRIPTION_QUOTA_EXCEEDED và tin KHÔNG đổi trạng thái.
    */
   updateStatus(postId: number, status: PostStatus): Observable<ResponseBackend> {
     this.apiUrl = API_URL + 'employer/posts/' + postId + '/status';
@@ -90,5 +95,31 @@ export class PostService {
     this.apiUrl = API_URL + 'employer/posts/' + postId;
     this.idToken = this.tokenService.getToken();
     return this.http.delete<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Đẩy tin lên nổi bật. Không có thân. Trả về `PostFeatureResult`.
+   *
+   * Tốn một lượt nổi bật của chu kỳ. Tin được nổi bật `featuredDays` ngày
+   * (mặc định 7), NỐI TIẾP nếu đang nổi bật, và không bao giờ vượt quá
+   * `paidUntil` — nên tin còn ít ngày hiển thị hơn số ngày nổi bật sẽ bị từ
+   * chối (FEATURED_EXCEEDS_PUBLICATION), không phải cắt ngắn.
+   */
+  featurePost(postId: number): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId + '/feature';
+    this.idToken = this.tokenService.getToken();
+    return this.http.post<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Hiệu quả tin theo ngày. Trả về `PostStats`.
+   *
+   * Tách sẵn trung bình ngày nổi bật và ngày thường để so được hai bên; nhóm
+   * nào chưa có ngày nào thì trung bình của nhóm đó là null, KHÔNG phải 0.
+   */
+  getStats(postId: number): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId + '/stats';
+    this.idToken = this.tokenService.getToken();
+    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
   }
 }

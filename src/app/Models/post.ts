@@ -99,6 +99,24 @@ export interface PostSummary {
   lastModifiedAt?: string;
 
   status?: PostStatus;
+
+  /* ---------- Gói dịch vụ (thêm 31/10/2026) ---------- */
+
+  /**
+   * Hết THỜI HẠN HIỂN THỊ của lần đăng hiện tại — 15/30/60 ngày tuỳ gói lúc
+   * đăng. Khác `expireDate` (hạn nhận hồ sơ, do người đăng chọn) và
+   * `expireDate` không được vượt quá nó.
+   *
+   * Quyết định việc mở lại tin có tốn lượt hay không: còn ở tương lai thì mở
+   * lại miễn phí, đã qua thì tốn một lượt đăng tin.
+   */
+  paidUntil?: string;
+  /** Gói của công ty LÚC ĐĂNG, không phải gói hiện tại. Tin cũ có thể trống. */
+  planCode?: string;
+  listingPriority?: number;
+
+  featured?: boolean;
+  featuredUntil?: string;
 }
 
 /**
