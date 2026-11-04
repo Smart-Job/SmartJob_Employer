@@ -64,6 +64,30 @@
       </ul>
     </nav>
 
+    <!-- Gói đang dùng. Đặt ở chân menu vì nó là thứ người ta cần BIẾT chứ
+         không phải thứ cần làm: nó có mặt trên mọi màn, không đòi ai bấm, và
+         chỉ dẫn sang trang gói khi người dùng muốn xem kỹ. -->
+    <a class="plan-chip" *ngIf="isLoggedIn() && plan" routerLink="/subscription"
+       [attr.title]="('menu.planTitle' | translate) + ': ' + (plan!.planName || plan!.planCode)">
+      <span class="plan-chip-mark" aria-hidden="true">{{ (plan!.planName || plan!.planCode || '?').charAt(0) }}</span>
+
+      <span class="plan-chip-text action-label">
+        <span class="plan-chip-label">{{ 'menu.planTitle' | translate }}</span>
+        <b class="plan-chip-name">
+          {{ plan!.planName || plan!.planCode }}
+          <span class="plan-chip-badge" *ngIf="plan!.badgeLabel">{{ plan!.badgeLabel }}</span>
+        </b>
+        <!-- Hạn mức đăng tin là con số người ta hỏi nhiều nhất; hai hạn mức
+             kia để dành cho trang gói. -->
+        <span class="plan-chip-quota" *ngIf="postsLeft !== null">
+          {{ 'menu.planPosts' | translate: {n: postsLeft} }}
+        </span>
+        <span class="plan-chip-quota" *ngIf="postsLeft === null">
+          {{ 'menu.planUnlimited' | translate }}
+        </span>
+      </span>
+    </a>
+
     <!-- Chỉ còn việc ra/vào tài khoản. Đăng tin đã chuyển thành một mục menu
          bình thường, không cần nút riêng nữa. -->
     <div class="header-actions">

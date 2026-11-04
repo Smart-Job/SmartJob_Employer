@@ -81,6 +81,12 @@
             <button type="button" class="title-link" (click)="goToDetail(post)">
               {{ post.title }}
             </button>
+            <!-- Nhãn nổi bật đứng cạnh tiêu đề chứ không ở cột trạng thái: cột
+                 ấy đã có nhãn trạng thái bấm được, thêm một nhãn nữa vào đó là
+                 hai thứ khác loại chen nhau trong một ô hẹp. -->
+            <span class="badge badge--featured" *ngIf="isFeatured(post)">
+              {{ 'post.featured' | translate }}
+            </span>
             <!-- Tên vị trí nằm trong object lookup đi kèm; thiếu thì đành hiện mã. -->
             <span class="post-sub" *ngIf="post.jobPosition?.name || post.jobPositionCode">
               {{ post.jobPosition?.name || post.jobPositionCode }}

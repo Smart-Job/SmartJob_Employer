@@ -322,9 +322,38 @@ export class PostListComponent implements OnInit {
    */
   private readPage(data: any): void {
     const page = (data ?? {}) as Partial<PageResult<PostSummary>>;
-    this.posts = Array.isArray(page.content) ? page.content : [];
+    this.posts = this.featuredFirst(Array.isArray(page.content) ? page.content : []);
     this.totalPages = page.totalPages ?? 0;
     this.totalElements = page.totalElements ?? 0;
     this.page = page.number ?? 0;
+  }
+
+  /**
+   * Tin đang nổi bật THẬT: cờ bật và hạn nổi bật chưa qua.
+   *
+   * Backend có thể trả `featured: true` kèm `featuredUntil` đã ở quá khứ, nên
+   * đọc mỗi cái cờ là gắn nhãn cho một tin đã hết nổi bật. Cùng cách màn chi
+   * tiết tin đang làm.
+   */
+  isFeatured(post: PostSummary): boolean {
+    if (!post.featured) {
+      return false;
+    }
+    if (!post.featuredUntil) {
+      return true;
+    }
+    const until = Date.parse(post.featuredUntil);
+    return isNaN(until) || until > Date.now();
+  }
+
+  /**
+   * Đưa tin nổi bật lên đầu TRANG ĐANG XEM, giữ nguyên thứ tự trong từng nhóm.
+   *
+   * Chỉ xếp trong một trang: tin nổi bật nằm ở trang sau thì không cú sắp xếp
+   * phía trình duyệt nào kéo về được. Muốn đúng tuyệt đối thì backend phải xếp.
+   */
+  private featuredFirst(list: PostSummary[]): PostSummary[] {
+    const hot = list.filter(post => this.isFeatured(post));
+    return hot.length ? [...hot, ...list.filter(post => !this.isFeatured(post))] : list;
   }
 }

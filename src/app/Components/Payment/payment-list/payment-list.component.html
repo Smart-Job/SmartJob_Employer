@@ -81,10 +81,14 @@
             </span>
           </td>
           <td class="acts">
-            <button type="button" class="btn-ghost small" *ngIf="canPay(order)"
-                    (click)="payNow(order)">{{ 'payList.payNow' | translate }}</button>
-            <button type="button" class="btn-ghost small" *ngIf="canCancel(order)"
-                    (click)="askCancel(order)">{{ 'payList.cancel' | translate }}</button>
+            <!-- Nút nằm trong thẻ bọc chứ không flex thẳng trên <td>: cho <td>
+                 một display khác table-cell là nó rời khỏi lưới cột của bảng. -->
+            <div class="act-row">
+              <button type="button" class="btn-ghost small" *ngIf="canPay(order)"
+                      (click)="payNow(order)">{{ 'payList.payNow' | translate }}</button>
+              <button type="button" class="btn-ghost small" *ngIf="canCancel(order)"
+                      (click)="askCancel(order)">{{ 'payList.cancel' | translate }}</button>
+            </div>
           </td>
         </tr>
         </tbody>

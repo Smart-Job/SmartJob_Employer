@@ -184,13 +184,21 @@
 // width 1% + nowrap: cột co lại vừa đúng mấy cái nút. Để nó tự giãn thì hai
 // nút bị đẩy ra sát mép phải, cách nhãn trạng thái gần nửa bề ngang bảng, nhìn
 // như chúng thuộc về một dòng khác.
+//
+// TUYỆT ĐỐI không đặt display: flex lên chính <td>. Ô mang display khác
+// table-cell thì rời khỏi mô hình hộp của bảng: trình duyệt sinh một ô vô danh
+// bọc quanh, cột cuối của thead lệch khỏi cột cuối của tbody, width: 1% mất
+// nghĩa và mép bo tròn bên phải ngắn hơn phần còn lại của dải. Flex ở thẻ con.
 .po-table td.acts {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.act-row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  width: 1%;
-  white-space: nowrap;
 }
 
 .btn-ghost.small {

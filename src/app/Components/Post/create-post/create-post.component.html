@@ -251,17 +251,6 @@
           <input type="text" id="detailAddress" name="detailAddress" maxlength="255"
                  [(ngModel)]="detailAddress" placeholder="123 Nguyễn Trãi"/>
         </div>
-
-        <div class="field field--full">
-          <label for="latitude">{{ 'post.coordinates' | translate }}</label>
-          <div class="pair">
-            <input type="number" step="any" id="latitude" name="latitude"
-                   [(ngModel)]="latitude" placeholder="{{ 'post.latitude' | translate }}"/>
-            <input type="number" step="any" id="longitude" name="longitude"
-                   [(ngModel)]="longitude" placeholder="{{ 'post.longitude' | translate }}"/>
-          </div>
-          <p class="hint">{{ 'post.coordinatesHint' | translate }}</p>
-        </div>
       </div>
     </section>
 

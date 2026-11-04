@@ -20,6 +20,13 @@
   border-radius: 999px;
 }
 
+// Nhãn "Nổi bật" đứng cạnh nhãn trạng thái. Tím, không trùng với bốn màu
+// trạng thái bài đăng: đây là một chiều khác hẳn, không phải trạng thái thứ năm.
+.badge--featured {
+  color: #5B21B6;
+  background-color: #EDE9FE;
+}
+
 // Bốn trạng thái, bốn sắc khác hẳn nhau để liếc là phân biệt được:
 // nháp xám, đang đăng xanh lá, đã đóng xanh dương nhạt, hết hạn hổ phách.
 .badge--DRAFT {

@@ -101,6 +101,10 @@ export class UpdateCompanyInfoComponent implements OnInit {
   detailAddress: string = '';
   provinceCode: number | null = null;
   wardCode: number | null = null;
+  // Biểu mẫu KHÔNG còn ô nhập toạ độ, nhưng hai trường này phải ở lại:
+  // chúng nhận giá trị máy chủ trả về rồi gửi lại nguyên vẹn. Bỏ đi là mỗi
+  // lần lưu gửi null, tức xoá sạch toạ độ đã có — mà app ứng viên dùng toạ
+  // độ để dựng link chỉ đường tới buổi phỏng vấn.
   longitude: number | null = null;
   latitude: number | null = null;
 

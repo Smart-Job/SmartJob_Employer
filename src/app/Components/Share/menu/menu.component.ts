@@ -1,10 +1,13 @@
 import {CommonModule} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
 import {Component, OnDestroy, OnInit} from '@angular/core';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 import {Menu} from '../../../Models/menu';
+import {ResponseBackend} from '../../../Models/response';
+import {SubscriptionOverview} from '../../../Models/subscription';
 import {NotificationHub} from '../../../Services/notificationHub';
+import {SubscriptionService} from '../../../Services/subscriptionService';
 import {TokenService} from '../../../Services/tokenService';
 import {UserService} from '../../../Services/userService';
 import {LanguageSwitcherComponent} from '../language-switcher/language-switcher.component';
@@ -21,8 +24,8 @@ import {NotificationBellComponent} from '../notification-bell/notification-bell.
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, TranslateModule, LanguageSwitcherComponent, MascotComponent,
-    NotificationBellComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, LanguageSwitcherComponent,
+    MascotComponent, NotificationBellComponent],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss'
 })
@@ -126,8 +129,48 @@ export class MenuComponent implements OnInit, OnDestroy {
   /** Đang thoát ra: chặn bấm lần hai trong lúc chờ backend thu hồi phiên. */
   loggingOut: boolean = false;
 
+  subscriptionService: SubscriptionService = new SubscriptionService(this.http);
+
+  /**
+   * Gói doanh nghiệp đang dùng. null khi chưa tải xong, chưa đăng nhập, hoặc
+   * lệnh gọi hỏng — và lúc đó chân menu KHÔNG hiện gì. Thanh menu phải dựng
+   * được kể cả khi khu gói chết; đây là thông tin phụ, không phải thứ chặn
+   * đường đi của người dùng.
+   */
+  plan: SubscriptionOverview | null = null;
+
   ngOnInit(): void {
     this.applyWidth();
+    this.loadPlan();
+  }
+
+  /**
+   * Lấy gói hiện tại. Nuốt lỗi có chủ ý: hỏng thì chân menu trống, không hiện
+   * thông báo đỏ — người dùng đang đi tới một màn khác, không hỏi về gói.
+   */
+  private loadPlan(): void {
+    if (!this.isLoggedIn()) {
+      return;
+    }
+    this.subscriptionService.getOverview().subscribe({
+      next: (response: ResponseBackend) => {
+        this.plan = response.success && response.data
+          ? response.data as SubscriptionOverview
+          : null;
+      },
+      error: () => {
+        this.plan = null;
+      }
+    });
+  }
+
+  /** Số lượt đăng còn lại, hoặc null khi gói không giới hạn. */
+  get postsLeft(): number | null {
+    const quota = this.plan?.posts;
+    if (!quota || quota.limit == null) {
+      return null;
+    }
+    return quota.remaining ?? 0;
   }
 
   ngOnDestroy(): void {

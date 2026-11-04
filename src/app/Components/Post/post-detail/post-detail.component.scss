@@ -315,13 +315,6 @@
   white-space: nowrap;
 }
 
-// Nhãn "Nổi bật" cạnh nhãn trạng thái. Tím, không trùng với bốn màu trạng thái
-// bài đăng: đây là một chiều khác hẳn, không phải trạng thái thứ năm.
-.badge--featured {
-  color: #5B21B6;
-  background-color: #EDE9FE;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stats-toggle svg {
     transition: none;
