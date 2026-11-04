@@ -419,7 +419,8 @@
       "SUBMITTED": "Ứng viên nộp hồ sơ",
       "STATUS_CHANGED": "Chuyển sang {{status}}",
       "RESUME_CHANGED": "Ứng viên đổi CV",
-      "WITHDRAWN": "Ứng viên rút hồ sơ"
+      "WITHDRAWN": "Ứng viên rút hồ sơ",
+      "OFFER_SENT": "Đã gửi đề nghị làm việc"
     },
     "noHistory": "Chưa có mốc nào.",
     "moveTo": {
@@ -486,7 +487,39 @@
     "noInterview": "Chưa đặt buổi phỏng vấn nào.",
     "openInterview": "Xem buổi gần nhất",
     "schedule": "Đặt lịch phỏng vấn",
-    "scheduleFailed": "Không đặt được lịch phỏng vấn"
+    "scheduleFailed": "Không đặt được lịch phỏng vấn",
+    "offer": {
+      "title": "Đề nghị làm việc",
+      "send": "Gửi đề nghị",
+      "resend": "Sửa / gửi lại đề nghị",
+      "sendTitle": "Gửi đề nghị làm việc",
+      "editTitle": "Sửa đề nghị làm việc",
+      "formBody": "Nội dung dưới đây sẽ hiện trong hồ sơ của {{name}} và gửi kèm thư điện tử.",
+      "position": "Vị trí",
+      "salary": "Lương",
+      "salaryLabel": "Lương (VND / tháng)",
+      "salaryHint": "Lương gộp một tháng, nhập số nguyên. Ví dụ 20000000.",
+      "startDate": "Ngày bắt đầu",
+      "expiresAt": "Hạn trả lời",
+      "expiresHint": "Phải sau thời điểm hiện tại và không muộn hơn hết ngày bắt đầu.",
+      "note": "Ghi chú",
+      "notePlaceholder": "Thử việc, phúc lợi, điều cần ứng viên chuẩn bị...",
+      "sentAt": "Đã gửi lúc",
+      "respondedAt": "Ứng viên trả lời lúc",
+      "missing": "Đơn đã ở bước đề nghị nhưng chưa có nội dung. Ứng viên chỉ thấy tên trạng thái — hãy gửi nội dung đề nghị.",
+      "expiredHint": "Đề nghị đã hết hạn trả lời. Ứng viên không chấp nhận được nữa; gửi lại với hạn mới.",
+      "pickNewDeadline": "Đề nghị đã hết hạn, hãy chọn hạn trả lời mới.",
+      "blockedOpen": "Còn một buổi phỏng vấn đang mở. Hoàn thành và đánh giá buổi đó trước khi gửi đề nghị.",
+      "blockedNoPass": "Cần một buổi phỏng vấn đã hoàn thành và được đánh giá Đạt mới gửi được đề nghị.",
+      "failed": "Không gửi được đề nghị làm việc",
+      "state": {
+        "SENT": "Đang chờ ứng viên trả lời",
+        "EXPIRED": "Hết hạn trả lời",
+        "ACCEPTED": "Ứng viên đã chấp nhận",
+        "DECLINED": "Ứng viên đã từ chối",
+        "CANCELLED": "Đã hủy"
+      }
+    }
   },
   "ivList": {
     "pageTitle": "Lịch phỏng vấn",

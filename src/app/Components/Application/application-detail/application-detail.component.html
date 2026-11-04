@@ -81,6 +81,70 @@
         </div>
       </section>
 
+      <!-- ---------- Đề nghị làm việc ---------- -->
+      <!-- Tách khỏi dãy chuyển trạng thái: gửi đề nghị KHÔNG phải một lần đổi
+           trạng thái, nó gửi đi một tờ nội dung (vị trí, lương, ngày bắt đầu,
+           hạn trả lời) mà ứng viên đọc rồi nhận hoặc từ chối. Đơn sang HIRED
+           là việc của ứng viên, không còn nút nào ở đây làm được. -->
+      <section class="card offer-card" *ngIf="offer || app.canSendOffer || offerMissing || offerBlockedWhy">
+        <header class="card-head">
+          <h2>{{ 'appDetail.offer.title' | translate }}</h2>
+        </header>
+
+        <!-- Đơn đã sang OFFER mà chưa có nội dung: ứng viên đang nhìn một cái
+             tên trạng thái trống rỗng. Nói thẳng ra, đừng để nó im lặng. -->
+        <p class="offer-warn" *ngIf="offerMissing">{{ 'appDetail.offer.missing' | translate }}</p>
+
+        <dl class="info-grid" *ngIf="offer as sent">
+          <div class="info">
+            <dt>{{ 'appDetail.offer.position' | translate }}</dt>
+            <dd>{{ sent.position }}</dd>
+          </div>
+          <div class="info">
+            <dt>{{ 'appDetail.offer.salary' | translate }}</dt>
+            <dd>{{ moneyText(sent.salary) }}</dd>
+          </div>
+          <div class="info">
+            <dt>{{ 'appDetail.offer.startDate' | translate }}</dt>
+            <dd>{{ dayText(sent.startDate) }}</dd>
+          </div>
+          <div class="info">
+            <dt>{{ 'appDetail.offer.expiresAt' | translate }}</dt>
+            <dd>{{ timeText(sent.expiresAt) }}</dd>
+          </div>
+          <div class="info" *ngIf="sent.sentAt">
+            <dt>{{ 'appDetail.offer.sentAt' | translate }}</dt>
+            <dd>{{ timeText(sent.sentAt) }}</dd>
+          </div>
+          <div class="info" *ngIf="sent.respondedAt">
+            <dt>{{ 'appDetail.offer.respondedAt' | translate }}</dt>
+            <dd>{{ timeText(sent.respondedAt) }}</dd>
+          </div>
+        </dl>
+
+        <p class="long-text" *ngIf="offer?.note">{{ offer?.note }}</p>
+
+        <!-- Trạng thái của chính lời đề nghị, khác trạng thái của đơn: đơn vẫn
+             OFFER trong lúc đề nghị đã hết hạn chờ. -->
+        <p class="offer-state" *ngIf="offer as sent">
+          <span class="badge" [ngClass]="'offer-status--' + (sent.expired && sent.status === 'SENT' ? 'EXPIRED' : sent.status)">
+            {{ (sent.expired && sent.status === 'SENT'
+                 ? 'appDetail.offer.state.EXPIRED'
+                 : 'appDetail.offer.state.' + sent.status) | translate }}
+          </span>
+          <span *ngIf="sent.status === 'DECLINED' && sent.declineReason">{{ sent.declineReason }}</span>
+        </p>
+
+        <p class="hint" *ngIf="offer?.expired && offerPending">{{ 'appDetail.offer.expiredHint' | translate }}</p>
+        <p class="hint" *ngIf="offerBlockedWhy">{{ offerBlockedWhy }}</p>
+
+        <div class="action-row" *ngIf="app.canSendOffer">
+          <button type="button" class="btn-primary" [disabled]="offerSaving" (click)="openOffer()">
+            {{ (offer ? 'appDetail.offer.resend' : 'appDetail.offer.send') | translate }}
+          </button>
+        </div>
+      </section>
+
       <!-- ---------- Phỏng vấn ---------- -->
       <!-- Tách khỏi dãy chuyển trạng thái ở trên: đặt lịch phỏng vấn KHÔNG đổi
            trạng thái đơn, nó tạo ra một buổi hẹn. Để chung một hàng thì trông
@@ -361,6 +425,69 @@
       <button type="button" class="btn-danger" [disabled]="noteBusy === 'remove'"
               (click)="confirmRemoveNote()">
         {{ (noteBusy === 'remove' ? 'appDetail.saving' : 'appDetail.noteRemove') | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- Hộp gửi lời đề nghị làm việc ---------- -->
+<!-- Một lệnh PUT làm cả hai việc: chuyển đơn sang OFFER và ghi nội dung đề
+     nghị. Vì vậy không có bước "đổi trạng thái" riêng trước đó. -->
+<div class="confirm-backdrop" *ngIf="offerOpen" (click)="closeOffer()">
+  <div class="confirm offer-form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <h2>{{ (offer ? 'appDetail.offer.editTitle' : 'appDetail.offer.sendTitle') | translate }}</h2>
+    <p>{{ 'appDetail.offer.formBody' | translate: {name: app?.fullName} }}</p>
+
+    <!-- Hạn cũ đã trôi qua: biểu mẫu mở ra với hạn mới gợi ý, nhưng phải nói ra
+         vì sao con số trong ô khác thứ người dùng đã gửi lần trước. -->
+    <p class="offer-warn" *ngIf="offer?.expired">{{ 'appDetail.offer.pickNewDeadline' | translate }}</p>
+
+    <div class="field">
+      <label for="offerPosition">{{ 'appDetail.offer.position' | translate }}</label>
+      <input id="offerPosition" name="offerPosition" type="text" [attr.maxlength]="offerPositionMax"
+             [(ngModel)]="offerPosition" [disabled]="offerSaving"/>
+    </div>
+
+    <div class="field">
+      <label for="offerSalary">{{ 'appDetail.offer.salaryLabel' | translate }}</label>
+      <input id="offerSalary" name="offerSalary" type="number" min="1" step="1000"
+             inputmode="numeric" [(ngModel)]="offerSalary" [disabled]="offerSaving"/>
+      <p class="hint">{{ 'appDetail.offer.salaryHint' | translate }}</p>
+    </div>
+
+    <div class="field">
+      <label for="offerStart">{{ 'appDetail.offer.startDate' | translate }}</label>
+      <input id="offerStart" name="offerStart" type="date" [min]="offerStartMin"
+             [(ngModel)]="offerStartDate" [disabled]="offerSaving"
+             (ngModelChange)="onOfferStartChange()"/>
+    </div>
+
+    <div class="field">
+      <label for="offerExpires">{{ 'appDetail.offer.expiresAt' | translate }}</label>
+      <input id="offerExpires" name="offerExpires" type="datetime-local"
+             [min]="offerExpiresMin" [max]="offerExpiresMax"
+             [(ngModel)]="offerExpiresAt" [disabled]="offerSaving"/>
+      <p class="hint">{{ 'appDetail.offer.expiresHint' | translate }}</p>
+    </div>
+
+    <div class="field">
+      <label for="offerNote">{{ 'appDetail.offer.note' | translate }}</label>
+      <textarea id="offerNote" name="offerNote" rows="3" [attr.maxlength]="offerNoteMax"
+                [(ngModel)]="offerNote" [disabled]="offerSaving"
+                placeholder="{{ 'appDetail.offer.notePlaceholder' | translate }}"></textarea>
+      <p class="hint" *ngIf="offerNoteLeft !== null">
+        {{ 'appDetail.noteLeft' | translate: {left: offerNoteLeft} }}
+      </p>
+    </div>
+
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" [disabled]="offerSaving" (click)="closeOffer()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button type="button" class="btn-primary" [disabled]="offerSaving || !canSubmitOffer"
+              (click)="submitOffer()">
+        {{ (offerSaving ? 'appDetail.saving'
+             : (offer ? 'appDetail.offer.resend' : 'appDetail.offer.send')) | translate }}
       </button>
     </div>
   </div>

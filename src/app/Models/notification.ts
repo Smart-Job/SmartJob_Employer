@@ -10,8 +10,11 @@
 export type NotificationTargetType = 'APPLICATION' | 'INTERVIEW' | 'SUBSCRIPTION' | 'POST';
 
 /**
- * Cả hệ thống có hai mươi loại; một ứng dụng chỉ nhận phần của mình, nhưng hợp
- * đồng của API là cả danh sách nên giữ nguyên ở đây.
+ * Cả hệ thống có hai mươi ba loại; một ứng dụng chỉ nhận phần của mình, nhưng
+ * hợp đồng của API là cả danh sách nên giữ nguyên ở đây.
+ *
+ * Ba loại OFFER_* đều có targetType = APPLICATION và targetId là mã đơn, nên
+ * bảng điều hướng theo targetType đã lo được chúng mà không cần thêm gì.
  */
 export type NotificationType =
   | 'APPLICATION_SUBMITTED'
@@ -28,6 +31,9 @@ export type NotificationType =
   | 'INTERVIEW_DECLINED'
   | 'INTERVIEW_RESCHEDULE_REQUESTED'
   | 'INTERVIEW_REMINDER'
+  | 'OFFER_SENT'
+  | 'OFFER_ACCEPTED'
+  | 'OFFER_DECLINED'
   | 'SUBSCRIPTION_ACTIVATED'
   | 'SUBSCRIPTION_EXPIRING'
   | 'SUBSCRIPTION_EXPIRED'

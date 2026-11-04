@@ -419,7 +419,8 @@
       "SUBMITTED": "Candidate applied",
       "STATUS_CHANGED": "Moved to {{status}}",
       "RESUME_CHANGED": "Candidate changed their CV",
-      "WITHDRAWN": "Candidate withdrew"
+      "WITHDRAWN": "Candidate withdrew",
+      "OFFER_SENT": "Job offer sent"
     },
     "noHistory": "Nothing here yet.",
     "moveTo": {
@@ -486,7 +487,39 @@
     "noInterview": "No interview scheduled yet.",
     "openInterview": "Open the latest one",
     "schedule": "Schedule interview",
-    "scheduleFailed": "Could not schedule the interview"
+    "scheduleFailed": "Could not schedule the interview",
+    "offer": {
+      "title": "Job offer",
+      "send": "Send offer",
+      "resend": "Edit / resend offer",
+      "sendTitle": "Send a job offer",
+      "editTitle": "Edit the job offer",
+      "formBody": "The details below appear in {{name}}’s application and are sent by email.",
+      "position": "Position",
+      "salary": "Salary",
+      "salaryLabel": "Salary (VND / month)",
+      "salaryHint": "Gross monthly salary, whole number. For example 20000000.",
+      "startDate": "Start date",
+      "expiresAt": "Reply deadline",
+      "expiresHint": "Must be later than now and no later than the end of the start date.",
+      "note": "Note",
+      "notePlaceholder": "Probation, benefits, what the candidate should prepare...",
+      "sentAt": "Sent at",
+      "respondedAt": "Candidate replied at",
+      "missing": "This application is at the offer step but has no offer details yet. The candidate only sees the status — send the offer details.",
+      "expiredHint": "The reply deadline has passed. The candidate can no longer accept; resend with a new deadline.",
+      "pickNewDeadline": "This offer has expired, pick a new reply deadline.",
+      "blockedOpen": "An interview is still open. Complete and rate it before sending an offer.",
+      "blockedNoPass": "You need a completed interview rated Pass before you can send an offer.",
+      "failed": "Could not send the job offer",
+      "state": {
+        "SENT": "Waiting for the candidate",
+        "EXPIRED": "Reply deadline passed",
+        "ACCEPTED": "Candidate accepted",
+        "DECLINED": "Candidate declined",
+        "CANCELLED": "Cancelled"
+      }
+    }
   },
   "ivList": {
     "pageTitle": "Interviews",

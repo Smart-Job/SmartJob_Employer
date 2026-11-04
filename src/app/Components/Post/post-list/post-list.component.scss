@@ -74,12 +74,18 @@
 
 // Thẻ bọc đã có viền và bo góc nên bảng bỏ padding của thẻ, tự trải sát mép.
 .post-table {
-  padding: 0;
+  // Chua 10px moi ben: dai hang co vien khep kin, ap sat mep the boc thi vien
+  // dai va vien the nam canh nhau thanh mot vach doi chay doc ca danh sach.
+  padding: 0 10px;
   overflow-x: auto;
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    // separate chu khong phai collapse: collapse han hai hang vao nhau nen
+    // khong the chen khoang trong giua chung. border-spacing chi tach theo
+    // CHIEU DOC (0 ngang) — cot van thang hang, dai dau bang van lien mach.
+    border-collapse: separate;
+    border-spacing: 0 6px;
   }
 
   th,
@@ -87,7 +93,43 @@
     padding: 14px 18px;
     text-align: left;
     vertical-align: middle;
-    border-bottom: 1px solid $line;
+  }
+
+  // Moi hang la mot DAI BO GOC roi, khong phai mot vach ke trong mot khoi lien.
+  // Van la dang hang — cot thang hang, mat do khong doi — nhung duong ke $line
+  // gio khep lai quanh hang thay vi chi nam duoi no.
+  //
+  // Vien phai dat tren tung <td> chu khong tren <tr>: o che do separate, <tr>
+  // khong co hop rieng de ve vien quanh.
+
+  // Dai dau bang cung bo goc nhu cac dai duoi no: khi ca luoi la nhung dai bo
+  // goc thi mot thanh dau goc vuong doc ra nhu con sot lai tu ban cu.
+  thead th:first-child {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+  }
+
+  thead th:last-child {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+  }
+
+  tbody td {
+    border-top: 1px solid $rule;
+    border-bottom: 1px solid $rule;
+  }
+
+  // Bo goc chi o hai o dau va cuoi hang — hai dau cua dai.
+  tbody td:first-child {
+    border-left: 1px solid $rule;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+  }
+
+  tbody td:last-child {
+    border-right: 1px solid $rule;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
   }
 
   th {
@@ -103,12 +145,14 @@
     font-size: 14px;
   }
 
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-
   tbody tr:hover {
     background-color: $tint;
+  }
+
+  // Vien dai dam len theo, khong chi doi nen: hai app kia cung lam the, va mot
+  // dai co vien thi vien phai tham gia vao phan hoi cua chinh no.
+  tbody tr:hover td {
+    border-color: $line-hover;
   }
 
   .num {

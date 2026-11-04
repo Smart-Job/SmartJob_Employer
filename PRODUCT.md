@@ -46,6 +46,16 @@ tên hiện chưa tương ứng với cơ chế nào có thật trong backend.
   ngang: `REJECTED` (nhà tuyển dụng từ chối) và `WITHDRAWN` (ứng viên tự rút).
   Backend trả `allowedNextStatuses` cho từng đơn — **dùng nó, đừng tự dựng bảng
   chuyển trạng thái ở FE**.
+- **`HIRED` không còn là việc của nhà tuyển dụng** (cập nhật 01/11/2026). Đơn chỉ
+  sang `HIRED` khi ứng viên **chấp nhận lời đề nghị làm việc**; gọi
+  `PATCH .../status` với `HIRED` luôn trả 400.
+- **Gửi đề nghị làm việc là một lệnh riêng**, `PUT employer/applications/{id}/offer`:
+  nó vừa chuyển đơn sang `OFFER` vừa ghi nội dung (vị trí, lương, ngày bắt
+  đầu, hạn trả lời). Đổi trạng thái trần sang `OFFER` vẫn chạy nhưng ứng viên
+  chỉ thấy cái tên trạng thái, nên FE không dùng đường đó nữa.
+- **Điều kiện gửi đề nghị nằm ở phía phỏng vấn**: không còn buổi đang mở, và
+  buổi `COMPLETED` gần nhất được đánh giá `PASS`. Màn hình không suy ra được
+  điều đó — đọc cờ `canSendOffer` của backend.
 - **Khoá lạc quan bằng `version`.** Mọi lệnh ghi lên một đơn phải gửi kèm số bản
   đọc được gần nhất. Gửi sai thì backend từ chối thay vì ghi đè, nên lỗi ghi
   nào cũng phải đọc lại đơn trước khi cho bấm lại.

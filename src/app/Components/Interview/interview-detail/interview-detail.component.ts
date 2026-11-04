@@ -698,6 +698,18 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
             status: this.translate.instant('appList.status.' + saved.applicationStatus)
           }));
         }
+
+        // Đánh giá Đạt với bước sau là OFFER chỉ ĐẨY ĐƠN sang bước đề nghị, nó
+        // KHÔNG tạo nội dung đề nghị nào. Dừng ở đây thì ứng viên nhận một thông báo
+        // rỗng: trạng thái đổi mà không có lương, ngày bắt đầu hay hạn trả lời. Đưa
+        // người dùng sang đúng biểu mẫu gửi đề nghị, mở sẵn bằng ?offer=1.
+        if (saved?.applicationUpdated && saved.applicationStatus === 'OFFER'
+          && this.interview?.applicationId) {
+          this.router.navigate(['/applications', this.interview.applicationId],
+            {queryParams: {offer: 1}});
+          return;
+        }
+
         // Đọc lại cả buổi: bản trả về chỉ là phần đánh giá, không phải cả buổi.
         this.load();
       },

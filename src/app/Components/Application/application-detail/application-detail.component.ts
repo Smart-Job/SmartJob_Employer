@@ -1,8 +1,9 @@
-// Chi tiết một hồ sơ ứng tuyển — ghép tám API:
+// Chi tiết một hồ sơ ứng tuyển — ghép chín API:
 //   GET    employer/applications/{id}                   đơn, kèm quyền và số bản
 //   GET    employer/applications/{id}/resume            CV đúng như lúc nộp
 //   GET    employer/applications/{id}/histories         dòng thời gian xử lý
 //   PATCH  employer/applications/{id}/status            đổi trạng thái
+//   PUT    employer/applications/{id}/offer             gửi / gửi lại đề nghị
 //   GET    employer/applications/{id}/notes             ghi chú nội bộ
 //   POST   employer/applications/{id}/notes             thêm ghi chú
 //   PUT    employer/applications/{id}/notes/{noteId}    sửa ghi chú
@@ -21,7 +22,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
-import {Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {Component, effect, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -31,6 +32,7 @@ import {
   Application,
   ApplicationHistory,
   ApplicationNote,
+  ApplicationOffer,
   ApplicationStatus,
   STATUS_TRACK
 } from '../../../Models/application';
@@ -40,6 +42,7 @@ import {QuotaExceeded} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
 import {quotaFrom} from '../../../Services/apiError';
 import {ApplicationService} from '../../../Services/applicationService';
+import {NotificationHub} from '../../../Services/notificationHub';
 import {InterviewService} from '../../../Services/interviewService';
 import {LookupService} from '../../../Services/lookupService';
 import {renderResume, ResumeData} from '../../../Services/resumeRenderer';
@@ -70,6 +73,37 @@ const NOTE_WARN = 200;
 
 /** Lệch dưới mức này coi như cùng một lúc, không phải một lần sửa. */
 const SAME_MOMENT = 1000;
+
+/** Độ dài tối đa của vị trí và ghi chú trong lời đề nghị, theo schema backend. */
+const OFFER_POSITION_MAX = 200;
+const OFFER_NOTE_MAX = 2000;
+
+/** Ngày bắt đầu gợi ý: một tháng nữa. Hạn trả lời gợi ý: ba ngày nữa. */
+const OFFER_START_DAYS = 30;
+const OFFER_EXPIRES_DAYS = 3;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Hai chữ số, cho mấy ô ngày giờ của HTML. */
+function pad(value: number): string {
+  return value < 10 ? '0' + value : String(value);
+}
+
+/**
+ * yyyy-MM-dd theo lịch tại MÁY người dùng, không phải theo UTC.
+ *
+ * toISOString() không dùng được ở đây: ở múi giờ Việt Nam (UTC+7) nó trả về
+ * ngày hôm trước suốt bảy tiếng đầu mỗi ngày, nên "hôm nay" của ô chọn ngày sẽ
+ * lệch một ngày và backend từ chối với lỗi ngày bắt đầu ở quá khứ.
+ */
+function dayValue(time: Date): string {
+  return time.getFullYear() + '-' + pad(time.getMonth() + 1) + '-' + pad(time.getDate());
+}
+
+/** yyyy-MM-ddTHH:mm, đúng dạng mà <input type="datetime-local"> nhận. */
+function momentValue(time: Date): string {
+  return dayValue(time) + 'T' + pad(time.getHours()) + ':' + pad(time.getMinutes());
+}
 
 /** Đổi mốc thời gian sang số để so sánh; đọc không ra thì coi như xa xưa nhất. */
 function stamp(value?: string): number {
@@ -162,6 +196,23 @@ export class ApplicationDetailComponent implements OnInit {
    */
   noteBusy: 'add' | 'edit' | 'remove' | null = null;
 
+  /* ---------- Đề nghị làm việc ---------- */
+
+  readonly offerPositionMax: number = OFFER_POSITION_MAX;
+  readonly offerNoteMax: number = OFFER_NOTE_MAX;
+
+  /** true là biểu mẫu gửi đề nghị đang mở. */
+  offerOpen: boolean = false;
+  offerSaving: boolean = false;
+
+  offerPosition: string = '';
+  /** Giữ dạng chuỗi: ô số trống trả về '' chứ không phải 0, và 0 là lương hợp lệ về kiểu. */
+  offerSalary: string = '';
+  offerStartDate: string = '';
+  /** yyyy-MM-ddTHH:mm giờ máy người dùng; đổi sang ISO lúc gửi. */
+  offerExpiresAt: string = '';
+  offerNote: string = '';
+
   /* ---------- Đặt lịch phỏng vấn ---------- */
 
   scheduleOpen: boolean = false;
@@ -177,14 +228,41 @@ export class ApplicationDetailComponent implements OnInit {
               private router: Router,
               private sanitizer: DomSanitizer,
               private translate: TranslateService,
-              private toast: ToastService) {
+              private toast: ToastService,
+              private hub: NotificationHub) {
+    // Ứng viên chấp nhận hay từ chối đề nghị ở phía họ, không qua màn này: nếu
+    // không nghe dòng realtime thì nhà tuyển dụng ngồi trước một trang nói
+    // "đang chờ trả lời" trong lúc câu trả lời đã có từ lâu. Thông báo nào trỏ
+    // đúng đơn đang mở thì đọc lại đơn và lịch sử.
+    effect(() => {
+      const fresh = this.hub.incoming();
+      if (!fresh || this.applicationId === null) {
+        return;
+      }
+      if (fresh.targetType !== 'APPLICATION' || fresh.targetId !== this.applicationId) {
+        return;
+      }
+      if (!fresh.type.startsWith('OFFER_') && !fresh.type.startsWith('APPLICATION_')) {
+        return;
+      }
+      this.load();
+      this.loadHistories();
+    });
   }
 
   applicationService: ApplicationService = new ApplicationService(this.http);
   lookupService: LookupService = new LookupService(this.http);
   interviewService: InterviewService = new InterviewService(this.http);
 
+  /**
+   * Vừa tới từ màn đánh giá phỏng vấn với ?offer=1: mở luôn biểu mẫu gửi đề
+   * nghị khi đơn đã đọc xong. Đọc một lần rồi tắt — không để F5 mở lại mãi.
+   */
+  private wantOffer: boolean = false;
+
   ngOnInit(): void {
+    this.wantOffer = this.route.snapshot.queryParamMap.get('offer') === '1';
+
     // Một route, nhiều bản ghi: /applications/1 sang /applications/2 dùng LẠI đúng
     // thành phần này, ngOnInit không chạy lần nữa. Đọc ảnh chụp một lần thì
     // bấm cái thứ hai là đường dẫn đổi mà màn hình đứng yên — bảng thông báo
@@ -231,6 +309,7 @@ export class ApplicationDetailComponent implements OnInit {
   onEscape(): void {
     this.cancelStatus();
     this.cancelRemove();
+    this.closeOffer();
   }
 
   /* ---------- Bốn lệnh gọi ---------- */
@@ -248,6 +327,7 @@ export class ApplicationDetailComponent implements OnInit {
         if (response.success && response.data) {
           this.app = response.data as Application;
           this.scheduleFit();
+          this.openOfferIfAsked();
         } else {
           this.failed = true;
           this.toast.error(response.message);
@@ -334,9 +414,20 @@ export class ApplicationDetailComponent implements OnInit {
   /**
    * Những trạng thái chuyển tới được. ĐỌC TỪ BACKEND, không tự dựng bảng ở FE:
    * luật còn phụ thuộc tin đã tuyển đủ người hay chưa, thứ màn hình không suy ra được.
+   *
+   * Lọc đi hai mã, dù backend có trả về hay không:
+   *
+   *   HIRED — nay chỉ ứng viên chấp nhận đề nghị mới đưa đơn sang đó được, gọi
+   *   PATCH .../status với nó luôn trả 400. Một nút chắc chắn lỗi thì tệ hơn là
+   *   không có nút.
+   *
+   *   OFFER — chuyển trạng thái trần được nhưng ứng viên chỉ thấy cái tên trạng
+   *   thái, không có lương, ngày bắt đầu hay hạn trả lời. Việc đó có đường
+   *   riêng: thẻ "Đề nghị làm việc" ngay bên dưới, gọi PUT .../offer.
    */
   get nextStatuses(): ApplicationStatus[] {
-    return this.app?.allowedNextStatuses ?? [];
+    return (this.app?.allowedNextStatuses ?? [])
+      .filter(status => status !== 'HIRED' && status !== 'OFFER');
   }
 
   pickStatus(status: ApplicationStatus): void {
@@ -634,6 +725,251 @@ export class ApplicationDetailComponent implements OnInit {
 
   get editNoteLeft(): number | null {
     return this.noteLeft(this.editNote);
+  }
+
+  /* ---------- Đề nghị làm việc ---------- */
+
+  /** Nội dung đề nghị đã gửi, hoặc null khi chưa gửi lần nào. */
+  get offer(): ApplicationOffer | null {
+    return this.app?.offer ?? null;
+  }
+
+  /**
+   * Đơn đã sang OFFER mà chưa có nội dung đề nghị.
+   *
+   * Xảy ra khi đánh giá phỏng vấn với nextStep = OFFER: backend đẩy đơn đi
+   * trước, nội dung tới sau. Ứng viên đang nhìn một trạng thái trống rỗng, nên
+   * màn này phải nhắc.
+   */
+  get offerMissing(): boolean {
+    return this.app?.status === 'OFFER' && !this.offer;
+  }
+
+  /** Đề nghị đang chờ ứng viên trả lời (kể cả khi đã quá hạn). */
+  get offerPending(): boolean {
+    return this.offer?.status === 'SENT';
+  }
+
+  /**
+   * Vì sao chưa gửi được đề nghị. Chỉ nói khi đơn đang ở vòng phỏng vấn —
+   * những trạng thái khác thì thẻ đề nghị không hiện, không có gì phải giải thích.
+   *
+   * Backend không trả lý do, nhưng hai trường hợp phân biệt được: còn một buổi
+   * đang mở thì interviewSummary.openInterviewId khác null.
+   */
+  get offerBlockedWhy(): string {
+    if (this.app?.status !== 'INTERVIEW' || this.app?.canSendOffer) {
+      return '';
+    }
+    return this.translate.instant(this.app?.interviewSummary?.openInterviewId
+      ? 'appDetail.offer.blockedOpen'
+      : 'appDetail.offer.blockedNoPass');
+  }
+
+  private openOfferIfAsked(): void {
+    if (!this.wantOffer) {
+      return;
+    }
+    this.wantOffer = false;
+    if (this.app?.canSendOffer) {
+      this.openOffer();
+    }
+  }
+
+  /**
+   * Mở biểu mẫu gửi đề nghị.
+   *
+   * Đã có đề nghị chờ trả lời thì điền lại đúng nội dung cũ — đây là màn "sửa /
+   * gửi lại", người dùng chỉ muốn đổi một con số chứ không muốn gõ lại cả tờ.
+   * Chưa có thì gợi ý: vị trí lấy tên tin, ngày bắt đầu một tháng nữa, hạn trả
+   * lời ba ngày nữa.
+   *
+   * Hạn cũ đã trôi qua thì KHÔNG điền lại nó: điền lại một mốc quá khứ rồi để
+   * backend trả 400 là bắt người dùng tự đoán ra điều mình đã biết.
+   */
+  openOffer(): void {
+    if (this.offerSaving) {
+      return;
+    }
+    const now = new Date();
+    const current = this.offer;
+
+    this.offerPosition = current?.position ?? this.app?.postTitle ?? '';
+    this.offerSalary = current?.salary != null ? String(current.salary) : '';
+    this.offerNote = current?.note ?? '';
+
+    this.offerStartDate = current?.startDate && current.startDate >= dayValue(now)
+      ? current.startDate
+      : dayValue(new Date(now.getTime() + OFFER_START_DAYS * DAY_MS));
+
+    const keepOld = current?.expiresAt && !current.expired
+      ? momentValue(new Date(current.expiresAt))
+      : '';
+    this.offerExpiresAt = keepOld
+      || this.clampExpires(momentValue(new Date(now.getTime() + OFFER_EXPIRES_DAYS * DAY_MS)));
+
+    this.offerOpen = true;
+  }
+
+  closeOffer(): void {
+    if (!this.offerSaving) {
+      this.offerOpen = false;
+    }
+  }
+
+  /** Hôm nay, làm `min` cho ô ngày bắt đầu. */
+  get offerStartMin(): string {
+    return dayValue(new Date());
+  }
+
+  /** Bây giờ, làm `min` cho ô hạn trả lời. */
+  get offerExpiresMin(): string {
+    return momentValue(new Date());
+  }
+
+  /**
+   * Cuối ngày bắt đầu, làm `max` cho ô hạn trả lời: backend không nhận hạn trả
+   * lời muộn hơn 23:59 ngày bắt đầu. Chưa chọn ngày bắt đầu thì chưa có trần.
+   */
+  get offerExpiresMax(): string {
+    return this.offerStartDate ? this.offerStartDate + 'T23:59' : '';
+  }
+
+  /** Kéo hạn trả lời về trong trần, dùng khi đổi ngày bắt đầu sang sớm hơn. */
+  private clampExpires(value: string): string {
+    const max = this.offerExpiresMax;
+    return max && value > max ? max : value;
+  }
+
+  /**
+   * Đổi ngày bắt đầu sang sớm hơn hạn trả lời thì hạn đó thành không hợp lệ.
+   * Kéo nó theo thay vì để người dùng bấm gửi rồi đọc một lỗi 400.
+   */
+  onOfferStartChange(): void {
+    if (this.offerExpiresAt) {
+      this.offerExpiresAt = this.clampExpires(this.offerExpiresAt);
+    }
+  }
+
+  /** Lương đã gõ, đổi sang số nguyên; không đọc ra số dương thì trả 0. */
+  private get offerSalaryNumber(): number {
+    const value = Number(this.offerSalary.replace(/[^0-9]/g, ''));
+    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+  }
+
+  /**
+   * Đủ điều kiện bấm gửi hay chưa.
+   *
+   * Kiểm cả ở đây dù ô nhập đã có min/max: trình duyệt cũ bỏ qua chúng, và dán
+   * một chuỗi vào ô ngày thì không phải lúc nào cũng bị chặn.
+   *
+   * So sánh chuỗi được vì cả hai dạng (yyyy-MM-dd và yyyy-MM-ddTHH:mm) đều xếp
+   * theo thứ tự chữ đúng bằng thứ tự thời gian.
+   */
+  get canSubmitOffer(): boolean {
+    if (!this.offerPosition.trim() || !this.offerSalaryNumber) {
+      return false;
+    }
+    if (!this.offerStartDate || this.offerStartDate < this.offerStartMin) {
+      return false;
+    }
+    if (!this.offerExpiresAt || this.offerExpiresAt <= this.offerExpiresMin) {
+      return false;
+    }
+    return this.offerExpiresAt <= this.offerExpiresMax;
+  }
+
+  /** Số ký tự còn lại của ghi chú, chỉ hiện khi đã tới gần vạch. */
+  get offerNoteLeft(): number | null {
+    const left = OFFER_NOTE_MAX - this.offerNote.length;
+    return left <= NOTE_WARN ? left : null;
+  }
+
+  /**
+   * Gửi hoặc gửi lại đề nghị.
+   *
+   * `version` là số bản của ĐƠN, không phải của offer — gửi sai thì backend trả
+   * 409 chứ không ghi đè. Bản trả về là đơn chi tiết đã cập nhật, dùng luôn.
+   *
+   * expiresAt gửi đi ở dạng ISO: ô datetime-local cho ra giờ máy người dùng,
+   * new Date() đọc nó theo đúng múi giờ đó rồi toISOString() đổi sang UTC.
+   */
+  submitOffer(): void {
+    const row = this.app;
+    if (!row || this.offerSaving || this.applicationId === null || !this.canSubmitOffer) {
+      return;
+    }
+    if (row.version == null) {
+      this.toast.error(this.translate.instant('appDetail.staleVersion'));
+      this.offerOpen = false;
+      this.load();
+      return;
+    }
+    this.offerSaving = true;
+
+    this.applicationService.sendOffer(this.applicationId, {
+      position: this.offerPosition.trim(),
+      salary: this.offerSalaryNumber,
+      startDate: this.offerStartDate,
+      expiresAt: new Date(this.offerExpiresAt).toISOString(),
+      note: this.offerNote.trim(),
+      version: row.version
+    }).subscribe({
+      next: (response: ResponseBackend) => {
+        this.offerSaving = false;
+        if (!response.success) {
+          this.toast.error(response.message);
+          return;
+        }
+        this.offerOpen = false;
+        this.toast.success(response.message);
+        if (response.data) {
+          this.app = response.data as Application;
+        } else {
+          this.load();
+        }
+        // Vừa thêm một hoặc hai mốc (OFFER_SENT, và STATUS_CHANGED nếu đơn
+        // đang ở vòng phỏng vấn). CV không đổi nên để nguyên.
+        this.loadHistories();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.offerSaving = false;
+        // Giữ biểu mẫu mở: lỗi hay gặp là ngày tháng không hợp lệ, đóng đi thì
+        // mất cả tờ vừa điền. Đơn vẫn đọc lại để số bản không bị cũ.
+        this.toast.error(error.error?.message ?? this.translate.instant('appDetail.offer.failed'));
+        this.load();
+        this.loadHistories();
+      }
+    });
+  }
+
+  /** Lương đã định dạng, ví dụ 20.000.000 d. */
+  moneyText(value?: number): string {
+    if (value == null) {
+      return '';
+    }
+    return value.toLocaleString(this.locale()) + ' ₫';
+  }
+
+  /**
+   * Ngày không giờ.
+   *
+   * startDate là yyyy-MM-dd trần, KHÔNG có múi giờ: đẩy qua new Date(chuỗi) thì
+   * trình duyệt đọc nó là nửa đêm UTC, và ở múi giờ âm nó lùi một ngày. Tách
+   * tay rồi dựng theo lịch máy nên ngày hiện ra luôn đúng ngày backend gửi.
+   */
+  dayText(value?: string): string {
+    if (!value) {
+      return '';
+    }
+    const parts = value.split('-');
+    if (parts.length !== 3) {
+      return value;
+    }
+    const time = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return isNaN(time.getTime())
+      ? value
+      : time.toLocaleDateString(this.locale(), {day: '2-digit', month: '2-digit', year: 'numeric'});
   }
 
   /* ---------- Đặt lịch phỏng vấn ---------- */

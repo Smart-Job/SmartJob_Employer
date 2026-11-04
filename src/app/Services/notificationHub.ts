@@ -64,6 +64,16 @@ export class NotificationHub {
   /** Dòng realtime đang nối hay không; chỉ để nói thật với người dùng. */
   readonly live = signal<boolean>(false);
 
+  /**
+   * Thông báo vừa tới qua SSE, để màn đang mở tự làm mới thứ nó đang hiện.
+   *
+   * Vì sao không đọc items(): mảng đó còn đổi vì những việc khác (lấy thêm
+   * trang, đánh dấu đã đọc, xoá một mục), nên một màn theo dõi nó sẽ gọi lại
+   * API ở cả những lần chẳng có tin gì mới. Signal này CHỈ đổi khi có event
+   * `notification` thật sự tới.
+   */
+  readonly incoming = signal<NotificationItem | null>(null);
+
   private source: EventSource | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private tries: number = 0;
@@ -361,6 +371,8 @@ export class NotificationHub {
       // về đúng mục này rồi.
       this.items.update(list => [fresh, ...list.filter(row => row.id !== fresh.id)]);
       this.toast.info(fresh.title, fresh.content ? [fresh.content] : []);
+      // Đặt sau cùng: màn đang mở nghe signal này rồi gọi lại API chi tiết.
+      this.incoming.set(fresh);
     });
   }
 }

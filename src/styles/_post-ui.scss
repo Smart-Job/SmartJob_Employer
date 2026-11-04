@@ -126,6 +126,39 @@
   background-color: #F1F5F9;
 }
 
+/* ---------- Trạng thái lời đề nghị làm việc ---------- */
+
+// Bộ thứ ba, tách khỏi .app-status--* và .iv-status--*: trên màn chi tiết hồ sơ
+// cả ba đứng cùng lúc — đơn OFFER, buổi phỏng vấn COMPLETED, đề nghị SENT —
+// nên mỗi bộ phải có sắc riêng, không thì ba viên giống nhau đọc thành một.
+//
+// EXPIRED không phải một giá trị của backend: nó là status = SENT cộng cờ
+// expired. Vẫn cần một sắc riêng vì nó là thứ người dùng phải xử lý ngay.
+.offer-status--SENT {
+  color: #1E3A8A;
+  background-color: #DBEAFE;
+}
+
+.offer-status--EXPIRED {
+  color: #9A3412;
+  background-color: #FFEDD5;
+}
+
+.offer-status--ACCEPTED {
+  color: #166534;
+  background-color: #DCFCE7;
+}
+
+.offer-status--DECLINED {
+  color: #991B1B;
+  background-color: #FEE2E2;
+}
+
+.offer-status--CANCELLED {
+  color: #64748B;
+  background-color: #F1F5F9;
+}
+
 // Hình thức buổi: viên thuốc viền mảnh, cố tình nhạt hơn nhãn trạng thái để
 // không tranh chỗ với nó.
 .iv-type {

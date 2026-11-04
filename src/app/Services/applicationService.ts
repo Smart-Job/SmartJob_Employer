@@ -13,7 +13,7 @@ import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
 import {API_URL} from '../app.config';
-import {ApplicationFilter, UpdateApplicationStatus} from '../Models/application';
+import {ApplicationFilter, SendOffer, UpdateApplicationStatus} from '../Models/application';
 import {ResponseBackend} from '../Models/response';
 import {buildHeaders} from './apiHeader';
 import {TokenService} from './tokenService';
@@ -128,6 +128,42 @@ export class ApplicationService {
     }
 
     return this.http.patch<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+  }
+
+  /* ---------- Đề nghị làm việc ---------- */
+
+  /**
+   * Gửi hoặc gửi lại lời đề nghị làm việc.
+   *
+   * MỘT lệnh làm hai việc: đơn đang INTERVIEW thì nó vừa chuyển đơn sang OFFER
+   * vừa tạo nội dung đề nghị, nên KHÔNG gọi PATCH .../status với OFFER trước —
+   * làm vậy thì ứng viên thấy trạng thái đổi mà không có nội dung nào.
+   *
+   * Đơn đã OFFER và ứng viên chưa trả lời thì lệnh này ghi đè đề nghị cũ: sửa
+   * lương, đổi ngày, hoặc gia hạn khi đề nghị đã hết hạn. Ứng viên nhận lại
+   * thông báo.
+   *
+   * `version` là số bản của ĐƠN. Bản trả về là đơn chi tiết đã cập nhật — lấy
+   * `version` mới từ đó, đừng tự cộng một.
+   *
+   * `note` rỗng thì không gửi trường đó đi, để không ghi một ô trống vào đề nghị.
+   */
+  sendOffer(applicationId: number, request: SendOffer): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/offer';
+    this.idToken = this.tokenService.getToken();
+
+    const body: Record<string, unknown> = {
+      position: request.position,
+      salary: request.salary,
+      startDate: request.startDate,
+      expiresAt: request.expiresAt,
+      version: request.version
+    };
+    if (request.note) {
+      body['note'] = request.note;
+    }
+
+    return this.http.put<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
   }
 
   /* ---------- Ghi chú nội bộ ---------- */

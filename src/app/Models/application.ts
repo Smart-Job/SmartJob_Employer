@@ -27,8 +27,18 @@ export const STATUS_TRACK: ApplicationStatus[] = ['APPLIED', 'REVIEWING', 'INTER
 /** Dải lọc trên thanh tab: năm bước của vạch cộng hai điểm dừng. */
 export const STATUS_TABS: ApplicationStatus[] = [...STATUS_TRACK, 'REJECTED', 'WITHDRAWN'];
 
-/** Việc đã xảy ra với một đơn. */
-export type ApplicationAction = 'SUBMITTED' | 'STATUS_CHANGED' | 'RESUME_CHANGED' | 'WITHDRAWN';
+/**
+ * Việc đã xảy ra với một đơn.
+ *
+ * OFFER_SENT là lúc gửi (hoặc gửi lại) nội dung đề nghị làm việc. Gửi đề nghị
+ * từ một đơn INTERVIEW ghi HAI dòng: STATUS_CHANGED rồi OFFER_SENT.
+ */
+export type ApplicationAction =
+  | 'SUBMITTED'
+  | 'STATUS_CHANGED'
+  | 'RESUME_CHANGED'
+  | 'WITHDRAWN'
+  | 'OFFER_SENT';
 
 /** Ai gây ra việc đó. */
 export type ActorType = 'CANDIDATE' | 'EMPLOYER' | 'SYSTEM';
@@ -42,6 +52,62 @@ export type InterviewStatus =
   | 'CANCELLED'
   | 'COMPLETED'
   | 'NO_SHOW';
+
+/**
+ * Trạng thái một lời đề nghị làm việc.
+ *
+ * CANCELLED là khi đơn rời OFFER trước lúc ứng viên trả lời — nhà tuyển dụng
+ * từ chối đơn, hoặc ứng viên rút hồ sơ.
+ */
+export type OfferStatus = 'SENT' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
+
+/**
+ * Nội dung lời đề nghị làm việc. CHỈ có ở API chi tiết đơn và response của các
+ * lệnh ghi; `employer/applications/search` không trả.
+ */
+export interface ApplicationOffer {
+  id?: number;
+  position?: string;
+  /** VND / tháng (gross). Số thô, FE tự định dạng. */
+  salary?: number;
+  /** yyyy-MM-dd, KHÔNG có giờ và múi giờ. */
+  startDate?: string;
+  note?: string;
+  /** ISO-8601 UTC. Hạn ứng viên phải trả lời. */
+  expiresAt?: string;
+  status?: OfferStatus;
+  /**
+   * true khi status = SENT và đã quá expiresAt. Ứng viên không chấp nhận được
+   * nữa nhưng vẫn từ chối được; muốn cứu thì gửi lại với hạn mới.
+   */
+  expired?: boolean;
+  sentAt?: string;
+  respondedAt?: string;
+  declineReason?: string;
+  /** Số bản của OFFER. Không dùng để gửi lại — lệnh gửi cần version của ĐƠN. */
+  version?: number;
+}
+
+/**
+ * Thân gửi lên PUT employer/applications/{id}/offer.
+ *
+ * `version` là số bản của ĐƠN, không phải của offer: đây là chỗ dễ nhầm nhất
+ * của nhóm lệnh này.
+ */
+export interface SendOffer {
+  /** ≤ 200 ký tự. Gợi ý điền sẵn postTitle. */
+  position: string;
+  /** Số nguyên > 0, VND / tháng. */
+  salary: number;
+  /** yyyy-MM-dd, không trước hôm nay (giờ Việt Nam). */
+  startDate: string;
+  /** ISO-8601, sau bây giờ và không muộn hơn 23:59 ngày startDate. */
+  expiresAt: string;
+  /** ≤ 2000 ký tự. */
+  note?: string;
+  /** Số bản của ĐƠN đọc được gần nhất. */
+  version: number;
+}
 
 /** Công ty gắn với đơn — cùng kiểu với company trong bài đăng. */
 export interface ApplicationCompany {
@@ -145,6 +211,28 @@ export interface Application {
   interviewSummary?: InterviewSummary;
   previousApplications?: Application[];
   histories?: ApplicationHistory[];
+
+  /**
+   * Lời đề nghị làm việc đã gửi. Vắng mặt khi chưa gửi nội dung đề nghị, kể cả
+   * lúc đơn đã sang OFFER qua đánh giá phỏng vấn (nextStep = OFFER đẩy đơn đi
+   * trước, nội dung tới sau) — đó là lúc phải hiện lời nhắc chưa gửi nội dung.
+   *
+   * CHỈ có ở API chi tiết, không có ở danh sách.
+   */
+  offer?: ApplicationOffer;
+
+  /**
+   * Gửi được đề nghị hay không. true khi đơn INTERVIEW đủ điều kiện (buổi
+   * COMPLETED gần nhất được đánh giá Đạt, không còn buổi đang mở), hoặc đơn
+   * OFFER mà ứng viên chưa trả lời — lúc đó là sửa / gửi lại.
+   *
+   * ĐỌC CỜ NÀY, đừng suy từ status: điều kiện nằm ở phía buổi phỏng vấn và màn
+   * hình không nhìn thấy nó.
+   */
+  canSendOffer?: boolean;
+
+  /** Dành cho web ứng viên; phía nhà tuyển dụng backend không trả. */
+  canRespondOffer?: boolean;
 }
 
 /** Thân gửi lên employer/applications/search. Trường nào không lọc thì bỏ đi. */
