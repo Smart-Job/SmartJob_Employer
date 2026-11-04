@@ -35,8 +35,13 @@ services:
     mem_limit: ${EMPLOYER_MEM:-128m}
 
     healthcheck:
+      # 127.0.0.1 chứ KHÔNG phải localhost. Trong container, localhost phân giải
+      # ra cả ::1, mà nginx.conf chỉ khai `listen 80` tức chỉ nghe IPv4 — wget
+      # chọn ::1 trước và ăn "Connection refused", container bị đánh dấu
+      # unhealthy trong khi trang vẫn chạy bình thường.
+      #
       # wget có sẵn trong busybox của nginx:alpine, không phải cài thêm.
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       retries: 3
