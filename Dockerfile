@@ -10,11 +10,26 @@
 # sang thư mục tĩnh đã dựng xong.
 FROM node:20-bookworm-slim AS build
 
-# Trần vùng nhớ của Node, dùng cho cả bước cài lẫn bước dựng. Máy build nhỏ thì
-# hạ xuống 512; nếu bản dựng báo "JavaScript heap out of memory" thì nâng lên
-# 2048. Đổi được từ compose, khỏi sửa tệp này:
-#   docker compose build --build-arg NODE_HEAP_MB=2048
-ARG NODE_HEAP_MB=1024
+# Trần vùng nhớ của Node, dùng cho cả bước cài lẫn bước dựng.
+#
+# 512 chứ không phải mặc định của Node: trần CAO trên máy ít RAM là có hại, vì
+# V8 cứ để vùng nhớ phình tới trần rồi mới dọn rác — mà trước khi tới trần thì
+# nhân hệ điều hành đã giết tiến trình. Hạ trần xuống là V8 dọn sớm và sống.
+#
+# Nếu bản dựng báo "JavaScript heap out of memory" thì nâng lên; đổi từ compose,
+# khỏi sửa tệp này:
+#   docker compose build --build-arg NODE_HEAP_MB=1024
+ARG NODE_HEAP_MB=512
+
+# Bộ dựng Angular 17 mặc định mở 4 luồng thợ, MỖI luồng một vùng nhớ V8 riêng,
+# cộng thêm tiến trình Go của esbuild. Trên máy build 1-2GB thì tổng số đó vượt
+# RAM, Node bị giết, và esbuild ngồi đợi câu trả lời không bao giờ tới rồi đổ
+# lõi (exit 139). Một luồng và biên dịch TypeScript ngay trong tiến trình chính:
+# chậm hơn, nhưng dựng xong.
+#
+# Máy build rộng rãi thì bỏ hai dòng này đi, bản dựng nhanh hơn đáng kể.
+ENV NG_BUILD_MAX_WORKERS=1
+ENV NG_BUILD_PARALLEL_TS=0
 
 WORKDIR /app
 

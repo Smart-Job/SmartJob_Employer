@@ -13,7 +13,7 @@ services:
       args:
         # Trần vùng nhớ của Node lúc dựng. Hạ xuống 512 nếu máy build nhỏ;
         # nâng lên 2048 nếu bản dựng báo hết vùng nhớ.
-        NODE_HEAP_MB: ${NODE_HEAP_MB:-1024}
+        NODE_HEAP_MB: ${NODE_HEAP_MB:-512}
     image: smartjob-employer:latest
     container_name: smartjob-employer
     restart: unless-stopped
