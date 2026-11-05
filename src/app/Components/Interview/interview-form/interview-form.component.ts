@@ -10,7 +10,7 @@
 // nhau, nên việc gọi để bên gọi lo.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
+import {HttpClient} from '@angular/common/http';
 import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -27,7 +27,7 @@ const COMMON_DURATIONS = [30, 45, 60, 90];
 @Component({
   selector: 'app-interview-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './interview-form.component.html',
   styleUrl: './interview-form.component.scss'
 })

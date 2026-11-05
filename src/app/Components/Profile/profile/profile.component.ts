@@ -1,7 +1,7 @@
 // Màn tài khoản: xem hồ sơ đăng nhập và đổi mật khẩu.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -17,7 +17,7 @@ const MIN_PASSWORD = 8;
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })

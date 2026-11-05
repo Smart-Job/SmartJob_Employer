@@ -6,7 +6,7 @@
 // màn hình, nên nó là lối xem mặc định chứ không phải một ô lọc chìm trong dãy.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -31,7 +31,7 @@ type QuickView = 'needsAction' | 'upcoming' | 'all';
 @Component({
   selector: 'app-interview-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
   templateUrl: './interview-list.component.html',
   styleUrl: './interview-list.component.scss'
 })

@@ -24,7 +24,7 @@
 //      thấy đơn nhảy trạng thái mà không hiểu vì sao.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, HostListener, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -64,7 +64,7 @@ type JoinState = 'none' | 'early' | 'open' | 'closed';
 @Component({
   selector: 'app-interview-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule,
+  imports: [CommonModule, FormsModule, TranslateModule,
     MenuComponent, InterviewFormComponent, QuotaDialogComponent],
   templateUrl: './interview-detail.component.html',
   styleUrl: './interview-detail.component.scss'

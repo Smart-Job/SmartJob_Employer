@@ -8,7 +8,7 @@
 // overview chỉ gọi lại khi đổi tin, còn search gọi lại mọi lần.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -35,7 +35,7 @@ const POST_LIMIT = 100;
 @Component({
   selector: 'app-application-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
   templateUrl: './application-list.component.html',
   styleUrl: './application-list.component.scss'
 })

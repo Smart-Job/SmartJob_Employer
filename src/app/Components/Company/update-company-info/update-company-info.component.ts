@@ -21,7 +21,7 @@
 //      đó đã có sẵn từ đầu ở lookups/{type} và addresses/provinces.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -60,7 +60,7 @@ interface CompanyImage {
 @Component({
   selector: 'app-update-company-info',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, CommonModule, TranslateModule,
+  imports: [ReactiveFormsModule, FormsModule, CommonModule, TranslateModule,
     MenuComponent, EndPageComponent],
   templateUrl: './update-company-info.component.html',
   styleUrl: './update-company-info.component.scss'

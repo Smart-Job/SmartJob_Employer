@@ -21,7 +21,7 @@
 // và mọi lệnh hỏng đều đọc lại cả danh sách.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, effect, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
@@ -132,7 +132,7 @@ function wrapSheet(fragment: string): string {
 @Component({
   selector: 'app-application-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule,
+  imports: [CommonModule, FormsModule, TranslateModule,
     MenuComponent, InterviewFormComponent, QuotaDialogComponent],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.scss'

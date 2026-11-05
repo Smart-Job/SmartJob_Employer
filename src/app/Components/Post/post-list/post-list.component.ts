@@ -1,7 +1,7 @@
 // Danh sách bài đăng của tài khoản đang đăng nhập — POST employer/posts/search.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, HostListener, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
@@ -21,7 +21,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-post-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, TranslateModule, MenuComponent,
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent,
     QuotaDialogComponent],
   templateUrl: './post-list.component.html',
   styleUrl: './post-list.component.scss'

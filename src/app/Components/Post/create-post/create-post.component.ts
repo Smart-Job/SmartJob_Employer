@@ -1,5 +1,5 @@
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -36,7 +36,7 @@ import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.compon
 @Component({
   selector: 'app-create-post',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, HttpClientModule, CommonModule, TranslateModule,
+  imports: [ReactiveFormsModule, FormsModule, CommonModule, TranslateModule,
     MenuComponent, DatePickerComponent, QuotaDialogComponent],
   templateUrl: './create-post.component.html',
   styleUrl: './create-post.component.scss'

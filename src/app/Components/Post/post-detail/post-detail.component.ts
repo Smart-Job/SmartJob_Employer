@@ -11,7 +11,7 @@
 // hạn mức. Bắt nó ở một chỗ (onQuota) rồi mở hộp thoại dùng chung.
 
 import {CommonModule} from '@angular/common';
-import {HttpClient, HttpClientModule, HttpErrorResponse} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, HostListener, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -29,7 +29,7 @@ import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.compon
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, HttpClientModule, TranslateModule, MenuComponent, QuotaDialogComponent],
+  imports: [CommonModule, TranslateModule, MenuComponent, QuotaDialogComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
