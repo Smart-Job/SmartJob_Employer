@@ -44,6 +44,17 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN NODE_OPTIONS="--max-old-space-size=${NODE_HEAP_MB}" npm install
 
+# Soát rằng esbuild CHẠY ĐƯỢC, không chỉ là có mặt.
+#
+# `npm install` bị giết giữa chừng — chuyện thường gặp trên máy build ít
+# RAM — vẫn để lại một layer mà Docker nhớ như đã thành công, bên trong là
+# tệp nhị phân esbuild cụt. Mọi lần dựng sau dùng lại layer ấy, và `ng build`
+# chết bằng SIGSEGV ngay giây đầu, không một dòng thông báo nào.
+#
+# Đặt ở đây thì hỏng lộ ra đúng chỗ và đúng tên, lại nằm CÙNG layer với lệnh
+# cài nên bản cài dở không bao giờ được nhớ thành bản tốt.
+RUN ./node_modules/.bin/esbuild --version
+
 COPY . .
 
 # Thay URL backend bằng một chỗ giữ chỗ, để lúc chạy container mới điền vào.
