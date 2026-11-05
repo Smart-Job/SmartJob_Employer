@@ -21,6 +21,21 @@ import {NotificationBellComponent} from '../notification-bell/notification-bell.
  *
  * Menu fix cứng tại đây, không gọi API nữa.
  */
+/**
+ * Gói đang dùng, nhớ tạm ở mức MODULE (không phải mức component): mỗi màn dựng
+ * một thanh menu mới, nhớ trong component thì chẳng nhớ được gì.
+ *
+ * 60 giây là đủ để một phiên bấm qua lại không gọi lại lần nào, mà mua gói
+ * xong thì chỉ chậm nhất một phút là thấy — và trang gói vẫn luôn đọc số mới.
+ */
+let planCache: {plan: SubscriptionOverview | null; at: number} | null = null;
+const PLAN_CACHE_MS = 60_000;
+
+/** Mua gói xong thì bỏ bản nhớ, để chip đổi ngay chứ không đợi hết hạn nhớ. */
+export function clearPlanCache(): void {
+  planCache = null;
+}
+
 @Component({
   selector: 'app-menu',
   standalone: true,
@@ -149,14 +164,24 @@ export class MenuComponent implements OnInit, OnDestroy {
    * thông báo đỏ — người dùng đang đi tới một màn khác, không hỏi về gói.
    */
   private loadPlan(): void {
-    if (!this.isLoggedIn()) {
+    if (!this.loggedIn) {
       return;
     }
+
+    // Mỗi màn dựng một thanh menu mới, nên không nhớ tạm thì CHUYỂN MÀN NÀO
+    // cũng là một lệnh gọi nữa. Máy chủ yếu thì đó là khoản phí vô ích: tên
+    // gói và hạn mức không đổi giữa hai lần bấm.
+    if (planCache && Date.now() - planCache.at < PLAN_CACHE_MS) {
+      this.plan = planCache.plan;
+      return;
+    }
+
     this.subscriptionService.getOverview().subscribe({
       next: (response: ResponseBackend) => {
         this.plan = response.success && response.data
           ? response.data as SubscriptionOverview
           : null;
+        planCache = {plan: this.plan, at: Date.now()};
       },
       error: () => {
         this.plan = null;
@@ -193,8 +218,22 @@ export class MenuComponent implements OnInit, OnDestroy {
       '--sidebar-w', this.collapsed ? 'var(--sidebar-collapsed)' : 'var(--sidebar-expanded)');
   }
 
-  isLoggedIn() {
-    return this.tokenService.isLoggedIn();
+  /**
+   * Đã đăng nhập hay chưa — tính MỘT LẦN, không hỏi lại mỗi vòng vẽ.
+   *
+   * Hỏi lại thì mỗi lần là một lượt đọc localStorage, một JSON.parse cho đối
+   * tượng người dùng và tới hai lượt giải mã JWT. Template hỏi vài lần, thanh
+   * menu nằm trên mọi màn, và Angular chạy lại biểu thức template ở mỗi vòng
+   * change detection — cộng lại thành một khoản phí thường trực cho một câu
+   * trả lời không đổi.
+   *
+   * Thanh menu được dựng lại ở mỗi lần chuyển màn nên giá trị luôn kịp thời;
+   * lúc đăng xuất thì tự tay hạ xuống false.
+   */
+  loggedIn: boolean = this.tokenService.isLoggedIn();
+
+  isLoggedIn(): boolean {
+    return this.loggedIn;
   }
 
   onClickMenu(item: Menu) {
@@ -244,6 +283,9 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   private finishLogOut(): void {
     this.tokenService.clearToken();
+    this.loggedIn = false;
+    // Người khác đăng nhập trên cùng máy không được thấy gói của người trước.
+    clearPlanCache();
     // Hub là singleton providedIn: 'root' nên nó SỐNG QUA lần chuyển trang này:
     // không tự bảo nó thôi thì kết nối realtime và hộp thư của người vừa thoát
     // còn nguyên cho người kế tiếp.

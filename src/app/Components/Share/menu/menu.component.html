@@ -67,7 +67,7 @@
     <!-- Gói đang dùng. Đặt ở chân menu vì nó là thứ người ta cần BIẾT chứ
          không phải thứ cần làm: nó có mặt trên mọi màn, không đòi ai bấm, và
          chỉ dẫn sang trang gói khi người dùng muốn xem kỹ. -->
-    <a class="plan-chip" *ngIf="isLoggedIn() && plan" routerLink="/subscription"
+    <a class="plan-chip" *ngIf="loggedIn && plan" routerLink="/subscription"
        [attr.title]="('menu.planTitle' | translate) + ': ' + (plan!.planName || plan!.planCode)">
       <span class="plan-chip-mark" aria-hidden="true">{{ (plan!.planName || plan!.planCode || '?').charAt(0) }}</span>
 
@@ -91,7 +91,7 @@
     <!-- Chỉ còn việc ra/vào tài khoản. Đăng tin đã chuyển thành một mục menu
          bình thường, không cần nút riêng nữa. -->
     <div class="header-actions">
-      <a *ngIf="!isLoggedIn()" href="/login" class="header-login">
+      <a *ngIf="!loggedIn" href="/login" class="header-login">
         <!-- Phải có icon: thu gọn cột là nhãn bị ẩn, không có icon thì nút
              thành một viên thuốc rỗng. -->
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -103,9 +103,9 @@
       </a>
 
       <!-- Chuông chỉ có khi đã đăng nhập: hộp thư là của một người cụ thể. -->
-      <app-notification-bell *ngIf="isLoggedIn()" [collapsed]="collapsed"></app-notification-bell>
+      <app-notification-bell *ngIf="loggedIn" [collapsed]="collapsed"></app-notification-bell>
 
-      <button *ngIf="isLoggedIn()" type="button" class="header-logout" [disabled]="loggingOut"
+      <button *ngIf="loggedIn" type="button" class="header-logout" [disabled]="loggingOut"
               (click)="onLogOut()">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

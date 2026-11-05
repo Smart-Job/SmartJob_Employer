@@ -5,7 +5,7 @@ import {provideRouter} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 
 import {TokenService} from '../../../Services/tokenService';
-import {MenuComponent} from './menu.component';
+import {clearPlanCache, MenuComponent} from './menu.component';
 
 describe('MenuComponent', () => {
   let component: MenuComponent;
@@ -44,6 +44,9 @@ describe('MenuComponent — chip gói ở chân menu', () => {
   };
 
   function build(loggedIn: boolean): void {
+    // Bản nhớ gói sống ở mức MODULE nên nó đi xuyên qua các bài kiểm: không
+    // dọn thì bài sau thấy sẵn dữ liệu và không còn lệnh gọi nào để trả lời.
+    clearPlanCache();
     spyOn(TokenService.prototype, 'isLoggedIn').and.returnValue(loggedIn);
 
     TestBed.configureTestingModule({
@@ -95,6 +98,18 @@ describe('MenuComponent — chip gói ở chân menu', () => {
 
     expect(host.querySelector('.plan-chip')).toBeNull();
     expect(host.querySelectorAll('nav a, nav button').length).toBeGreaterThan(0);
+  });
+
+  it('chuyển màn lần nữa KHÔNG gọi lại API gói — máy chủ yếu, đừng hỏi lại', () => {
+    build(true);
+    overviewCall()!.flush({success: true, statusCode: 200, message: '', data: OVERVIEW});
+
+    // Mỗi màn dựng một thanh menu mới. Đây là lần dựng thứ hai.
+    const second = TestBed.createComponent(MenuComponent);
+    second.detectChanges();
+
+    expect(overviewCall()).withContext('gọi lại lần nữa').toBeNull();
+    expect(second.componentInstance.plan?.planName).toBe('Siêu VIP');
   });
 
   it('chưa đăng nhập: không gọi API gói, không hiện chip', () => {
