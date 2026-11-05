@@ -450,8 +450,14 @@
 
     <div class="field">
       <label for="offerSalary">{{ 'appDetail.offer.salaryLabel' | translate }}</label>
-      <input id="offerSalary" name="offerSalary" type="number" min="1" step="1000"
-             inputmode="numeric" [(ngModel)]="offerSalary" [disabled]="offerSaving"/>
+      <!-- type="text", KHÔNG phải "number": với type="number" Angular gắn
+           NumberValueAccessor và ghi một SỐ vào ngModel, trong khi offerSalary
+           khai là chuỗi — getter lọc chữ số gọi .replace() trên một số là ném
+           lỗi, change detection dừng giữa chừng và nút Gửi kẹt ở trạng thái
+           khoá. Giữ chuỗi còn để dán được "20.000.000": ô number sẽ vứt nguyên
+           giá trị đó đi. -->
+      <input id="offerSalary" name="offerSalary" type="text" inputmode="numeric"
+             autocomplete="off" [(ngModel)]="offerSalary" [disabled]="offerSaving"/>
       <p class="hint">{{ 'appDetail.offer.salaryHint' | translate }}</p>
     </div>
 

@@ -19,7 +19,13 @@ import {TokenService} from './tokenService';
  * Backend khai `type` là chuỗi tự do chứ không phải enum, nên đây là quy ước
  * của phía mình để về sau còn lọc được tệp theo nhóm.
  */
-export type FileKind = 'COMPANY_LOGO' | 'COMPANY_IMAGE' | 'BUSINESS_REGISTRATION';
+/**
+ * Loại tệp gửi kèm khi tải lên. Backend phân loại theo đúng mấy chuỗi này.
+ *
+ * Ảnh môi trường làm việc là COMPANY_COVER, KHÔNG phải COMPANY_IMAGE — tên cũ
+ * backend không còn nhận (đổi 05/11/2026).
+ */
+export type FileKind = 'COMPANY_LOGO' | 'COMPANY_COVER' | 'BUSINESS_REGISTRATION';
 
 export class FileService {
   constructor(private http: HttpClient) {

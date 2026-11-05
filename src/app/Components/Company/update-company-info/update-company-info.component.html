@@ -357,17 +357,17 @@
 
           <div class="upload">
             <input type="file" id="imageFiles" class="file-input" accept="image/*" multiple
-                   [disabled]="uploading === 'COMPANY_IMAGE'"
+                   [disabled]="uploading === 'COMPANY_COVER'"
                    (change)="onImagesSelected($event)"/>
             <label class="upload-btn" for="imageFiles"
-                   [class.is-disabled]="uploading === 'COMPANY_IMAGE'">
+                   [class.is-disabled]="uploading === 'COMPANY_COVER'">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 13.5V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
                 <path d="M3.5 13v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/>
               </svg>
               <span>
-                {{ (uploading === 'COMPANY_IMAGE' ? 'company.uploading' : 'company.chooseImages')
+                {{ (uploading === 'COMPANY_COVER' ? 'company.uploading' : 'company.chooseImages')
                    | translate }}
               </span>
             </label>

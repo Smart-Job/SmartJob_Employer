@@ -358,8 +358,8 @@ export class UpdateCompanyInfoComponent implements OnInit {
       if (!this.isValid(file, true)) {
         continue;
       }
-      this.uploading = 'COMPANY_IMAGE';
-      this.fileService.upload(file, 'COMPANY_IMAGE').subscribe({
+      this.uploading = 'COMPANY_COVER';
+      this.fileService.upload(file, 'COMPANY_COVER').subscribe({
         next: (response: ResponseBackend) => {
           this.uploading = null;
           const uploaded = this.readFile(response);

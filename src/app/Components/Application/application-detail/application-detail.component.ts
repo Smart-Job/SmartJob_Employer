@@ -851,10 +851,19 @@ export class ApplicationDetailComponent implements OnInit {
     }
   }
 
-  /** Lương đã gõ, đổi sang số nguyên; không đọc ra số dương thì trả 0. */
+  /**
+   * Lương đã gõ, đổi sang số nguyên; không đọc ra số dương thì trả 0.
+   *
+   * String() chứ không gọi thẳng .replace(): getter này chạy trong mỗi vòng
+   * change detection, nên ném lỗi ở đây là đứng cả hộp thoại — nút Gửi kẹt
+   * nguyên ở trạng thái khoá dù người dùng đã điền đủ. Ô nhập đang là
+   * type="text" nên giá trị luôn là chuỗi, nhưng đổi một chữ trong template
+   * là nó thành số, và không đáng để một chữ đó làm hỏng cả màn hình.
+   */
   private get offerSalaryNumber(): number {
-    const value = Number(this.offerSalary.replace(/[^0-9]/g, ''));
-    return Number.isSafeInteger(value) && value > 0 ? value : 0;
+    const digits = String(this.offerSalary ?? '').replace(/[^0-9]/g, '');
+    const value = Number(digits);
+    return digits !== '' && Number.isSafeInteger(value) && value > 0 ? value : 0;
   }
 
   /**

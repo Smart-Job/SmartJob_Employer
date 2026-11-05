@@ -705,17 +705,22 @@
 }
 
 // Lời nhắc phải xử lý: đơn đã sang OFFER mà chưa gửi nội dung, hoặc hạn trả
-// lời đã trôi qua. Viền trái dày thay cho một ô cảnh báo kín: nó nằm trong một
-// thẻ đã có nền riêng, thêm một ô nền nữa là hai lớp hộp lồng nhau.
+// lời đã trôi qua.
+//
+// Viền mảnh quanh ô, KHÔNG phải vạch dày bên trái. Hai lý do: ô này đã có nền
+// riêng nên vạch màu chỉ là trang trí chồng lên một thứ đã nổi sẵn; và vạch
+// 3px ở mép trái trong ứng dụng này đã mang nghĩa khác — đơn chưa đọc ở bảng
+// hồ sơ, buổi chờ xử lý ở bảng phỏng vấn. Tiêu nó vào trang trí là làm mòn một
+// tín hiệu thật. Cùng khuôn với .verify-blocked, .work-note, .price-changed.
 .offer-warn {
   margin: 0 0 12px;
-  padding: 8px 12px;
+  padding: 10px 13px;
   font-size: 13.5px;
   line-height: 1.5;
   color: #9A3412;
   background-color: #FFF7ED;
-  border-left: 3px solid #EA580C;
-  border-radius: 0 8px 8px 0;
+  border: 1px solid #FED7AA;
+  border-radius: 10px;
 }
 
 .offer-state {
