@@ -1,0 +1,82 @@
+<app-menu></app-menu>
+
+<main class="db-page work">
+  <div class="db-wrap">
+
+    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+
+    <div class="db-failed" *ngIf="failed && !loading" role="alert">
+      <span>{{ 'dash.loadFailed' | translate }}</span>
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
+    </div>
+
+    <ng-container *ngIf="overview as data">
+      <ng-container *ngIf="!loading">
+
+        <header class="db-head">
+          <h1>{{ 'dash.title' | translate }}</h1>
+          <p class="db-company">
+            <span class="db-name">{{ data.companyName || ('dash.companyUnnamed' | translate) }}</span>
+            <span class="db-verify" *ngIf="data.companyVerificationStatus as status">
+              <span class="db-dot" [attr.data-s]="status" aria-hidden="true"></span>
+              {{ 'company.verifyStatus.' + status | translate }}
+            </span>
+          </p>
+        </header>
+
+        <div class="db-notice" *ngIf="verifyNeedsAction">
+          <span>{{ verifyNoticeKey | translate }}</span>
+          <a class="db-link" routerLink="/update-company-info">{{ 'dash.noticeAct' | translate }}</a>
+        </div>
+
+        <!-- Ba con số đáng xem nhất. Không phải biểu đồ: mỗi số là một việc để bấm vào. -->
+        <section class="db-hero" [attr.aria-label]="'dash.heroLabel' | translate">
+          <a class="db-stat" routerLink="/applications" [queryParams]="{status: 'APPLIED'}">
+            <b>{{ applicationCount('APPLIED') }}</b>
+            <span>{{ 'dash.newApplications' | translate }}</span>
+          </a>
+          <a class="db-stat" routerLink="/interviews">
+            <b>{{ data.upcomingInterviews }}</b>
+            <span>{{ 'dash.upcomingInterviews' | translate }}</span>
+          </a>
+          <a class="db-stat" routerLink="/posts" [queryParams]="{status: 'ACTIVE'}">
+            <b>{{ postCount('ACTIVE') }}</b>
+            <span>{{ 'dash.activePosts' | translate }}</span>
+          </a>
+        </section>
+
+        <div class="db-columns">
+          <section>
+            <h2>
+              {{ 'dash.applications' | translate }}
+              <span>{{ data.totalApplications }}</span>
+            </h2>
+            <ul class="db-rows">
+              <li class="db-row" *ngFor="let code of applicationStatuses">
+                <span class="tab-dot" [ngClass]="'app-status--' + code" aria-hidden="true"></span>
+                <a routerLink="/applications" [queryParams]="{status: code}">{{ 'appList.status.' + code | translate }}</a>
+                <b [class.is-zero]="!applicationCount(code)">{{ applicationCount(code) }}</b>
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>
+              {{ 'dash.posts' | translate }}
+              <span>{{ data.totalPosts }}</span>
+            </h2>
+            <ul class="db-rows">
+              <li class="db-row" *ngFor="let code of postStatuses">
+                <span class="tab-dot" [ngClass]="'badge--' + code" aria-hidden="true"></span>
+                <a routerLink="/posts" [queryParams]="{status: code}">{{ 'postList.status.' + code | translate }}</a>
+                <b [class.is-zero]="!postCount(code)">{{ postCount(code) }}</b>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+      </ng-container>
+    </ng-container>
+
+  </div>
+</main>

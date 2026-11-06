@@ -24,6 +24,7 @@
     "companyInfo": "Thông tin doanh nghiệp",
     "collapse": "Thu gọn menu",
     "expand": "Mở rộng menu",
+    "dashboard": "Tổng quan",
     "recruitment": "Tuyển dụng",
     "createPost": "Tạo bài đăng",
     "profile": "Tài khoản",
@@ -361,6 +362,34 @@
     "yes": "Có",
     "no": "Không",
     "reopen": "Mở lại"
+  },
+  "dash": {
+    "title": "Tổng quan",
+    "loadFailed": "Không tải được số liệu tổng quan.",
+    "retry": "Thử lại",
+    "companyUnnamed": "Công ty chưa cập nhật tên",
+    "noticeAct": "Mở hồ sơ công ty",
+    "heroLabel": "Số liệu chính",
+    "newApplications": "Hồ sơ mới nộp",
+    "upcomingInterviews": "Phỏng vấn sắp tới",
+    "activePosts": "Tin đang đăng",
+    "applications": "Hồ sơ ứng tuyển",
+    "posts": "Tin tuyển dụng",
+    "notice": {
+      "NOT_SUBMITTED": "Công ty của bạn chưa được xác minh. Hoàn tất hồ sơ và nộp giấy phép kinh doanh để xác minh.",
+      "REJECTED": "Yêu cầu xác minh công ty bị từ chối. Xem lý do trong hồ sơ công ty rồi nộp lại."
+    }
+  },
+  "appCvFile": {
+    "download": "Tải tệp gốc",
+    "downloading": "Đang tải…",
+    "downloadFailed": "Không tải được tệp CV gốc.",
+    "noPreview": "Trình duyệt không xem trực tiếp được tệp này. Bạn tải về để mở.",
+    "failed": "Không mở được tệp CV gốc.",
+    "retry": "Thử lại",
+    "fallback": "Bản dưới đây do hệ thống đọc từ tệp, có thể khác tệp gốc.",
+    "frameTitle": "Tệp CV gốc {{name}}",
+    "mobileHint": "Không thấy nội dung tệp? Bạn tải về để xem."
   },
   "appAi": {
     "title": "Đánh giá CV bằng AI",

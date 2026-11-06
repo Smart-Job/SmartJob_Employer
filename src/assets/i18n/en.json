@@ -24,6 +24,7 @@
     "companyInfo": "Company information",
     "collapse": "Collapse menu",
     "expand": "Expand menu",
+    "dashboard": "Overview",
     "recruitment": "Recruitment",
     "createPost": "Create a post",
     "profile": "Account",
@@ -361,6 +362,34 @@
     "yes": "Yes",
     "no": "No",
     "reopen": "Reopen"
+  },
+  "dash": {
+    "title": "Overview",
+    "loadFailed": "Could not load the overview.",
+    "retry": "Try again",
+    "companyUnnamed": "Company name not set",
+    "noticeAct": "Open company profile",
+    "heroLabel": "Key figures",
+    "newApplications": "New applications",
+    "upcomingInterviews": "Upcoming interviews",
+    "activePosts": "Active posts",
+    "applications": "Applications",
+    "posts": "Job posts",
+    "notice": {
+      "NOT_SUBMITTED": "Your company is not verified yet. Complete the profile and submit your business license.",
+      "REJECTED": "Your company verification was rejected. See the reason in the company profile, then resubmit."
+    }
+  },
+  "appCvFile": {
+    "download": "Download original file",
+    "downloading": "Downloading…",
+    "downloadFailed": "Could not download the original CV file.",
+    "noPreview": "Your browser cannot display this file. Download it to open it.",
+    "failed": "Could not open the original CV file.",
+    "retry": "Try again",
+    "fallback": "The version below was read from the file by the system and may differ from the original.",
+    "frameTitle": "Original CV file {{name}}",
+    "mobileHint": "Cannot see the file? Download it to view it."
   },
   "appAi": {
     "title": "AI CV assessment",

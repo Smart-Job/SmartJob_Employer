@@ -185,14 +185,22 @@
           </header>
 
           <p class="empty" *ngIf="cvState === 'loading'">{{ 'common.loading' | translate }}</p>
-          <p class="empty" *ngIf="cvState === 'none'">{{ 'appDetail.noResume' | translate }}</p>
+          <p class="empty" *ngIf="cvState === 'none' && !showCvFile">{{ 'appDetail.noResume' | translate }}</p>
+
+          <app-cv-source-file *ngIf="showCvFile" [file]="cvFile!" (failed)="onCvFileFailed()"></app-cv-source-file>
+
+          <div class="cv-file-note" *ngIf="cvFile && cvFileFailed" role="alert">
+            <span>{{ 'appCvFile.failed' | translate }}</span>
+            <button type="button" class="btn-ghost" (click)="retryCvFile()">{{ 'appCvFile.retry' | translate }}</button>
+          </div>
+          <p class="cv-file-note" *ngIf="sheetIsFallback">{{ 'appCvFile.fallback' | translate }}</p>
 
           <!-- Tờ A4 thu bằng transform: scale. Chỗ chứa phải tự đặt chiều cao vì
                scale không trả lại khoảng trống thừa. iframe sandbox rỗng nên nội
                dung chạy ở origin riêng và không có quyền chạy script. -->
-          <div class="sheet-box" #sheetBox [class.is-hidden]="cvState !== 'ready'"
+          <div class="sheet-box" #sheetBox [class.is-hidden]="!showSheet"
                [style.height.px]="sheetHeight">
-            <iframe *ngIf="cvState === 'ready'" class="sheet" sandbox
+            <iframe *ngIf="showSheet" class="sheet" sandbox
                     [srcdoc]="cvHtml"
                     [style.transform]="'scale(' + cvScale + ')'"
                     [title]="'appDetail.resume' | translate"></iframe>

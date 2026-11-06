@@ -4,7 +4,7 @@ import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, HostListener, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {PageResult, POST_STATUSES, PostStatus, PostSummary} from '../../../Models/post';
@@ -57,6 +57,7 @@ export class PostListComponent implements OnInit {
   quotaPostId: number | null = null;
 
   constructor(private http: HttpClient,
+              private route: ActivatedRoute,
               private router: Router,
               private translate: TranslateService,
               private toast: ToastService) {
@@ -65,6 +66,11 @@ export class PostListComponent implements OnInit {
   postService: PostService = new PostService(this.http);
 
   ngOnInit(): void {
+    // Từ màn tổng quan bấm sang thì mang theo ?status.
+    const status = this.route.snapshot.queryParamMap.get('status') as PostStatus | null;
+    if (status && POST_STATUSES.includes(status)) {
+      this.status = status;
+    }
     this.load();
   }
 
@@ -103,6 +109,12 @@ export class PostListComponent implements OnInit {
 
   pickStatus(value: string): void {
     this.status = value;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {status: value || null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
     this.onFilter();
   }
 

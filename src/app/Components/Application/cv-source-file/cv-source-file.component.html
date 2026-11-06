@@ -1,0 +1,22 @@
+<div class="csf-bar">
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 2.5h6.5L15 6v11.5H5Z"/>
+    <path d="M11.5 2.5V6H15"/>
+  </svg>
+  <b class="csf-name" [title]="fileName">{{ fileName }}</b>
+  <button type="button" class="btn-ghost" [disabled]="downloading" (click)="download()">
+    {{ (downloading ? 'appCvFile.downloading' : 'appCvFile.download') | translate }}
+  </button>
+</div>
+
+<!-- Không đặt sandbox: trình xem PDF của Chrome không chạy trong iframe bị sandbox.
+     Nội dung đã bị ép kiểu application/pdf nên không có script nào của tệp được chạy. -->
+<ng-container *ngIf="state === 'pdf'">
+  <iframe class="csf-frame" [src]="frameUrl" [title]="'appCvFile.frameTitle' | translate: {name: fileName}"></iframe>
+  <p class="csf-note csf-hint">{{ 'appCvFile.mobileHint' | translate }}</p>
+</ng-container>
+
+<p class="empty" *ngIf="state === 'loading'" aria-live="polite">{{ 'common.loading' | translate }}</p>
+
+<p class="csf-note" *ngIf="state === 'other'">{{ 'appCvFile.noPreview' | translate }}</p>

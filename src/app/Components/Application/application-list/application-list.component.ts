@@ -93,6 +93,12 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     const raw = Number(this.route.snapshot.queryParamMap.get('postId'));
     this.postId = Number.isInteger(raw) && raw > 0 ? raw : null;
 
+    // Từ màn tổng quan bấm sang thì mang theo ?status.
+    const status = this.route.snapshot.queryParamMap.get('status') as ApplicationStatus | null;
+    if (status && STATUS_TABS.includes(status)) {
+      this.picked = [status];
+    }
+
     this.loadPosts();
     this.loadOverview();
     this.search();
@@ -259,6 +265,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     } else {
       this.picked.push(status);
     }
+    this.dropStatusParam();
     this.onFilter();
   }
 
@@ -272,7 +279,18 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
       return;
     }
     this.picked = [];
+    this.dropStatusParam();
     this.onFilter();
+  }
+
+  /** Đổi bộ lọc xong thì ?status cũ không còn đúng, để lại là tải lại trang bị nhảy về nó. */
+  private dropStatusParam(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {status: null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   /**

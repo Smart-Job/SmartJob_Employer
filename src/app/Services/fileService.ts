@@ -6,7 +6,7 @@
 // phải chuỗi base64.
 
 import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {Observable, switchMap, throwError, timer} from 'rxjs';
 
 import {API_URL} from '../app.config';
 import {ResponseBackend} from '../Models/response';
@@ -52,6 +52,25 @@ export class FileService {
     body.append('type', kind);
 
     return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+  }
+
+  /**
+   * Lấy nội dung một tệp cần đăng nhập. Đường dẫn có thể tuyệt đối hoặc tương đối
+   * theo máy chủ API. Trỏ sang máy chủ khác thì không gọi: authInterceptor gắn
+   * token vào mọi request nó làm mới, nên không được để token đi ra ngoài API.
+   */
+  fetchPrivate(filePath: string, download: boolean = false): Observable<Blob> {
+    const apiOrigin = new URL(API_URL, location.href).origin;
+    const url = new URL(filePath, apiOrigin);
+    if (url.origin !== apiOrigin) {
+      // Báo lỗi ở nhịp sau: báo ngay là đổi trạng thái màn cha giữa lúc đang kiểm tra thay đổi.
+      return timer(0).pipe(switchMap(() => throwError(() => new Error('FILE_OUTSIDE_API'))));
+    }
+    if (download) {
+      url.searchParams.set('download', 'true');
+    }
+    this.idToken = this.tokenService.getToken();
+    return this.http.get(url.href, {headers: buildHeaders(this.idToken), responseType: 'blob'});
   }
 
   /** Giới hạn dung lượng và kiểu tệp do backend đặt. */

@@ -326,6 +326,17 @@
   }
 }
 
+.cv-file-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $muted;
+}
+
 // Vẽ ở đúng khổ A4 rồi thu lại bằng transform, không ép iframe nhỏ đi: ép nhỏ
 // thì nội dung bên trong tự dàn lại và tờ CV không còn giống bản đã nộp nữa.
 .sheet {

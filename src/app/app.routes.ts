@@ -27,6 +27,12 @@ export const routes: Routes = [
 
   // Các màn dưới đây gọi API cần đăng nhập, phải có guard chặn trước.
   {
+    path: 'dashboard',
+    loadComponent: () => import('./Components/Dashboard/dashboard/dashboard.component')
+      .then(m => m.DashboardComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'update-company-info',
     loadComponent: () => import('./Components/Company/update-company-info/update-company-info.component')
       .then(m => m.UpdateCompanyInfoComponent),
@@ -114,7 +120,6 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
-  // Bỏ trang home nên mở gốc là vào thẳng đăng nhập. Đổi lại khi có màn hình
-  // bảng điều khiển của doanh nghiệp.
-  {path: '', redirectTo: '/login', pathMatch: 'full'},
+  // Chưa đăng nhập thì authGuard đưa về màn đăng nhập.
+  {path: '', redirectTo: '/dashboard', pathMatch: 'full'},
 ];

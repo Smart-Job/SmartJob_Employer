@@ -34,8 +34,10 @@ import {
   ApplicationNote,
   ApplicationOffer,
   ApplicationStatus,
+  ResumeSourceFile,
   STATUS_TRACK
 } from '../../../Models/application';
+import {CvSourceFileComponent, isPdfFile} from '../cv-source-file/cv-source-file.component';
 import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 import {InterviewRequest} from '../../../Models/interview';
 import {Lookup} from '../../../Models/lookup';
@@ -138,7 +140,8 @@ const AI_POLL_LIMIT = 60;
   selector: 'app-application-detail',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule,
-    MenuComponent, InterviewFormComponent, QuotaDialogComponent, AiAssessmentComponent],
+    MenuComponent, InterviewFormComponent, QuotaDialogComponent, AiAssessmentComponent,
+    CvSourceFileComponent],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.scss'
 })
@@ -157,6 +160,9 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   cvHtml: SafeHtml | null = null;
   cvState: SheetState = 'loading';
+  /** Tệp gốc của đơn dùng CV tải lên. Đơn khác, kể cả đơn nộp trước đây, là null. */
+  cvFile: ResumeSourceFile | null = null;
+  cvFileFailed: boolean = false;
   /** Tỉ lệ thu tờ A4 cho vừa bề ngang khung, đo bằng mã chứ không đặt cứng. */
   cvScale: number = 1;
   sheetHeight: number = 0;
@@ -424,12 +430,23 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     if (this.applicationId === null) {
       return;
     }
+    const applicationId = this.applicationId;
     this.cvHtml = null;
     this.cvState = 'loading';
+    this.cvFile = null;
+    this.cvFileFailed = false;
 
-    this.applicationService.getApplicationResume(this.applicationId).subscribe({
+    this.applicationService.getApplicationResume(applicationId).subscribe({
       next: (response: ResponseBackend) => {
-        const html = this.sheetHtml(response.data);
+        // Đã chuyển sang đơn khác thì bỏ, không để tệp của ứng viên này hiện ở đơn kia.
+        if (applicationId !== this.applicationId) {
+          return;
+        }
+        const data = response.data;
+        this.cvFile = response.success && data?.resumeSource === 'UPLOADED' && data.sourceFile?.filePath
+          ? data.sourceFile as ResumeSourceFile
+          : null;
+        const html = this.sheetHtml(data);
         if (!response.success || !html) {
           this.cvState = 'none';
           return;
@@ -439,9 +456,35 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         this.scheduleFit();
       },
       error: () => {
-        this.cvState = 'none';
+        if (applicationId === this.applicationId) {
+          this.cvState = 'none';
+        }
       }
     });
+  }
+
+  get showCvFile(): boolean {
+    return !!this.cvFile && !this.cvFileFailed;
+  }
+
+  /** PDF xem được tại chỗ nên thay hẳn tờ HTML; DOCX thì tờ HTML vẫn là thứ đọc được. */
+  get showSheet(): boolean {
+    return this.cvState === 'ready' && !(this.showCvFile && isPdfFile(this.cvFile));
+  }
+
+  /** Tờ HTML đang đứng thay tệp gốc: phải nói rõ nó có thể khác tệp ứng viên đã nộp. */
+  get sheetIsFallback(): boolean {
+    return !!this.cvFile && this.showSheet;
+  }
+
+  onCvFileFailed(): void {
+    this.cvFileFailed = true;
+    // Khung tờ CV vừa ẩn nên chưa đo được bề ngang.
+    this.scheduleFit();
+  }
+
+  retryCvFile(): void {
+    this.cvFileFailed = false;
   }
 
   /**

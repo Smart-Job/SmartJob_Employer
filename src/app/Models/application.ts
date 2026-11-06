@@ -174,6 +174,15 @@ export interface CvReview {
 }
 
 /** Đơn cũ không có khối này. Mọi trường ngoài `status` đều có thể vắng. */
+/** Tệp CV gốc kèm đơn. `filePath` đã trỏ tới API theo đơn, tải bằng token. */
+export interface ResumeSourceFile {
+  id: number;
+  fileName: string;
+  type: string;
+  filePath: string;
+  key: string;
+}
+
 export interface AiAssessment {
   status: AiStatus;
   score?: number;

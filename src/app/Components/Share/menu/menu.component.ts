@@ -61,6 +61,11 @@ export class MenuComponent implements OnInit, OnDestroy {
    */
   menu: Menu[] = [
     {
+      labelKey: 'menu.dashboard',
+      path: '/dashboard',
+      icon: 'M3.5 3.5h5.5v6.5H3.5ZM11 3.5h5.5v3.5H11ZM11 9h5.5v7.5H11ZM3.5 12H9v4.5H3.5Z'
+    },
+    {
       labelKey: 'menu.recruitment',
       // Mục cha chỉ để gom nhóm, không có màn hình riêng nên path rỗng. Có
       // children nên nút vẫn bấm được (không bị khoá như mục lá rỗng).

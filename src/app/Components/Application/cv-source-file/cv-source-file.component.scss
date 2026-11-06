@@ -1,0 +1,57 @@
+@use '../../../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.csf-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-bottom: 10px;
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: $brand-deep;
+  }
+}
+
+.csf-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Cuộn được ngay trong khung: đây là tệp thật, dài bao nhiêu trang cũng có.
+.csf-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 210px);
+  min-height: 480px;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 3px;
+}
+
+.csf-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: $muted;
+}
+
+// Trình duyệt di động thường không tự mở PDF trong iframe.
+.csf-hint {
+  display: none;
+  margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .csf-hint {
+    display: block;
+  }
+}
