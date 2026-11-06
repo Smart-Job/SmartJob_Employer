@@ -362,6 +362,21 @@
     "no": "Không",
     "reopen": "Mở lại"
   },
+  "appAi": {
+    "title": "Đánh giá CV bằng AI",
+    "column": "Đánh giá AI",
+    "reviews": "Nhận xét từng mục CV",
+    "strengths": "Điểm mạnh",
+    "gaps": "Còn thiếu",
+    "suggestion": "Gợi ý trao đổi",
+    "hint": "Điểm và nhận xét chỉ là gợi ý, không tự đổi trạng thái hay từ chối đơn.",
+    "status": {
+      "NONE": "Chưa có đánh giá AI",
+      "PENDING": "Đang đánh giá CV",
+      "UNAVAILABLE": "Tạm chưa có đánh giá AI",
+      "FAILED": "Không thể đánh giá CV"
+    }
+  },
   "appList": {
     "pageTitle": "Hồ sơ ứng tuyển",
     "pageSub": "Hồ sơ ứng viên đã nộp vào các tin tuyển dụng của doanh nghiệp.",

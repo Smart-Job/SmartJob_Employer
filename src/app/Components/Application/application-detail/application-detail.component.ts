@@ -22,7 +22,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, effect, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {Component, effect, ElementRef, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -36,6 +36,7 @@ import {
   ApplicationStatus,
   STATUS_TRACK
 } from '../../../Models/application';
+import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 import {InterviewRequest} from '../../../Models/interview';
 import {Lookup} from '../../../Models/lookup';
 import {QuotaExceeded} from '../../../Models/payment';
@@ -129,15 +130,19 @@ function wrapSheet(fragment: string): string {
     + '</style></head><body>' + fragment + '</body></html>';
 }
 
+/** Hỏi lại đánh giá AI khi còn PENDING: thưa vì máy chủ yếu, có trần để không hỏi mãi. */
+const AI_POLL_MS = 10000;
+const AI_POLL_LIMIT = 60;
+
 @Component({
   selector: 'app-application-detail',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule,
-    MenuComponent, InterviewFormComponent, QuotaDialogComponent],
+    MenuComponent, InterviewFormComponent, QuotaDialogComponent, AiAssessmentComponent],
   templateUrl: './application-detail.component.html',
   styleUrl: './application-detail.component.scss'
 })
-export class ApplicationDetailComponent implements OnInit {
+export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   readonly track: readonly ApplicationStatus[] = STATUS_TRACK;
 
@@ -292,6 +297,65 @@ export class ApplicationDetailComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    this.stopAiPoll();
+  }
+
+  /* ---------- Chờ AI chấm xong ---------- */
+
+  private aiPollTimer: ReturnType<typeof setTimeout> | null = null;
+  private aiPollsLeft: number = AI_POLL_LIMIT;
+
+  private stopAiPoll(): void {
+    if (this.aiPollTimer !== null) {
+      clearTimeout(this.aiPollTimer);
+      this.aiPollTimer = null;
+    }
+  }
+
+  private scheduleAiPoll(): void {
+    this.stopAiPoll();
+    if (this.aiPollsLeft <= 0 || this.app?.aiAssessment?.status !== 'PENDING') {
+      return;
+    }
+    this.aiPollTimer = setTimeout(() => this.pollAi(), AI_POLL_MS);
+  }
+
+  /**
+   * Đơn đã mở rồi nên hỏi lại API chi tiết không gây thêm tác dụng phụ. Chỉ lấy
+   * đúng khối đánh giá: giữ nguyên `version` và phần còn lại để không làm lệch
+   * thao tác đổi trạng thái hay hộp thoại đang mở.
+   */
+  private pollAi(): void {
+    this.aiPollTimer = null;
+    if (document.hidden) {
+      this.scheduleAiPoll();
+      return;
+    }
+    this.aiPollsLeft--;
+    const id = this.applicationId;
+    if (id === null) {
+      return;
+    }
+
+    this.applicationService.getApplication(id).subscribe({
+      next: (response: ResponseBackend) => {
+        if (id !== this.applicationId || !this.app) {
+          return;
+        }
+        if (response.success && response.data) {
+          this.app = {...this.app, aiAssessment: (response.data as Application).aiAssessment};
+        }
+        this.scheduleAiPoll();
+      },
+      error: () => {
+        if (id === this.applicationId) {
+          this.scheduleAiPoll();
+        }
+      }
+    });
+  }
+
   // Khung hẹp lại thì tờ CV phải thu theo.
   @HostListener('window:resize')
   onResize(): void {
@@ -320,12 +384,15 @@ export class ApplicationDetailComponent implements OnInit {
     }
     this.loading = true;
     this.failed = false;
+    this.stopAiPoll();
+    this.aiPollsLeft = AI_POLL_LIMIT;
 
     this.applicationService.getApplication(this.applicationId).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
         if (response.success && response.data) {
           this.app = response.data as Application;
+          this.scheduleAiPoll();
           this.scheduleFit();
           this.openOfferIfAsked();
         } else {

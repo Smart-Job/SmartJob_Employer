@@ -1,0 +1,55 @@
+<!-- Dạng gọn trong bảng: điểm và hai dòng nhận xét. -->
+<div class="ai-cell" *ngIf="compact">
+  <ng-container *ngIf="state === 'COMPLETED'">
+    <b class="ai-score" *ngIf="hasScore">{{ assessment!.score }}/100</b>
+    <span class="ai-note" *ngIf="assessment!.note" [attr.title]="assessment!.note">{{ assessment!.note }}</span>
+  </ng-container>
+  <span class="ai-state" *ngIf="state !== 'COMPLETED'" [class.is-pending]="state === 'PENDING'">
+    {{ 'appAi.status.' + state | translate }}
+  </span>
+</div>
+
+<!-- Dạng đầy đủ ở chi tiết đơn. -->
+<section class="card" *ngIf="!compact">
+  <header class="card-head">
+    <h2>{{ 'appAi.title' | translate }}</h2>
+  </header>
+
+  <p class="ai-state" *ngIf="state !== 'COMPLETED'" [class.is-pending]="state === 'PENDING'">
+    {{ 'appAi.status.' + state | translate }}
+  </p>
+
+  <ng-container *ngIf="state === 'COMPLETED'">
+    <p class="ai-big" *ngIf="hasScore"><b>{{ assessment!.score }}</b>/100</p>
+    <p class="ai-summary" *ngIf="assessment!.note">{{ assessment!.note }}</p>
+
+    <!-- Hiện theo đúng thứ tự backend trả. `key` là chỉ số trong bản CV đã nộp,
+         không tính lại từ một danh sách đã sắp xếp. -->
+    <div class="ai-reviews" *ngIf="assessment!.reviews?.length">
+      <h3>{{ 'appAi.reviews' | translate }}</h3>
+
+      <details class="ai-review" *ngFor="let review of assessment!.reviews">
+        <summary>
+          <span class="ai-review-title">{{ review.title || review.section }}</span>
+          <b class="ai-review-score" *ngIf="review.score !== null && review.score !== undefined">{{ review.score }}</b>
+        </summary>
+        <dl>
+          <ng-container *ngIf="review.strengths">
+            <dt>{{ 'appAi.strengths' | translate }}</dt>
+            <dd>{{ review.strengths }}</dd>
+          </ng-container>
+          <ng-container *ngIf="review.gaps">
+            <dt>{{ 'appAi.gaps' | translate }}</dt>
+            <dd>{{ review.gaps }}</dd>
+          </ng-container>
+          <ng-container *ngIf="review.suggestion">
+            <dt>{{ 'appAi.suggestion' | translate }}</dt>
+            <dd>{{ review.suggestion }}</dd>
+          </ng-container>
+        </dl>
+      </details>
+    </div>
+
+    <p class="ai-hint">{{ 'appAi.hint' | translate }}</p>
+  </ng-container>
+</section>

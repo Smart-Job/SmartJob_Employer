@@ -159,6 +159,30 @@ export interface ApplicationNote {
  * Schema không khai `required` cho trường nào nên để tuỳ chọn hết, trừ `id` —
  * không có nó thì không gọi được lệnh nào lên đơn.
  */
+/** Trạng thái CHẤM AI, độc lập với trạng thái tuyển dụng của đơn. */
+export type AiStatus = 'PENDING' | 'COMPLETED' | 'UNAVAILABLE' | 'FAILED';
+
+/** Nhận xét một mục CV. `key` là chỉ số trong bản CV đã nộp, không tự tính lại. */
+export interface CvReview {
+  key: string;
+  section: string;
+  title?: string;
+  score?: number;
+  strengths?: string;
+  gaps?: string;
+  suggestion?: string;
+}
+
+/** Đơn cũ không có khối này. Mọi trường ngoài `status` đều có thể vắng. */
+export interface AiAssessment {
+  status: AiStatus;
+  score?: number;
+  note?: string;
+  scoredAt?: string;
+  /** Chỉ có ở API chi tiết, khi đã chấm xong. */
+  reviews?: CvReview[];
+}
+
 export interface Application {
   id: number;
   status?: ApplicationStatus;
@@ -233,6 +257,8 @@ export interface Application {
 
   /** Dành cho web ứng viên; phía nhà tuyển dụng backend không trả. */
   canRespondOffer?: boolean;
+
+  aiAssessment?: AiAssessment;
 }
 
 /** Thân gửi lên employer/applications/search. Trường nào không lọc thì bỏ đi. */

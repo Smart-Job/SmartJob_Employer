@@ -9,7 +9,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -27,23 +27,32 @@ import {ApplicationService} from '../../../Services/applicationService';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 
 const PAGE_SIZE = 20;
 /** Số tin nạp vào ô lọc. Nhiều hơn thế thì ô chọn cũng không đọc nổi. */
 const POST_LIMIT = 100;
 
+/** Doc cho phép 5–10 giây; lấy mức thưa vì máy chủ yếu. */
+const AI_POLL_MS = 10000;
+/** Khoảng 10 phút rồi thôi; CV kẹt ở PENDING không được hỏi mãi. */
+const AI_POLL_LIMIT = 60;
+
 @Component({
   selector: 'app-application-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AiAssessmentComponent],
   templateUrl: './application-list.component.html',
   styleUrl: './application-list.component.scss'
 })
-export class ApplicationListComponent implements OnInit {
+export class ApplicationListComponent implements OnInit, OnDestroy {
 
   readonly tabs: readonly ApplicationStatus[] = STATUS_TABS;
 
   items: Application[] = [];
+
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollsLeft: number = AI_POLL_LIMIT;
   page: number = 0;
   totalPages: number = 0;
   totalItems: number = 0;
@@ -89,21 +98,31 @@ export class ApplicationListComponent implements OnInit {
     this.search();
   }
 
+  ngOnDestroy(): void {
+    this.stopPoll();
+  }
+
   /* ---------- Hai lệnh gọi ---------- */
 
-  search(): void {
-    const token = ++this.loadToken;
-    this.loading = true;
-    this.failed = false;
-    this.searched = this.keyword.trim();
-
-    this.applicationService.searchApplications({
+  private currentFilter() {
+    return {
       page: this.page,
       size: PAGE_SIZE,
       keyword: this.searched,
       postId: this.postId,
       statuses: this.picked.length ? this.picked : null
-    }).subscribe({
+    };
+  }
+
+  search(): void {
+    const token = ++this.loadToken;
+    this.stopPoll();
+    this.pollsLeft = AI_POLL_LIMIT;
+    this.loading = true;
+    this.failed = false;
+    this.searched = this.keyword.trim();
+
+    this.applicationService.searchApplications(this.currentFilter()).subscribe({
       next: (response: ResponseBackend) => {
         if (token !== this.loadToken) {
           return;
@@ -164,6 +183,59 @@ export class ApplicationListComponent implements OnInit {
     this.totalPages = page.totalPages ?? 0;
     this.totalItems = page.totalItems ?? 0;
     this.page = page.page ?? 0;
+    this.schedulePoll();
+  }
+
+  /* ---------- Chờ AI chấm xong ---------- */
+
+  /**
+   * Backend không báo khi AI chấm xong nên phải hỏi lại. Chỉ gọi API danh sách:
+   * API chi tiết đánh dấu đơn đã xem và có thể đổi trạng thái của đơn.
+   */
+  private schedulePoll(): void {
+    this.stopPoll();
+    if (this.pollsLeft <= 0 || !this.items.some(row => row.aiAssessment?.status === 'PENDING')) {
+      return;
+    }
+    this.pollTimer = setTimeout(() => this.poll(), AI_POLL_MS);
+  }
+
+  private stopPoll(): void {
+    if (this.pollTimer !== null) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  }
+
+  /** Lượt hỏi lại không hiện trạng thái tải và chỉ cập nhật ô đánh giá. */
+  private poll(): void {
+    this.pollTimer = null;
+    // Tab đang ẩn thì không ai xem: đừng tốn lượt gọi vào máy chủ.
+    if (document.hidden) {
+      this.schedulePoll();
+      return;
+    }
+    this.pollsLeft--;
+    const token = this.loadToken;
+
+    this.applicationService.searchApplications(this.currentFilter()).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.loadToken) {
+          return;
+        }
+        const fresh = (response.success ? (response.data as Partial<PageEnvelope<Application>>)?.items : null) ?? [];
+        this.items = this.items.map(row => {
+          const match = fresh.find(item => item.id === row.id);
+          return match ? {...row, aiAssessment: match.aiAssessment} : row;
+        });
+        this.schedulePoll();
+      },
+      error: () => {
+        if (token === this.loadToken) {
+          this.schedulePoll();
+        }
+      }
+    });
   }
 
   private fail(message: string): void {

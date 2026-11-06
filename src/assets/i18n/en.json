@@ -362,6 +362,21 @@
     "no": "No",
     "reopen": "Reopen"
   },
+  "appAi": {
+    "title": "AI CV assessment",
+    "column": "AI assessment",
+    "reviews": "Notes by CV section",
+    "strengths": "Strengths",
+    "gaps": "Gaps",
+    "suggestion": "Suggested follow-up",
+    "hint": "Scores and notes are suggestions only; they never change or reject an application.",
+    "status": {
+      "NONE": "No AI assessment yet",
+      "PENDING": "Assessing CV",
+      "UNAVAILABLE": "AI assessment temporarily unavailable",
+      "FAILED": "Could not assess this CV"
+    }
+  },
   "appList": {
     "pageTitle": "Applications",
     "pageSub": "Candidates who applied to your job posts.",

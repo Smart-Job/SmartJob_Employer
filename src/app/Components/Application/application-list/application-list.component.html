@@ -78,6 +78,7 @@
           <th>{{ 'appList.colCandidate' | translate }}</th>
           <th>{{ 'appList.colPost' | translate }}</th>
           <th>{{ 'appList.colStatus' | translate }}</th>
+          <th>{{ 'appAi.column' | translate }}</th>
           <th>{{ 'appList.colAppliedAt' | translate }}</th>
         </tr>
         </thead>
@@ -118,6 +119,10 @@
             <span class="round" *ngIf="row.interviewSummary?.currentRoundNo">
               {{ 'appList.round' | translate: {no: row.interviewSummary!.currentRoundNo} }}
             </span>
+          </td>
+
+          <td>
+            <app-ai-assessment [assessment]="row.aiAssessment" [compact]="true"></app-ai-assessment>
           </td>
 
           <td class="when">
