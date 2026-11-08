@@ -1,10 +1,12 @@
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {DayRange, dayRangeFrom} from '../../Share/date-range-filter/date-range';
 import {CreateOrderRequest, PaymentOrder, ReturnContext} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
 import {
@@ -39,7 +41,7 @@ import {ToastService} from '../../../Services/toastService';
 @Component({
   selector: 'app-subscription',
   standalone: true,
-  imports: [CommonModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, TranslateModule, MenuComponent, DateRangeFilterComponent],
   templateUrl: './subscription.component.html',
   styleUrl: './subscription.component.scss'
 })
@@ -63,6 +65,11 @@ export class SubscriptionComponent implements OnInit {
   history: CompanySubscription[] = [];
   historyOpen: boolean = false;
   historyLoaded: boolean = false;
+  /** Khoảng ngày tạo dòng gói, 'yyyy-MM-dd'; service đổi sang createdFrom/createdTo. */
+  historyFrom: string = '';
+  historyTo: string = '';
+  /** Đánh số lần tải để kết quả của khoảng cũ về muộn không đè lên khoảng mới. */
+  private historyToken: number = 0;
 
   /* ---------- Hộp xác nhận mua ---------- */
 
@@ -76,6 +83,7 @@ export class SubscriptionComponent implements OnInit {
   work: ReturnContext | null = null;
 
   constructor(private http: HttpClient,
+              private route: ActivatedRoute,
               private router: Router,
               private translate: TranslateService,
               private toast: ToastService) {
@@ -87,6 +95,16 @@ export class SubscriptionComponent implements OnInit {
     this.work = rememberedWork();
     this.load();
     this.loadPlans();
+
+    // Link có sẵn ?from/?to là người ta đang muốn xem lịch sử trong khoảng đó:
+    // mở luôn phần lịch sử, đừng bắt bấm thêm mới thấy bộ lọc đã áp.
+    const range = dayRangeFrom(this.route.snapshot.queryParamMap.get('from'),
+      this.route.snapshot.queryParamMap.get('to'));
+    this.historyFrom = range.from;
+    this.historyTo = range.to;
+    if (this.hasHistoryRange) {
+      this.toggleHistory();
+    }
   }
 
   /* ---------- Đọc ---------- */
@@ -148,18 +166,49 @@ export class SubscriptionComponent implements OnInit {
     }
   }
 
+  get hasHistoryRange(): boolean {
+    return !!this.historyFrom || !!this.historyTo;
+  }
+
+  /**
+   * Đổi khoảng ngày của lịch sử. Ghi ?from=&to= lên đường dẫn như các màn danh
+   * sách khác, để tải lại trang vẫn giữ bộ lọc.
+   */
+  onHistoryRange(range: DayRange): void {
+    this.historyFrom = range.from;
+    this.historyTo = range.to;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {from: range.from || null, to: range.to || null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+    this.loadHistory();
+  }
+
   private loadHistory(): void {
-    this.subscriptionService.getHistory().subscribe({
+    const token = ++this.historyToken;
+    this.historyLoaded = false;
+    this.subscriptionService.getHistory({from: this.historyFrom, to: this.historyTo}).subscribe({
       next: (response: ResponseBackend) => {
+        if (token !== this.historyToken) {
+          return;
+        }
         this.historyLoaded = true;
         if (!response.success) {
+          // Bỏ các dòng cũ: chúng thuộc khoảng ngày trước, để lại là nói sai.
+          this.history = [];
           this.toast.error(response.message);
           return;
         }
         this.history = (response.data ?? []) as CompanySubscription[];
       },
       error: (error: HttpErrorResponse) => {
+        if (token !== this.historyToken) {
+          return;
+        }
         this.historyLoaded = true;
+        this.history = [];
         this.toast.error(errorMessage(error) || this.translate.instant('subs.historyFailed'));
       }
     });

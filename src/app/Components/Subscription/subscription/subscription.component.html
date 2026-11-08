@@ -163,7 +163,16 @@
       </button>
 
       <ng-container *ngIf="historyOpen">
-        <p class="muted" *ngIf="historyLoaded && !history.length">{{ 'subs.noHistory' | translate }}</p>
+        <!-- Lọc theo ngày tạo dòng gói. Gia hạn cùng gói kéo dài dòng cũ chứ
+             không thêm dòng, nên đây là ngày MUA LẦN ĐẦU của dòng đó. -->
+        <app-date-range-filter class="history-range" [from]="historyFrom" [to]="historyTo"
+                               [label]="'subs.filterByCreatedAt' | translate"
+                               (rangeChange)="onHistoryRange($event)"></app-date-range-filter>
+
+        <!-- Đang lọc mà không có dòng nào thì đừng nói "chưa mua gói nào". -->
+        <p class="muted" *ngIf="historyLoaded && !history.length">
+          {{ (hasHistoryRange ? 'subs.noHistoryInRange' : 'subs.noHistory') | translate }}
+        </p>
         <p class="muted" *ngIf="!historyLoaded">{{ 'subs.loading' | translate }}</p>
 
         <div class="history-table" *ngIf="history.length">

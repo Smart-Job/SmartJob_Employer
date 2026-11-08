@@ -4,6 +4,7 @@ import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
 import {API_URL} from '../app.config';
+import {createdRange} from '../Components/Share/date-range-filter/date-range';
 import {CreatePostRequest, UpdatePostRequest} from '../DTO/Request/createPostRequest';
 import {SearchPostRequest} from '../DTO/Request/searchPostRequest';
 import {PostStatus} from '../Models/post';
@@ -50,6 +51,9 @@ export class PostService {
     if (request.status) {
       body['status'] = request.status;
     }
+    // Khoảng ngày tạo là khoảng MỚI của BaseFilter: Đến loại trừ, nên phải đổi
+    // bằng createdRange chứ không phải endOfDay như appliedTo. Đầu trống thì bỏ.
+    Object.assign(body, createdRange({from: request.createdFrom ?? '', to: request.createdTo ?? ''}));
 
     return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
   }

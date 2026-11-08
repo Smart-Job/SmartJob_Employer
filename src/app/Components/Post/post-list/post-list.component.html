@@ -30,6 +30,12 @@
                placeholder="{{ 'postList.searchPlaceholder' | translate }}"/>
       </form>
 
+      <!-- Khoảng ngày tạo tin. Cụm có stylesheet riêng: stylesheet của màn này
+           đã sát ngân sách 8 kB nên không thêm gì vào đây. -->
+      <app-date-range-filter [from]="createdFrom" [to]="createdTo"
+                             [label]="'postList.filterByCreatedAt' | translate"
+                             (rangeChange)="onDateRange($event)"></app-date-range-filter>
+
       <div class="status-tabs" role="group">
         <button type="button" class="status-tab" [class.is-on]="status === ''"
                 (click)="pickStatus('')">

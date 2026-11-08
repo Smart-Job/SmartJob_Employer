@@ -8,6 +8,7 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
 import {API_URL} from '../app.config';
+import {DayRange, createdRange} from '../Components/Share/date-range-filter/date-range';
 import {CreateOrderRequest} from '../Models/payment';
 import {ResponseBackend} from '../Models/response';
 import {buildHeaders} from './apiHeader';
@@ -91,8 +92,14 @@ export class SubscriptionService {
    * Gia hạn cùng gói kéo dài chính dòng đang chạy (cộng dồn số tháng và số
    * tiền) chứ không thêm dòng mới — đừng đếm số dòng ra số lần mua.
    */
-  getHistory(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/subscription/history';
+  getHistory(range: DayRange = {from: '', to: ''}): Observable<ResponseBackend> {
+    // Khoảng ngày tạo dòng gói (createdFrom bao gồm, createdTo loại trừ). Tự
+    // ghép chuỗi bằng encodeURIComponent thay vì HttpParams: HttpParams để
+    // nguyên dấu '+' của '+07:00', mà trên query string '+' bị đọc thành dấu
+    // cách và backend không đọc được mốc giờ. Đầu trống thì không có tham số.
+    const query = Object.entries(createdRange(range))
+      .map(([key, value]) => key + '=' + encodeURIComponent(value as string));
+    this.apiUrl = API_URL + 'employer/subscription/history' + (query.length ? '?' + query.join('&') : '');
     return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.token)});
   }
 }

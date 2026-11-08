@@ -10,6 +10,12 @@ export interface SearchPostRequest {
    * một giá trị enum không hợp lệ.
    */
   status: string;
+  /**
+   * Khoảng ngày tạo tin, dạng 'yyyy-MM-dd' của ô chọn ngày; rỗng là không chặn.
+   * postService đổi sang createdFrom/createdTo (đầu cuối loại trừ) lúc gửi.
+   */
+  createdFrom?: string;
+  createdTo?: string;
   /** Đếm từ 0. */
   page: number;
   size: number;

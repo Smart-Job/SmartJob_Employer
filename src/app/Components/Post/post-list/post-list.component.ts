@@ -16,6 +16,8 @@ import {PostService} from '../../../Services/postService';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {DayRange, dayRangeFrom} from '../../Share/date-range-filter/date-range';
 
 const PAGE_SIZE = 10;
 /** Còn từng này ngày nhận hồ sơ trở xuống thì hàng được tô màu nhắc. */
@@ -25,7 +27,7 @@ const EXPIRE_SOON_DAYS = 3;
   selector: 'app-post-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, MenuComponent,
-    QuotaDialogComponent],
+    QuotaDialogComponent, DateRangeFilterComponent],
   templateUrl: './post-list.component.html',
   styleUrl: './post-list.component.scss'
 })
@@ -41,6 +43,12 @@ export class PostListComponent implements OnInit {
 
   keyword: string = '';
   status: string = '';
+  /**
+   * Khoảng ngày tạo tin, giữ ở dạng 'yyyy-MM-dd' của ô chọn ngày; postService
+   * mới đổi sang mốc giờ (Đến loại trừ) lúc gửi.
+   */
+  createdFrom: string = '';
+  createdTo: string = '';
 
   loading: boolean = true;
   failed: boolean = false;
@@ -74,6 +82,11 @@ export class PostListComponent implements OnInit {
     if (status && POST_STATUSES.includes(status)) {
       this.status = status;
     }
+    // ?from/?to sửa tay sai dạng hoặc ngược chiều thì bỏ, đừng để backend trả 400.
+    const range = dayRangeFrom(this.route.snapshot.queryParamMap.get('from'),
+      this.route.snapshot.queryParamMap.get('to'));
+    this.createdFrom = range.from;
+    this.createdTo = range.to;
     this.load();
   }
 
@@ -84,6 +97,8 @@ export class PostListComponent implements OnInit {
     this.postService.searchPosts({
       keyword: this.keyword.trim(),
       status: this.status,
+      createdFrom: this.createdFrom,
+      createdTo: this.createdTo,
       page: this.page,
       size: PAGE_SIZE
     }).subscribe({
@@ -108,6 +123,23 @@ export class PostListComponent implements OnInit {
   onFilter(): void {
     this.page = 0;
     this.load();
+  }
+
+  /**
+   * Đổi khoảng ngày tạo tin. Ghi lên đường dẫn bằng ?from=&to= như màn hồ sơ
+   * và màn đơn thanh toán, để tải lại hay gửi link vẫn giữ đúng bộ lọc; 'merge'
+   * để không xoá ?status đang có.
+   */
+  onDateRange(range: DayRange): void {
+    this.createdFrom = range.from;
+    this.createdTo = range.to;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {from: range.from || null, to: range.to || null},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+    this.onFilter();
   }
 
   pickStatus(value: string): void {
