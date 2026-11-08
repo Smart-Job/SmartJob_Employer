@@ -1,0 +1,30 @@
+<section class="card pp" *ngIf="visible" [attr.aria-label]="'postProgress.title' | translate">
+
+  <!-- Tuyển được bao nhiêu trong đợt này. Chưa đếm được thì ẩn hẳn, không vẽ
+       một thanh rỗng trông như "chưa tuyển ai". -->
+  <div class="pp-hire" *ngIf="round && hired !== null">
+    <p class="pp-line">
+      <b class="pp-count">{{ 'postProgress.hired' | translate: {hired: hired, total: total} }}</b>
+      <span class="pp-round" *ngIf="round.number > 1">{{ 'appList.roundNo' | translate: {no: round.number} }}</span>
+    </p>
+    <div class="pp-bar" role="progressbar" aria-valuemin="0"
+         [attr.aria-valuemax]="total" [attr.aria-valuenow]="hired"
+         [attr.aria-label]="'postProgress.barLabel' | translate">
+      <span [style.width.%]="percent" [class.is-full]="filled"></span>
+    </div>
+    <p class="hint" *ngIf="total > 0">
+      {{ filled
+        ? ('postProgress.filled' | translate)
+        : ('postProgress.remaining' | translate: {count: total - hired}) }}
+    </p>
+  </div>
+
+  <p class="pp-deadline" *ngIf="expireKey" [class.is-past]="expireLeft! < 0">
+    {{ expireKey | translate: {count: expireLeft, date: dateText(post?.expireDate)} }}
+  </p>
+
+  <!-- Việc đang chờ người tuyển quyết định nên được nhuộm nền. -->
+  <p class="pp-warn" *ngIf="paidKey" role="status">
+    {{ paidKey | translate: {count: paidLeft, date: dateText(post?.paidUntil)} }}
+  </p>
+</section>

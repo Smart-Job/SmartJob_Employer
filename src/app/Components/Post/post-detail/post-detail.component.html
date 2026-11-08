@@ -67,6 +67,10 @@
            backend tự đặt theo hạn nộp, muốn đăng tiếp phải gia hạn trước. -->
       <p class="note" *ngIf="post.status === 'EXPIRED'">{{ 'postDetail.expiredNote' | translate }}</p>
 
+      <!-- ---------- Tiến độ tuyển ---------- -->
+      <!-- Đặt trước mọi chi tiết khác: mở một tin ra là để biết nó đang tới đâu. -->
+      <app-post-progress [post]="post" [round]="currentRound"></app-post-progress>
+
       <!-- ---------- Tóm tắt ---------- -->
       <section class="card">
         <header class="card-head">
@@ -121,6 +125,49 @@
             <dd>{{ dateText(post.featuredUntil) }}</dd>
           </div>
         </dl>
+      </section>
+
+      <!-- ---------- Đợt tuyển ---------- -->
+      <!-- Mỗi lần mở lại tin là một đợt mới với chỉ tiêu riêng. Đơn cũ vẫn ở
+           đợt của nó và vẫn xử lý được, nên mỗi đợt dẫn tới hồ sơ của riêng nó. -->
+      <section class="card" *ngIf="rounds?.length">
+        <header class="card-head">
+          <h2>{{ 'postRound.title' | translate }}</h2>
+          <button type="button" class="btn-ghost" *ngIf="rounds!.length > 1" (click)="goToRound('all')">
+            {{ 'postRound.allApplications' | translate }}
+          </button>
+        </header>
+
+        <div class="day-table">
+          <table>
+            <thead>
+            <tr>
+              <th>{{ 'postRound.round' | translate }}</th>
+              <th>{{ 'postRound.period' | translate }}</th>
+              <th>{{ 'post.positions' | translate }}</th>
+              <th>{{ 'postRound.state' | translate }}</th>
+              <th><span class="sr-only">{{ 'postRound.applications' | translate }}</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let row of rounds" [class.was-featured]="row.current">
+              <td class="nowrap">{{ 'appList.roundNo' | translate: {no: row.number} }}</td>
+              <!-- Dữ liệu cũ (legacy) có thể thiếu mốc: để trống, không đoán. -->
+              <td class="nowrap">{{ dateText(row.openedAt ?? undefined) || '—' }} → {{ dateText(row.closedAt ?? undefined) || (row.current ? ('postRound.now' | translate) : '—') }}</td>
+              <td>{{ row.positions }}</td>
+              <td>
+                {{ (row.closeReason ? 'postRound.reason.' + row.closeReason : (row.current ? 'postRound.open' : 'postRound.closed')) | translate }}
+              </td>
+              <td>
+                <button type="button" class="btn-ghost" (click)="goToRound(row.number)">
+                  {{ 'postRound.applications' | translate }}
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint" *ngIf="hasLegacy">{{ 'postRound.legacy' | translate }}</p>
       </section>
 
       <!-- ---------- Hiệu quả tin ---------- -->

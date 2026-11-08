@@ -76,6 +76,22 @@
   max-width: 320px;
 }
 
+.round-filter {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
+
+// Nút đổi cách xem đứng cuối hàng lọc, tách khỏi các ô lọc.
+.view-toggle {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.board-note {
+  margin: 0 0 14px;
+}
+
 /* ---------- Số đếm gắn trên nút lọc ---------- */
 
 // Nằm trong .status-tab (toàn cục). Hình viên thuốc nhạt để con số tách khỏi

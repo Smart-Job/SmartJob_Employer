@@ -11,12 +11,15 @@ import {PageResult, POST_STATUSES, PostStatus, PostSummary} from '../../../Model
 import {ResponseBackend} from '../../../Models/response';
 import {QuotaExceeded} from '../../../Models/payment';
 import {quotaFrom} from '../../../Services/apiError';
+import {daysLeft, daysLeftKey} from '../../../Services/deadline';
 import {PostService} from '../../../Services/postService';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 const PAGE_SIZE = 10;
+/** Còn từng này ngày nhận hồ sơ trở xuống thì hàng được tô màu nhắc. */
+const EXPIRE_SOON_DAYS = 3;
 
 @Component({
   selector: 'app-post-list',
@@ -326,6 +329,33 @@ export class PostListComponent implements OnInit {
 
   private money(amount: number): string {
     return amount.toLocaleString(this.translate.currentLang || 'vi');
+  }
+
+  /**
+   * Số ngày còn nhận hồ sơ, đọc thẳng từ `expireDate` của hàng — không gọi
+   * thêm API nào cho từng tin. Chỉ có nghĩa với tin đang mở: tin nháp chưa
+   * nhận hồ sơ, tin đóng hay hết hạn thì cột ngày đã nói đủ.
+   */
+  expireLeft(post: PostSummary): number | null {
+    return post.status === 'ACTIVE' ? daysLeft(post.expireDate) : null;
+  }
+
+  expireKey(post: PostSummary): string {
+    return daysLeftKey(this.expireLeft(post), 'postList.left');
+  }
+
+  /** Còn từng này ngày trở xuống thì tô màu nhắc, để liếc cột là thấy tin sắp đóng. */
+  expireSoon(post: PostSummary): boolean {
+    const left = this.expireLeft(post);
+    return left !== null && left <= EXPIRE_SOON_DAYS;
+  }
+
+  /**
+   * Số đợt trên hàng, chỉ khi tin đã mở lại ít nhất một lần: đợt 1 là chuyện
+   * mặc định của mọi tin, ghi ra chỉ thêm chữ.
+   */
+  roundOf(post: PostSummary): number {
+    return (post.recruitmentRound ?? 0) > 1 ? post.recruitmentRound! : 0;
   }
 
   /**

@@ -80,26 +80,8 @@
   }
 }
 
-// Việc đang chờ doanh nghiệp làm nên được nhuộm nền (Luật Nhuộm Nền).
-.db-notice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 14px;
-  margin-top: 16px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  background-color: $tint;
-  border-radius: 10px;
-}
-
-.db-link {
-  font-weight: 600;
-  color: $brand-deep;
-  text-underline-offset: 3px;
-}
+// Dòng nhắc xác minh cũ (.db-notice) đã chuyển vào danh sách việc khởi đầu —
+// xem Components/Dashboard/dash-onboarding.
 
 // Không hộp, không nền: cỡ chữ gánh việc phân cấp, đường kẻ gánh việc chia tách.
 .db-hero {

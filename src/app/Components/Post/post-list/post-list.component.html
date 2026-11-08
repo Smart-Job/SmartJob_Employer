@@ -91,6 +91,11 @@
             <span class="post-sub" *ngIf="post.jobPosition?.name || post.jobPositionCode">
               {{ post.jobPosition?.name || post.jobPositionCode }}
             </span>
+            <!-- Tin đã mở lại: số đợt cho biết hồ sơ đang nhận là của lần tuyển
+                 thứ mấy, khỏi lẫn với hồ sơ của đợt trước. -->
+            <span class="post-sub post-round" *ngIf="roundOf(post)">
+              {{ 'appList.roundNo' | translate: {no: roundOf(post)} }}
+            </span>
           </td>
 
           <td>
@@ -143,6 +148,10 @@
           <td>
             <span *ngIf="dateText(post.expireDate); else noDate">{{ dateText(post.expireDate) }}</span>
             <ng-template #noDate><span class="muted">—</span></ng-template>
+            <!-- Ngày tháng bắt phải tự trừ nhẩm; "còn 2 ngày" thì đọc là biết. -->
+            <span class="post-sub post-left" *ngIf="expireKey(post)" [class.is-soon]="expireSoon(post)">
+              {{ expireKey(post) | translate: {count: expireLeft(post)} }}
+            </span>
           </td>
 
           <td class="num">

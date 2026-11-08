@@ -46,7 +46,9 @@
     "justNow": "Vừa xong",
     "minutes": "{{count}} phút trước",
     "hours": "{{count}} giờ trước",
-    "days": "{{count}} ngày trước"
+    "days": "{{count}} ngày trước",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua"
   },
   "language": {
     "vi": "Tiếng Việt",
@@ -340,6 +342,11 @@
       "ACTIVE": "Đăng tin",
       "CLOSED": "Đóng tin",
       "DRAFT": "Chuyển về nháp"
+    },
+    "left": {
+      "days": "Còn {{count}} ngày",
+      "today": "Hạn cuối hôm nay",
+      "passed": "Đã hết hạn nhận hồ sơ"
     }
   },
   "footer": {
@@ -347,6 +354,23 @@
     "phone": "Số điện thoại",
     "addressValue": "Hà Nội, Việt Nam",
     "phoneValue": "0000000000"
+  },
+  "postRound": {
+    "title": "Đợt tuyển",
+    "round": "Đợt",
+    "period": "Thời gian",
+    "state": "Tình trạng",
+    "now": "nay",
+    "open": "Đang nhận hồ sơ",
+    "closed": "Đã kết thúc",
+    "applications": "Xem hồ sơ",
+    "allApplications": "Hồ sơ mọi đợt",
+    "legacy": "Đơn nộp trước khi có đợt tuyển đều được tính vào đợt 1, nên mốc thời gian của đợt này có thể không đầy đủ.",
+    "reason": {
+      "FILLED": "Đã tuyển đủ",
+      "MANUAL": "Đóng thủ công",
+      "EXPIRED": "Hết hạn"
+    }
   },
   "postDetail": {
     "back": "Về danh sách bài đăng",
@@ -378,6 +402,32 @@
     "notice": {
       "NOT_SUBMITTED": "Công ty của bạn chưa được xác minh. Hoàn tất hồ sơ và nộp giấy phép kinh doanh để xác minh.",
       "REJECTED": "Yêu cầu xác minh công ty bị từ chối. Xem lý do trong hồ sơ công ty rồi nộp lại."
+    },
+    "funnel": {
+      "title": "Hồ sơ đã đi tới bước",
+      "rate": "{{rate}}% từ bước trước",
+      "hint": "Tính theo trạng thái hiện tại của từng hồ sơ. Hồ sơ bị từ chối hoặc ứng viên tự rút chỉ được tính ở bước đầu, vì số liệu chưa cho biết hồ sơ dừng ở bước nào — tỉ lệ các bước sau có thể thấp hơn thực tế."
+    },
+    "start": {
+      "title": "Bắt đầu tuyển dụng",
+      "progress": "Xong {{done}}/{{total}} bước",
+      "stateDone": "đã xong",
+      "stateTodo": "chưa xong",
+      "verify": "Xác minh công ty",
+      "post": "Đăng tin tuyển dụng đầu tiên",
+      "plan": "Chọn gói dịch vụ (không bắt buộc)",
+      "verifyDone": "Công ty đã được xác minh.",
+      "verifyPending": "Giấy phép kinh doanh đã nộp và đang chờ quản trị viên duyệt.",
+      "postDone": "Bạn đã có tin tuyển dụng được đăng.",
+      "postDraft": "Bạn có tin nháp chưa đăng. Đăng tin để bắt đầu nhận hồ sơ.",
+      "postNone": "Tạo tin đầu tiên để bắt đầu nhận hồ sơ ứng viên.",
+      "planDone": "Công ty đang dùng gói trả phí.",
+      "planFree": "Đang dùng gói Miễn phí. Gói trả phí có thêm lượt đăng tin, tin nổi bật và phút phỏng vấn trực tuyến.",
+      "act": {
+        "verify": "Mở hồ sơ công ty",
+        "post": "Đăng tin",
+        "plan": "Xem các gói"
+      }
     }
   },
   "appCvFile": {
@@ -407,6 +457,10 @@
     }
   },
   "appList": {
+    "roundNo": "Đợt {{no}}",
+    "roundCurrent": "hiện tại",
+    "allRounds": "Tất cả đợt",
+    "filterByRound": "Lọc theo đợt tuyển",
     "pageTitle": "Hồ sơ ứng tuyển",
     "pageSub": "Hồ sơ ứng viên đã nộp vào các tin tuyển dụng của doanh nghiệp.",
     "searchPlaceholder": "Tìm theo tên, email hoặc số điện thoại",
@@ -927,5 +981,30 @@
     "cancelling": "Đang gửi...",
     "cancelDone": "Đã ghi nhận yêu cầu huỷ",
     "cancelFailed": "Không gửi được yêu cầu huỷ"
+  },
+  "postProgress": {
+    "title": "Tiến độ tuyển",
+    "hired": "Đã tuyển {{hired}}/{{total}}",
+    "barLabel": "Tiến độ tuyển của đợt hiện tại",
+    "filled": "Đã tuyển đủ chỉ tiêu của đợt này.",
+    "remaining": "Còn cần tuyển {{count}} người.",
+    "expire": {
+      "days": "Còn {{count}} ngày nhận hồ sơ (hạn {{date}}).",
+      "today": "Hôm nay là ngày cuối nhận hồ sơ.",
+      "passed": "Đã hết hạn nhận hồ sơ."
+    },
+    "paid": {
+      "days": "Tin chỉ còn hiển thị {{count}} ngày, tới {{date}}. Qua mốc này, mở lại tin sẽ tốn một lượt đăng tin.",
+      "today": "Hôm nay là ngày cuối tin được hiển thị. Qua hôm nay, mở lại tin sẽ tốn một lượt đăng tin.",
+      "passed": "Thời hạn hiển thị của tin đã hết. Mở lại tin sẽ tốn một lượt đăng tin."
+    }
+  },
+  "appBoard": {
+    "label": "Hồ sơ theo trạng thái",
+    "viewLabel": "Cách xem",
+    "viewList": "Danh sách",
+    "viewBoard": "Bảng",
+    "emptyColumn": "Chưa có hồ sơ",
+    "truncated": "Bảng đang hiện {{shown}} / {{total}} hồ sơ mới nhất. Lọc theo tin, đợt hoặc trạng thái để xem đủ, hoặc chuyển về dạng danh sách."
   }
 }

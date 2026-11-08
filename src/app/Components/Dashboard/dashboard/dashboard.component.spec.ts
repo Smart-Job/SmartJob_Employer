@@ -61,21 +61,36 @@ describe('DashboardComponent', () => {
     expect(link.getAttribute('href')).toBe('/applications?status=APPLIED');
   });
 
-  it('công ty đã xác minh hoặc đang chờ duyệt thì không nhắc', () => {
-    open(overview({companyVerificationStatus: 'PENDING'}));
-    expect(el.querySelector('.db-notice')).toBeNull();
+  // Lời nhắc xác minh nay là bước đầu của danh sách việc khởi đầu.
+  const start = () => el.querySelector('app-dash-onboarding');
+
+  it('đã xác minh và đã đăng tin thì không hiện danh sách khởi đầu', () => {
+    open(overview());
+    expect(start()).toBeNull();
+  });
+
+  it('đang chờ duyệt thì bước xác minh không có gì để bấm', () => {
+    open(overview({companyVerificationStatus: 'PENDING', postsByStatus: {}}));
+    expect(start()!.textContent).toContain('dash.start.verifyPending');
+    expect(start()!.querySelector('.ob-step')!.querySelector('a')).toBeNull();
   });
 
   it('công ty bị từ chối thì nhắc, kèm đường sang hồ sơ công ty', () => {
     open(overview({companyVerificationStatus: 'REJECTED'}));
-    expect(el.querySelector('.db-notice')!.textContent).toContain('dash.notice.REJECTED');
-    expect(el.querySelector('.db-notice a')!.getAttribute('href')).toBe('/update-company-info');
+    expect(start()!.textContent).toContain('dash.notice.REJECTED');
+    expect(start()!.querySelector('.ob-step a')!.getAttribute('href')).toBe('/update-company-info');
   });
 
   it('tài khoản chưa có công ty vẫn dựng được', () => {
     open(overview({companyId: null, companyName: null, companyVerificationStatus: null}));
     expect(el.textContent).toContain('dash.companyUnnamed');
-    expect(el.querySelector('.db-notice')!.textContent).toContain('dash.notice.NOT_SUBMITTED');
+    expect(start()!.textContent).toContain('dash.notice.NOT_SUBMITTED');
+  });
+
+  it('có hồ sơ thì vẽ phễu từ số theo trạng thái', () => {
+    open(overview());
+    expect(el.querySelectorAll('.fn-step').length).toBe(5);
+    expect(el.querySelector('.fn-count')!.textContent).toBe('9');
   });
 
   it('API lỗi thì báo và cho thử lại', () => {

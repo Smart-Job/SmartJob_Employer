@@ -13,11 +13,14 @@ import {ResponseBackend} from '../../../Models/response';
 import {DashboardService} from '../../../Services/dashboardService';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DashFunnelComponent} from '../dash-funnel/dash-funnel.component';
+import {DashOnboardingComponent, onboardingNeeded} from '../dash-onboarding/dash-onboarding.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, MenuComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, MenuComponent, DashFunnelComponent,
+    DashOnboardingComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -63,14 +66,12 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  /** Chỉ hai trạng thái này là việc doanh nghiệp phải làm. Đang chờ duyệt thì chỉ cần đợi. */
-  get verifyNeedsAction(): boolean {
-    const status = this.overview?.companyVerificationStatus;
-    return !status || status === 'NOT_SUBMITTED' || status === 'REJECTED';
-  }
-
-  get verifyNoticeKey(): string {
-    return 'dash.notice.' + (this.overview?.companyVerificationStatus ?? 'NOT_SUBMITTED');
+  /**
+   * Còn bước khởi đầu nào chưa xong (xác minh công ty, đăng tin đầu tiên).
+   * Lời nhắc xác minh giờ nằm ở bước đầu của danh sách đó.
+   */
+  get needsOnboarding(): boolean {
+    return onboardingNeeded(this.overview);
   }
 
   applicationCount(status: string): number {

@@ -1,0 +1,23 @@
+<!-- Việc đang chờ công ty làm nên được nhuộm nền (Luật Nhuộm Nền). -->
+<section class="ob" *ngIf="steps.length" [attr.aria-label]="'dash.start.title' | translate">
+  <header class="ob-head">
+    <h2>{{ 'dash.start.title' | translate }}</h2>
+    <span class="ob-progress">{{ 'dash.start.progress' | translate: {done: doneCount, total: steps.length} }}</span>
+  </header>
+
+  <ol class="ob-steps">
+    <li class="ob-step" *ngFor="let step of steps; let i = index" [class.is-done]="step.done">
+      <span class="ob-mark" aria-hidden="true">{{ step.done ? '✓' : i + 1 }}</span>
+      <span class="ob-text">
+        <b>
+          {{ 'dash.start.' + step.key | translate }}
+          <span class="sr-only">— {{ (step.done ? 'dash.start.stateDone' : 'dash.start.stateTodo') | translate }}</span>
+        </b>
+        <span class="ob-detail">{{ step.detail | translate }}</span>
+      </span>
+      <a class="ob-link" *ngIf="!step.done && step.link" [routerLink]="step.link" [queryParams]="step.query">
+        {{ 'dash.start.act.' + step.key | translate }}
+      </a>
+    </li>
+  </ol>
+</section>

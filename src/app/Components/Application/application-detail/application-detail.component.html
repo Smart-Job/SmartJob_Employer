@@ -34,6 +34,10 @@
             <button type="button" class="post-link" *ngIf="app.postId" (click)="goToPost()">
               {{ app.postTitle || ('appDetail.viewPost' | translate) }}
             </button>
+            <ng-container *ngIf="app.recruitmentRound">
+              <span class="dot-sep" aria-hidden="true">·</span>
+              <span>{{ 'appList.roundNo' | translate: {no: app.recruitmentRound} }}</span>
+            </ng-container>
             <span class="dot-sep" *ngIf="timeText(app.appliedAt)" aria-hidden="true">·</span>
             <span *ngIf="timeText(app.appliedAt)">
               {{ 'appDetail.appliedAt' | translate: {time: timeText(app.appliedAt)} }}

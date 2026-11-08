@@ -1,0 +1,23 @@
+<section class="fn" *ngIf="total > 0">
+  <h2>{{ 'dash.funnel.title' | translate }}</h2>
+
+  <ol class="fn-steps">
+    <li class="fn-step" *ngFor="let step of steps">
+      <span class="fn-label">
+        <span class="tab-dot" [ngClass]="'app-status--' + step.status" aria-hidden="true"></span>
+        {{ 'appList.status.' + step.status | translate }}
+      </span>
+      <!-- Thanh chỉ là hình minh hoạ cho con số bên cạnh; trình đọc màn hình
+           đọc con số là đủ. -->
+      <span class="fn-track" aria-hidden="true">
+        <span class="fn-bar" [style.width.%]="step.width"></span>
+      </span>
+      <b class="fn-count">{{ step.reached }}</b>
+      <span class="fn-rate">
+        <ng-container *ngIf="step.rate !== null">{{ 'dash.funnel.rate' | translate: {rate: step.rate} }}</ng-container>
+      </span>
+    </li>
+  </ol>
+
+  <p class="hint">{{ 'dash.funnel.hint' | translate }}</p>
+</section>

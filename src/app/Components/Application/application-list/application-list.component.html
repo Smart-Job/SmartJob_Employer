@@ -29,9 +29,31 @@
           </select>
         </div>
 
+        <!-- Đợt tuyển của tin đang lọc. Tin mới đăng một lần thì không có gì để chọn. -->
+        <div class="post-filter round-filter" *ngIf="showRounds">
+          <label for="round" class="sr-only">{{ 'appList.filterByRound' | translate }}</label>
+          <select id="round" name="round" [(ngModel)]="round" (ngModelChange)="onRoundChange()">
+            <option *ngFor="let row of rounds" [ngValue]="row.number">{{ roundLabel(row) }}</option>
+            <option [ngValue]="null">{{ 'appList.allRounds' | translate }}</option>
+          </select>
+        </div>
+
         <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
           {{ 'appList.clearAll' | translate }}
         </button>
+
+        <!-- Hai cách xem cùng một bộ lọc: danh sách để đọc kỹ từng đơn, bảng
+             cột để thấy hàng đợi đang dồn ở bước nào. -->
+        <div class="view-toggle" role="group" [attr.aria-label]="'appBoard.viewLabel' | translate">
+          <button type="button" class="status-tab" [class.is-on]="view === 'list'"
+                  [attr.aria-pressed]="view === 'list'" (click)="setView('list')">
+            {{ 'appBoard.viewList' | translate }}
+          </button>
+          <button type="button" class="status-tab" [class.is-on]="view === 'board'"
+                  [attr.aria-pressed]="view === 'board'" (click)="setView('board')">
+            {{ 'appBoard.viewBoard' | translate }}
+          </button>
+        </div>
       </div>
 
       <!-- Số đếm từ overview gắn thẳng vào nút lọc: một chỗ vừa cho biết mỗi
@@ -70,8 +92,19 @@
       </button>
     </section>
 
+    <!-- Bảng cột. Số trên đầu cột lấy từ overview, nhưng overview không biết
+         từ khoá đang tìm — đang tìm thì đếm thẻ trên màn cho khớp với thứ thấy. -->
+    <section class="card" *ngIf="view === 'board' && !loading && !failed && items.length">
+      <p class="hint board-note" *ngIf="boardTruncated" role="status">
+        {{ 'appBoard.truncated' | translate: {shown: items.length, total: totalItems} }}
+      </p>
+      <app-application-board [items]="items" [picked]="picked"
+                             [overview]="searched ? null : overview"
+                             [showPost]="postId === null"></app-application-board>
+    </section>
+
     <!-- Danh sách -->
-    <section class="card app-table" *ngIf="!loading && !failed && items.length">
+    <section class="card app-table" *ngIf="view === 'list' && !loading && !failed && items.length">
       <table>
         <thead>
         <tr>
@@ -108,6 +141,7 @@
           <td>
             <span *ngIf="postTitleOf(row); else noPost">{{ postTitleOf(row) }}</span>
             <ng-template #noPost><span class="muted">—</span></ng-template>
+            <span class="round" *ngIf="rowRound(row)">{{ 'appList.roundNo' | translate: {no: rowRound(row)} }}</span>
           </td>
 
           <td>
@@ -135,7 +169,7 @@
     </section>
 
     <!-- Phân trang -->
-    <nav class="pager" *ngIf="!loading && !failed && totalPages > 1">
+    <nav class="pager" *ngIf="view === 'list' && !loading && !failed && totalPages > 1">
       <button type="button" class="pager-btn" [disabled]="page === 0" (click)="goToPage(page - 1)">
         {{ 'appList.prev' | translate }}
       </button>

@@ -206,6 +206,14 @@ $label: #475569;
     display: flex;
     align-items: flex-start;
   }
+
+  // Tiêu đề ngày: chữ nhãn nhỏ, không viết hoa giãn chữ (xem DESIGN.md).
+  .nb-day {
+    padding: 10px 11px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $label;
+  }
 }
 
 .nb-row {

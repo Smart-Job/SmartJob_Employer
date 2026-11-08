@@ -100,6 +100,12 @@ export interface PostSummary {
 
   status?: PostStatus;
 
+  /**
+   * Số đợt tuyển hiện tại. Mỗi lần mở lại tin đã đóng/hết hạn là một đợt mới;
+   * tin chưa từng đăng là 0.
+   */
+  recruitmentRound?: number;
+
   /* ---------- Gói dịch vụ (thêm 31/10/2026) ---------- */
 
   /**
@@ -132,4 +138,25 @@ export interface PageResult<T> {
   first: boolean;
   last: boolean;
   empty: boolean;
+}
+
+/** Vì sao một đợt tuyển kết thúc. */
+export type RoundCloseReason = 'FILLED' | 'MANUAL' | 'EXPIRED';
+
+/**
+ * Một đợt tuyển của tin — GET employer/posts/{id}/recruitment-rounds, số đợt
+ * giảm dần. Dữ liệu `legacy` (trước khi có đợt tuyển) có thể thiếu hai mốc giờ:
+ * vẫn hiện là đợt của nó, đừng đoán mốc từ ngày hiện tại của tin.
+ */
+export interface RecruitmentRound {
+  number: number;
+  openedAt?: string | null;
+  /** Đợt hiện tại còn ACTIVE nhưng quá hạn thì backend tự điền mốc hết hạn. */
+  closedAt?: string | null;
+  closeReason?: RoundCloseReason | null;
+  /** Chỉ tiêu của riêng đợt này. */
+  positions: number;
+  legacy: boolean;
+  /** Chỉ đợt mới nhất mang true. */
+  current: boolean;
 }

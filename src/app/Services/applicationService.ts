@@ -47,6 +47,10 @@ export class ApplicationService {
     if (filter.postId) {
       body['postId'] = filter.postId;
     }
+    // Bỏ trường là lấy mọi đợt — đây là cách nói "tất cả đợt", không gửi 0.
+    if (filter.recruitmentRound) {
+      body['recruitmentRound'] = filter.recruitmentRound;
+    }
     if (filter.statuses?.length) {
       body['statuses'] = filter.statuses;
     }
@@ -91,11 +95,19 @@ export class ApplicationService {
    * Số đơn theo từng trạng thái, cho dãy đếm trên đầu trang.
    *
    * Có `postId` thì đếm trong phạm vi một tin, không có thì đếm cả tài khoản.
+   * `recruitmentRound` phải là CÙNG số đang lọc danh sách, không thì số đếm và
+   * danh sách nói hai chuyện khác nhau. Bỏ trống là gộp mọi đợt.
    * Đây là tham số truy vấn chứ không phải thân yêu cầu — lệnh này là GET.
    */
-  getOverview(postId?: number | null): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/overview'
-      + (postId ? '?postId=' + postId : '');
+  getOverview(postId?: number | null, recruitmentRound?: number | null): Observable<ResponseBackend> {
+    const query: string[] = [];
+    if (postId) {
+      query.push('postId=' + postId);
+    }
+    if (recruitmentRound) {
+      query.push('recruitmentRound=' + recruitmentRound);
+    }
+    this.apiUrl = API_URL + 'employer/applications/overview' + (query.length ? '?' + query.join('&') : '');
     this.idToken = this.tokenService.getToken();
     return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
   }

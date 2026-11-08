@@ -18,18 +18,19 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {Lookup} from '../../../Models/lookup';
 import {PostFeatureResult, PostStats, QuotaExceeded} from '../../../Models/payment';
-import {PostStatus, PostSummary} from '../../../Models/post';
+import {PostStatus, PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {errorMessage, quotaFrom} from '../../../Services/apiError';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
+import {PostProgressComponent} from '../post-progress/post-progress.component';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [CommonModule, TranslateModule, MenuComponent, QuotaDialogComponent],
+  imports: [CommonModule, TranslateModule, MenuComponent, QuotaDialogComponent, PostProgressComponent],
   templateUrl: './post-detail.component.html',
   styleUrl: './post-detail.component.scss'
 })
@@ -56,6 +57,9 @@ export class PostDetailComponent implements OnInit {
   quotaWork: 'PUBLISH_POST' | 'FEATURE_POST' = 'PUBLISH_POST';
 
   featuring: boolean = false;
+
+  /** Các đợt tuyển, mới nhất trước. null là chưa đọc được — ẩn khối đi. */
+  rounds: RecruitmentRound[] | null = null;
 
   stats: PostStats | null = null;
   statsOpen: boolean = false;
@@ -109,6 +113,9 @@ export class PostDetailComponent implements OnInit {
         this.loading = false;
         if (response.success && response.data) {
           this.post = response.data as PostSummary;
+          // Đọc lại đợt mỗi lần đọc lại tin: đóng, mở lại hay sửa chỉ tiêu đều
+          // có thể mở đợt mới hoặc đóng đợt hiện tại.
+          this.loadRounds();
         } else {
           this.failed = true;
           this.toast.error(response.message);
@@ -119,6 +126,46 @@ export class PostDetailComponent implements OnInit {
         this.failed = true;
         this.toast.error(error.error?.message ?? this.translate.instant('post.loadFailed'));
       }
+    });
+  }
+
+  /** Hỏng thì im lặng ẩn khối: đây là thông tin phụ của màn. */
+  private loadRounds(): void {
+    const postId = this.postId;
+    if (postId === null) {
+      return;
+    }
+    this.postService.getRecruitmentRounds(postId).subscribe({
+      next: (response: ResponseBackend) => {
+        if (postId === this.postId) {
+          this.rounds = response.success && Array.isArray(response.data) ? response.data : null;
+        }
+      },
+      error: () => {
+        if (postId === this.postId) {
+          this.rounds = null;
+        }
+      }
+    });
+  }
+
+  /**
+   * Đợt đang chạy, cho khối tiến độ tuyển. Trả lại đúng object trong mảng
+   * chứ không dựng mới, để khối con chỉ đếm lại khi mảng đợt được đọc lại.
+   */
+  get currentRound(): RecruitmentRound | null {
+    return this.rounds?.find(row => row.current) ?? null;
+  }
+
+  get hasLegacy(): boolean {
+    return !!this.rounds?.some(row => row.legacy);
+  }
+
+  /** Hồ sơ của đúng một đợt; 'all' là mọi đợt của tin. */
+  goToRound(round: number | 'all'): void {
+    const current = this.rounds?.find(row => row.current)?.number;
+    this.router.navigate(['/applications'], {
+      queryParams: {postId: this.postId, round: round === current ? null : round}
     });
   }
 

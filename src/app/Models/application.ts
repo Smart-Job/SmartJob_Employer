@@ -195,6 +195,11 @@ export interface AiAssessment {
 export interface Application {
   id: number;
   status?: ApplicationStatus;
+  /**
+   * Đợt tuyển của tin lúc đơn được nộp, đánh số từ 1. Khác hẳn
+   * `interviewSummary.currentRoundNo` là vòng phỏng vấn của riêng đơn này.
+   */
+  recruitmentRound?: number;
   appliedAt?: string;
   statusChangedAt?: string;
 
@@ -276,6 +281,8 @@ export interface ApplicationFilter {
   size: number;
   keyword?: string;
   postId?: number | null;
+  /** Một đợt của tin; null là mọi đợt, kể cả khi có postId. */
+  recruitmentRound?: number | null;
   statuses?: ApplicationStatus[] | null;
   appliedFrom?: string | null;
   appliedTo?: string | null;

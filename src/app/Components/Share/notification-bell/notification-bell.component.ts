@@ -11,10 +11,11 @@
 // đoán, đúng như .header-logout bên cạnh.
 
 import {CommonModule} from '@angular/common';
-import {Component, ElementRef, HostListener, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, HostListener, Input, OnInit, ViewChild, computed} from '@angular/core';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {NotificationItem} from '../../../Models/notification';
 import {NotificationHub} from '../../../Services/notificationHub';
+import {DayGroup, groupByDay} from './day-groups';
 
 /** Quá số này thì huy hiệu thôi đếm chính xác, vì chỗ chỉ đủ hai chữ số. */
 const BADGE_MAX = 99;
@@ -40,6 +41,22 @@ export class NotificationBellComponent implements OnInit {
   @ViewChild('box') box?: ElementRef<HTMLElement>;
 
   constructor(public hub: NotificationHub, private translate: TranslateService) {
+  }
+
+  /**
+   * Thông báo chia theo ngày. computed để chỉ chia lại khi danh sách đổi, không
+   * phải ở mỗi vòng vẽ lại của cả cột menu.
+   */
+  readonly groups = computed(() => groupByDay(this.hub.items()));
+
+  /** Tiêu đề một nhóm: "Hôm nay", "Hôm qua", hoặc thứ + ngày tháng. */
+  dayLabel(group: DayGroup): string {
+    if (group.key === 'today' || group.key === 'yesterday') {
+      return this.translate.instant('notif.' + group.key);
+    }
+    return new Date(group.time).toLocaleDateString(
+      (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN',
+      {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'});
   }
 
   ngOnInit() {

@@ -24,10 +24,9 @@
           </p>
         </header>
 
-        <div class="db-notice" *ngIf="verifyNeedsAction">
-          <span>{{ verifyNoticeKey | translate }}</span>
-          <a class="db-link" routerLink="/update-company-info">{{ 'dash.noticeAct' | translate }}</a>
-        </div>
+        <!-- Công ty mới: danh sách việc theo thứ tự thay cho dòng nhắc xác minh
+             lẻ loi — nó gánh luôn lời nhắc đó ở bước đầu. -->
+        <app-dash-onboarding *ngIf="needsOnboarding" [overview]="data"></app-dash-onboarding>
 
         <!-- Ba con số đáng xem nhất. Không phải biểu đồ: mỗi số là một việc để bấm vào. -->
         <section class="db-hero" [attr.aria-label]="'dash.heroLabel' | translate">
@@ -44,6 +43,11 @@
             <span>{{ 'dash.activePosts' | translate }}</span>
           </a>
         </section>
+
+        <!-- Phễu đứng trước hai cột số: cùng số liệu, nhưng đọc thành một
+             hành trình thì thấy ngay bước nào đang rơi rụng. -->
+        <app-dash-funnel [total]="data.totalApplications"
+                         [byStatus]="data.applicationsByStatus"></app-dash-funnel>
 
         <div class="db-columns">
           <section>

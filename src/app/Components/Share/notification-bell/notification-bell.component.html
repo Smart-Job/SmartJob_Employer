@@ -35,8 +35,12 @@
 
     <p class="nb-note" *ngIf="!hub.loading() && !hub.items().length">{{ 'notif.empty' | translate }}</p>
 
+    <!-- Một danh sách, một khung cuộn; tiêu đề ngày chỉ là một hàng chen vào
+         chỗ sang ngày, không tách thành nhiều danh sách cuộn riêng. -->
     <ul class="nb-list" *ngIf="hub.items().length">
-      <li *ngFor="let row of hub.items()">
+      <ng-container *ngFor="let group of groups()">
+      <li class="nb-day">{{ dayLabel(group) }}</li>
+      <li *ngFor="let row of group.items">
 
         <!-- Cả hàng bấm được chứ không chỉ tiêu đề: đích bấm to hơn thì tay
              không phải ngắm. -->
@@ -58,6 +62,7 @@
           </svg>
         </button>
       </li>
+      </ng-container>
     </ul>
 
     <button type="button" class="nb-more" *ngIf="hub.items().length && !hub.done()"

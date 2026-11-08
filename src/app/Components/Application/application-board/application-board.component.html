@@ -1,0 +1,48 @@
+<ng-template #card let-row>
+  <!-- Cả thẻ là một liên kết thật: mở tab mới và sao chép địa chỉ vẫn dùng được. -->
+  <li class="bd-card" [class.is-new]="row.viewed === false">
+    <a class="bd-name" [routerLink]="['/applications', row.id]">
+      {{ row.fullName || ('appList.noName' | translate) }}
+    </a>
+    <!-- Đơn chưa mở lần nào: một chấm nhỏ, giống hàng trong dạng danh sách. -->
+    <span class="bd-dot" *ngIf="row.viewed === false" [attr.title]="'appList.unread' | translate"></span>
+    <span class="sr-only" *ngIf="row.viewed === false">{{ 'appList.unread' | translate }}</span>
+    <span class="bd-sub" *ngIf="showPost && row.postTitle">{{ row.postTitle }}</span>
+    <app-ai-assessment [assessment]="row.aiAssessment" [compact]="true"></app-ai-assessment>
+    <span class="bd-sub bd-time" *ngIf="timeText(row.appliedAt)">{{ timeText(row.appliedAt) }}</span>
+  </li>
+</ng-template>
+
+<div class="bd" [attr.aria-label]="'appBoard.label' | translate" role="region">
+  <section class="bd-col" *ngFor="let column of mainColumns">
+    <h2 class="bd-head">
+      <span class="tab-dot" [ngClass]="'app-status--' + column.status" aria-hidden="true"></span>
+      <span>{{ 'appList.status.' + column.status | translate }}</span>
+      <b>{{ countOf(column) }}</b>
+    </h2>
+    <ul class="bd-list">
+      <ng-container *ngFor="let row of column.items; trackBy: trackById">
+        <ng-container *ngTemplateOutlet="card; context: {$implicit: row}"></ng-container>
+      </ng-container>
+    </ul>
+    <p class="bd-empty" *ngIf="!column.items.length">{{ 'appBoard.emptyColumn' | translate }}</p>
+  </section>
+</div>
+
+<!-- Từ chối và tự rút gập lại ở cuối: đơn đã dừng, không còn việc gì chờ làm,
+     mở ra thì vẫn xem lại được. -->
+<div class="bd-stops" *ngIf="stopColumns.length">
+  <details class="bd-stop" *ngFor="let column of stopColumns">
+    <summary class="bd-head">
+      <span class="tab-dot" [ngClass]="'app-status--' + column.status" aria-hidden="true"></span>
+      <span>{{ 'appList.status.' + column.status | translate }}</span>
+      <b>{{ countOf(column) }}</b>
+    </summary>
+    <ul class="bd-list bd-list--wrap">
+      <ng-container *ngFor="let row of column.items; trackBy: trackById">
+        <ng-container *ngTemplateOutlet="card; context: {$implicit: row}"></ng-container>
+      </ng-container>
+    </ul>
+    <p class="bd-empty" *ngIf="!column.items.length">{{ 'appBoard.emptyColumn' | translate }}</p>
+  </details>
+</div>

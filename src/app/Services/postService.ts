@@ -117,6 +117,16 @@ export class PostService {
    * Tách sẵn trung bình ngày nổi bật và ngày thường để so được hai bên; nhóm
    * nào chưa có ngày nào thì trung bình của nhóm đó là null, KHÔNG phải 0.
    */
+  /**
+   * Các đợt tuyển của một tin, đợt mới nhất trước. Trả `RecruitmentRound[]`;
+   * tin chưa từng đăng trả mảng rỗng.
+   */
+  getRecruitmentRounds(postId: number): Observable<ResponseBackend> {
+    this.apiUrl = API_URL + 'employer/posts/' + postId + '/recruitment-rounds';
+    this.idToken = this.tokenService.getToken();
+    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+  }
+
   getStats(postId: number): Observable<ResponseBackend> {
     this.apiUrl = API_URL + 'employer/posts/' + postId + '/stats';
     this.idToken = this.tokenService.getToken();

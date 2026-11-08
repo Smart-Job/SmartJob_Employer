@@ -46,7 +46,9 @@
     "justNow": "Just now",
     "minutes": "{{count}} minutes ago",
     "hours": "{{count}} hours ago",
-    "days": "{{count}} days ago"
+    "days": "{{count}} days ago",
+    "today": "Today",
+    "yesterday": "Yesterday"
   },
   "language": {
     "vi": "Tiếng Việt",
@@ -340,6 +342,11 @@
       "ACTIVE": "Publish",
       "CLOSED": "Close post",
       "DRAFT": "Move back to draft"
+    },
+    "left": {
+      "days": "{{count}} days left",
+      "today": "Closes today",
+      "passed": "No longer accepting applications"
     }
   },
   "footer": {
@@ -347,6 +354,23 @@
     "phone": "Phone",
     "addressValue": "Hanoi, Vietnam",
     "phoneValue": "0000000000"
+  },
+  "postRound": {
+    "title": "Recruitment rounds",
+    "round": "Round",
+    "period": "Period",
+    "state": "State",
+    "now": "now",
+    "open": "Accepting applications",
+    "closed": "Ended",
+    "applications": "View applications",
+    "allApplications": "All rounds",
+    "legacy": "Applications sent before rounds existed all count as round 1, so its dates may be incomplete.",
+    "reason": {
+      "FILLED": "Positions filled",
+      "MANUAL": "Closed manually",
+      "EXPIRED": "Expired"
+    }
   },
   "postDetail": {
     "back": "Back to job posts",
@@ -378,6 +402,32 @@
     "notice": {
       "NOT_SUBMITTED": "Your company is not verified yet. Complete the profile and submit your business license.",
       "REJECTED": "Your company verification was rejected. See the reason in the company profile, then resubmit."
+    },
+    "funnel": {
+      "title": "Applications that reached each step",
+      "rate": "{{rate}}% of previous step",
+      "hint": "Based on each application's current status. Rejected and withdrawn applications only count at the first step, because the data does not say where they stopped — later rates may be lower than reality."
+    },
+    "start": {
+      "title": "Get started",
+      "progress": "{{done}}/{{total}} steps done",
+      "stateDone": "done",
+      "stateTodo": "not done",
+      "verify": "Verify your company",
+      "post": "Publish your first job post",
+      "plan": "Choose a plan (optional)",
+      "verifyDone": "Your company is verified.",
+      "verifyPending": "Your business registration was submitted and is waiting for admin review.",
+      "postDone": "You have a published job post.",
+      "postDraft": "You have unpublished drafts. Publish one to start receiving applications.",
+      "postNone": "Create your first post to start receiving applications.",
+      "planDone": "Your company is on a paid plan.",
+      "planFree": "You are on the Free plan. Paid plans add post credits, featured posts and online interview minutes.",
+      "act": {
+        "verify": "Open company profile",
+        "post": "Publish a post",
+        "plan": "See plans"
+      }
     }
   },
   "appCvFile": {
@@ -407,6 +457,10 @@
     }
   },
   "appList": {
+    "roundNo": "Round {{no}}",
+    "roundCurrent": "current",
+    "allRounds": "All rounds",
+    "filterByRound": "Filter by recruitment round",
     "pageTitle": "Applications",
     "pageSub": "Candidates who applied to your job posts.",
     "searchPlaceholder": "Search by name, email or phone",
@@ -927,5 +981,30 @@
     "cancelling": "Sending...",
     "cancelDone": "Cancellation request recorded",
     "cancelFailed": "Could not send the cancellation request"
+  },
+  "postProgress": {
+    "title": "Hiring progress",
+    "hired": "Hired {{hired}}/{{total}}",
+    "barLabel": "Hiring progress of the current round",
+    "filled": "This round's target has been filled.",
+    "remaining": "{{count}} more to hire.",
+    "expire": {
+      "days": "{{count}} days left to receive applications (deadline {{date}}).",
+      "today": "Today is the last day to receive applications.",
+      "passed": "No longer accepting applications."
+    },
+    "paid": {
+      "days": "This post stays visible for {{count}} more days, until {{date}}. After that, reopening it uses one post credit.",
+      "today": "Today is the last day this post is visible. After today, reopening it uses one post credit.",
+      "passed": "This post's visibility period has ended. Reopening it uses one post credit."
+    }
+  },
+  "appBoard": {
+    "label": "Applications by status",
+    "viewLabel": "View",
+    "viewList": "List",
+    "viewBoard": "Board",
+    "emptyColumn": "No applications",
+    "truncated": "The board shows the {{shown}} most recent of {{total}} applications. Filter by post, round or status to see them all, or switch back to the list."
   }
 }

@@ -1,0 +1,73 @@
+@use '../../../../styles/tokens' as *;
+
+.pp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pp-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.pp-count {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-round {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $muted;
+}
+
+// Thanh mảnh, không bo tròn cầu kỳ: nó là một con số vẽ ra, không phải nút.
+.pp-bar {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  background-color: $tint-strong;
+  border-radius: 999px;
+
+  span {
+    display: block;
+    height: 100%;
+    background-color: $brand-dark;
+    border-radius: inherit;
+    transition: width .3s ease;
+  }
+
+  // Đủ chỉ tiêu thì đổi sang màu "đã tuyển" của trạng thái hồ sơ HIRED.
+  span.is-full {
+    background-color: #166534;
+  }
+}
+
+.pp-deadline {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+
+  &.is-past {
+    color: $danger;
+  }
+}
+
+.pp-warn {
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #92400E;
+  background-color: #FEF3C7;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-bar span {
+    transition: none;
+  }
+}
