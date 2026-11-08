@@ -31,9 +31,15 @@
       </button>
     </div>
 
+    <app-notification-filter></app-notification-filter>
+
     <p class="nb-note" *ngIf="hub.loading() && !hub.items().length">{{ 'common.loading' | translate }}</p>
 
-    <p class="nb-note" *ngIf="!hub.loading() && !hub.items().length">{{ 'notif.empty' | translate }}</p>
+    <!-- Đang lọc mà rỗng thì nói là rỗng THEO BỘ LỌC, đừng nói "chưa có
+         thông báo nào" trong khi hộp thư vẫn còn những mục khác. -->
+    <p class="nb-note" *ngIf="!hub.loading() && !hub.items().length">
+      {{ (hub.unreadOnly() || hub.targetType() ? 'notif.emptyFiltered' : 'notif.empty') | translate }}
+    </p>
 
     <!-- Một danh sách, một khung cuộn; tiêu đề ngày chỉ là một hàng chen vào
          chỗ sang ngày, không tách thành nhiều danh sách cuộn riêng. -->

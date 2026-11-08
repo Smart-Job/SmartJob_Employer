@@ -30,6 +30,12 @@
         <input type="search" name="code" [(ngModel)]="keyword"
                placeholder="{{ 'payList.searchPlaceholder' | translate }}"/>
       </form>
+
+      <!-- Lọc theo ngày tạo đơn — tìm lại một lần thanh toán khi chỉ nhớ
+           khoảng thời gian chứ không nhớ mã. -->
+      <app-date-range-filter [from]="from" [to]="to"
+                             [label]="'payList.filterByDate' | translate"
+                             (rangeChange)="onDateRange($event)"></app-date-range-filter>
     </section>
 
     <p class="muted" *ngIf="loading">{{ 'payList.loading' | translate }}</p>

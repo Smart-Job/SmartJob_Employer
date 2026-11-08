@@ -6,6 +6,8 @@ import {Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {DayRange, endOfDay, startOfDay} from '../../Share/date-range-filter/date-range';
 import {PaymentOrder, PaymentPage, PaymentStatus} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
 import {errorMessage} from '../../../Services/apiError';
@@ -28,7 +30,7 @@ const TABS: (PaymentStatus | '')[] = ['', 'PENDING', 'SUCCESS', 'FAILED', 'EXPIR
 @Component({
   selector: 'app-payment-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeFilterComponent],
   templateUrl: './payment-list.component.html',
   styleUrl: './payment-list.component.scss'
 })
@@ -45,6 +47,9 @@ export class PaymentListComponent implements OnInit {
   tabs = TABS;
   status: PaymentStatus | '' = '';
   keyword: string = '';
+  /** Khoảng ngày tạo đơn, dạng 'yyyy-MM-dd'; rỗng là không chặn đầu đó. */
+  from: string = '';
+  to: string = '';
 
   /** Đơn đang hỏi có chắc xin huỷ không. */
   cancelling: PaymentOrder | null = null;
@@ -72,7 +77,11 @@ export class PaymentListComponent implements OnInit {
       page: this.page,
       size: PAGE_SIZE,
       status: this.status || null,
-      code: this.keyword
+      code: this.keyword,
+      // Backend đọc from/to thành Instant; "đến ngày" phải phủ trọn ngày đó
+      // (backend so `createdAt < to`, nên 23:59:59.999 vẫn lấy đủ cả ngày).
+      from: startOfDay(this.from),
+      to: endOfDay(this.to)
     }).subscribe({
       next: (response: ResponseBackend) => {
         this.loading = false;
@@ -106,6 +115,13 @@ export class PaymentListComponent implements OnInit {
   onSearch(): void {
     this.page = 0;
     this.load();
+  }
+
+  /** Đổi khoảng ngày tạo đơn thì tìm lại từ trang đầu. */
+  onDateRange(range: DayRange): void {
+    this.from = range.from;
+    this.to = range.to;
+    this.onSearch();
   }
 
   goPage(step: number): void {

@@ -225,7 +225,11 @@ export interface InterviewFilter {
   statuses?: InterviewStatus[] | null;
   /** Chỉ lấy buổi đang chờ mình làm gì đó. */
   needsAction?: boolean | null;
-  /** Chỉ lấy buổi chưa diễn ra. */
+  /**
+   * Chỉ lấy buổi chưa diễn ra. LƯU Ý: phía nhà tuyển dụng backend ghi đè
+   * trường này thành null nên gửi đi không có tác dụng — muốn "sắp tới" thì
+   * dùng `from` + `statuses` (xem InterviewListComponent.currentFilter()).
+   */
   upcoming?: boolean | null;
   postId?: number | null;
   applicationId?: number | null;

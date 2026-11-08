@@ -38,6 +38,11 @@
           </select>
         </div>
 
+        <!-- Khoảng ngày nộp: lọc cả danh sách lẫn bảng cột, như mọi ô lọc khác. -->
+        <app-date-range-filter [from]="appliedFrom" [to]="appliedTo"
+                               [label]="'appList.filterByAppliedAt' | translate"
+                               (rangeChange)="onDateRange($event)"></app-date-range-filter>
+
         <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
           {{ 'appList.clearAll' | translate }}
         </button>
@@ -93,13 +98,14 @@
     </section>
 
     <!-- Bảng cột. Số trên đầu cột lấy từ overview, nhưng overview không biết
-         từ khoá đang tìm — đang tìm thì đếm thẻ trên màn cho khớp với thứ thấy. -->
+         từ khoá đang tìm hay khoảng ngày nộp — đang lọc theo hai thứ đó thì
+         đếm thẻ trên màn cho khớp với thứ thấy. -->
     <section class="card" *ngIf="view === 'board' && !loading && !failed && items.length">
       <p class="hint board-note" *ngIf="boardTruncated" role="status">
         {{ 'appBoard.truncated' | translate: {shown: items.length, total: totalItems} }}
       </p>
       <app-application-board [items]="items" [picked]="picked"
-                             [overview]="searched ? null : overview"
+                             [overview]="searched || hasDateRange ? null : overview"
                              [showPost]="postId === null"></app-application-board>
     </section>
 

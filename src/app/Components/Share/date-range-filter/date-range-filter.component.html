@@ -1,0 +1,8 @@
+<div class="dr" role="group" [attr.aria-label]="label || null">
+  <app-date-picker [value]="from" (valueChange)="setFrom($event)"
+                   [placeholder]="'dateRange.from' | translate"></app-date-picker>
+  <span class="dr-sep" aria-hidden="true">–</span>
+  <!-- Đầu cuối không chọn được trước đầu đầu. -->
+  <app-date-picker [value]="to" [min]="from" (valueChange)="setTo($event)"
+                   [placeholder]="'dateRange.to' | translate"></app-date-picker>
+</div>

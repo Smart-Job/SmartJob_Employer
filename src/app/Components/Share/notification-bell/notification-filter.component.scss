@@ -1,0 +1,25 @@
+@use '../../../../styles/tokens' as *;
+
+// Dáng chip lấy từ .status-tab toàn cục (styles/_post-ui.scss); ở đây chỉ thu
+// nhỏ lại cho vừa bề ngang của bảng thông báo.
+.nf {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 11px;
+  border-bottom: 1px solid $line;
+}
+
+.nf-chip {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+// Vạch ngăn "Chưa đọc" với dãy loại: hai câu hỏi khác nhau, chọn được cả hai.
+.nf-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background-color: $line;
+}

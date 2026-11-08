@@ -1,0 +1,26 @@
+@use '../../../../styles/tokens' as *;
+
+// Không đặt flex-basis ở đây: màn cha có thể xếp theo hàng (hồ sơ, phỏng vấn)
+// hoặc theo cột (đơn thanh toán), mà flex-basis trong cột là CHIỀU CAO. Chỉ
+// chặn bề ngang để cụm không bè ra cả hàng.
+:host {
+  display: block;
+  min-width: 280px;
+  max-width: 360px;
+}
+
+.dr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  app-date-picker {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.dr-sep {
+  flex: none;
+  color: $faint;
+}

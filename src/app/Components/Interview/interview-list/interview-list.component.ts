@@ -13,7 +13,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {PageEnvelope} from '../../../Models/application';
-import {Interview, INTERVIEW_STATUSES, InterviewStatus} from '../../../Models/interview';
+import {Interview, INTERVIEW_STATUSES, InterviewFilter, InterviewStatus} from '../../../Models/interview';
 import {PageResult, PostSummary} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {InterviewService} from '../../../Services/interviewService';
@@ -21,8 +21,16 @@ import {PostService} from '../../../Services/postService';
 import {ServerClock} from '../../../Services/serverClock';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
 
 const PAGE_SIZE = 20;
+
+/**
+ * Các trạng thái "còn mở" — chép đúng InterviewStatus.OPEN của backend. Dùng để
+ * dựng lối xem "Sắp tới" (xem currentFilter()).
+ */
+const OPEN_STATUSES: InterviewStatus[] = ['SCHEDULED', 'CONFIRMED', 'RESCHEDULE_REQUESTED'];
 const POST_LIMIT = 100;
 
 /** Ba lối xem nhanh ở đầu trang. */
@@ -31,7 +39,7 @@ type QuickView = 'needsAction' | 'upcoming' | 'all';
 @Component({
   selector: 'app-interview-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeFilterComponent],
   templateUrl: './interview-list.component.html',
   styleUrl: './interview-list.component.scss'
 })
@@ -52,6 +60,9 @@ export class InterviewListComponent implements OnInit {
   postId: number | null = null;
   keyword: string = '';
   searched: string = '';
+  /** Khoảng ngày diễn ra buổi (theo giờ bắt đầu), dạng 'yyyy-MM-dd'; rỗng là không chặn. */
+  from: string = '';
+  to: string = '';
 
   loading: boolean = true;
   failed: boolean = false;
@@ -75,6 +86,12 @@ export class InterviewListComponent implements OnInit {
     const raw = Number(this.route.snapshot.queryParamMap.get('postId'));
     this.postId = Number.isInteger(raw) && raw > 0 ? raw : null;
 
+    // Khoảng ngày cũng nằm trên đường dẫn; ngày sai dạng thì bỏ qua.
+    const from = this.route.snapshot.queryParamMap.get('from');
+    const to = this.route.snapshot.queryParamMap.get('to');
+    this.from = isDay(from) ? from : '';
+    this.to = isDay(to) && (!this.from || to >= this.from) ? to : '';
+
     this.loadPosts();
     this.search();
   }
@@ -87,17 +104,7 @@ export class InterviewListComponent implements OnInit {
     this.failed = false;
     this.searched = this.keyword.trim();
 
-    this.interviewService.searchInterviews({
-      page: this.page,
-      size: PAGE_SIZE,
-      keyword: this.searched,
-      statuses: this.picked.length ? this.picked : null,
-      // Ba lối xem là ba thân khác nhau, không phải một cờ bật tắt: "tất cả"
-      // là KHÔNG gửi trường nào, chứ không phải gửi false.
-      needsAction: this.view === 'needsAction' ? true : null,
-      upcoming: this.view === 'upcoming' ? true : null,
-      postId: this.postId
-    }).subscribe({
+    this.interviewService.searchInterviews(this.currentFilter()).subscribe({
       next: (response: ResponseBackend) => {
         if (token !== this.loadToken) {
           return;
@@ -117,6 +124,39 @@ export class InterviewListComponent implements OnInit {
         this.fail(error.error?.message ?? this.translate.instant('common.systemError'));
       }
     });
+  }
+
+  /**
+   * Thân gửi lên search.
+   *
+   * Ba lối xem là ba thân khác nhau, không phải một cờ bật tắt: "tất cả" là
+   * KHÔNG gửi trường nào, chứ không phải gửi false.
+   *
+   * "Sắp tới" KHÔNG gửi `upcoming`: phía nhà tuyển dụng backend ghi đè trường
+   * đó thành null (EmployerInterviewServiceImpl.search), gửi đi là lối xem này
+   * lặng lẽ thành "tất cả". Thay bằng hai trường backend có đọc: `from` = giờ
+   * hiện tại của máy chủ (hoặc ngày người dùng chọn nếu muộn hơn), và nếu chưa
+   * chọn trạng thái nào thì chỉ lấy các trạng thái còn mở như backend vẫn hiểu.
+   */
+  currentFilter(): InterviewFilter {
+    let from = startOfDay(this.from);
+    let statuses: InterviewStatus[] | null = this.picked.length ? this.picked : null;
+    if (this.view === 'upcoming') {
+      const now = new Date(this.clock.now()).toISOString();
+      from = from && from > now ? from : now;
+      statuses = statuses ?? OPEN_STATUSES;
+    }
+    return {
+      page: this.page,
+      size: PAGE_SIZE,
+      keyword: this.searched,
+      statuses: statuses,
+      needsAction: this.view === 'needsAction' ? true : null,
+      postId: this.postId,
+      from: from,
+      // "Đến ngày" phủ trọn ngày đó theo giờ máy người dùng.
+      to: endOfDay(this.to)
+    };
   }
 
   private loadPosts(): void {
@@ -187,22 +227,44 @@ export class InterviewListComponent implements OnInit {
   }
 
   onPostChange(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: this.postId ? {postId: this.postId} : {},
-      replaceUrl: true
-    });
+    this.writeQuery();
     this.onFilter();
   }
 
+  /** Đổi khoảng ngày: ghi lên đường dẫn rồi tìm lại từ trang đầu. */
+  onDateRange(range: DayRange): void {
+    this.from = range.from;
+    this.to = range.to;
+    this.writeQuery();
+    this.onFilter();
+  }
+
+  /** Tin và khoảng ngày lên đường dẫn, để tải lại trang vẫn giữ bộ lọc. */
+  private writeQuery(): void {
+    const params: Record<string, unknown> = {};
+    if (this.postId) {
+      params['postId'] = this.postId;
+    }
+    if (this.from) {
+      params['from'] = this.from;
+    }
+    if (this.to) {
+      params['to'] = this.to;
+    }
+    this.router.navigate([], {relativeTo: this.route, queryParams: params, replaceUrl: true});
+  }
+
   get hasFilter(): boolean {
-    return !!this.searched || !!this.picked.length || this.postId !== null || this.view !== 'needsAction';
+    return !!this.searched || !!this.picked.length || this.postId !== null || this.view !== 'needsAction'
+      || !!this.from || !!this.to;
   }
 
   clearAll(): void {
     this.keyword = '';
     this.picked = [];
     this.postId = null;
+    this.from = '';
+    this.to = '';
     this.view = 'needsAction';
     this.onPostChange();
   }

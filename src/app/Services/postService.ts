@@ -35,11 +35,18 @@ export class PostService {
     this.apiUrl = API_URL + 'employer/posts/search';
     this.idToken = this.tokenService.getToken();
 
+    // companyId/employerId trong Swagger KHÔNG gửi: backend ghi đè companyId
+    // bằng công ty của người đang đăng nhập, và mỗi công ty chỉ có một tài
+    // khoản nhà tuyển dụng (owner) nên lọc theo employerId không thu hẹp gì.
     const body: Record<string, unknown> = {
-      keyword: request.keyword,
       page: request.page,
       size: request.size
     };
+    // Từ khoá rỗng cũng bỏ đi như các màn khác, cho thân yêu cầu chỉ nói đúng
+    // những gì đang lọc.
+    if (request.keyword?.trim()) {
+      body['keyword'] = request.keyword.trim();
+    }
     if (request.status) {
       body['status'] = request.status;
     }

@@ -57,6 +57,15 @@ export class NotificationHub {
 
   /** Danh sách đang hiện, mới nhất trước. */
   readonly items = signal<NotificationItem[]>([]);
+
+  /**
+   * Bộ lọc của hộp thư: chỉ chưa đọc, và/hoặc một loại đối tượng. Giữ ở hub
+   * chứ không ở chuông vì danh sách cũng nằm ở đây — chuông dựng lại mỗi lần
+   * chuyển màn, giữ ở đó là đổi trang xong bộ lọc tự mất mà danh sách thì không.
+   * Số chưa đọc trên huy hiệu KHÔNG đổi theo bộ lọc: nó luôn là tổng.
+   */
+  readonly unreadOnly = signal<boolean>(false);
+  readonly targetType = signal<NotificationTargetType | null>(null);
   readonly unreadCount = signal<number>(0);
   readonly loading = signal<boolean>(false);
   /** Đã lấy tới trang cuối: thôi hiện nút xem thêm. */
@@ -118,6 +127,8 @@ export class NotificationHub {
     this.items.set([]);
     this.unreadCount.set(0);
     this.done.set(false);
+    this.unreadOnly.set(false);
+    this.targetType.set(null);
     this.page = 0;
     this.tries = 0;
     this.asked = false;
@@ -128,6 +139,22 @@ export class NotificationHub {
   reload(): void {
     this.page = 0;
     this.load(true);
+  }
+
+  /** Đổi bộ lọc thì lấy lại từ trang đầu — trang đang xem thuộc về bộ lọc cũ. */
+  setFilter(unreadOnly: boolean, targetType: NotificationTargetType | null): void {
+    if (unreadOnly === this.unreadOnly() && targetType === this.targetType()) {
+      return;
+    }
+    this.unreadOnly.set(unreadOnly);
+    this.targetType.set(targetType);
+    this.reload();
+  }
+
+  /** Thông báo này có lọt qua bộ lọc đang chọn không. */
+  private matches(item: NotificationItem): boolean {
+    const type = this.targetType();
+    return (!this.unreadOnly() || !item.read) && (!type || item.targetType === type);
   }
 
   /** Xem thêm một trang nữa, nối vào đuôi danh sách. */
@@ -141,8 +168,15 @@ export class NotificationHub {
 
   private load(fresh: boolean): void {
     this.loading.set(true);
-    this.notificationService.search(this.page, PAGE_SIZE).subscribe({
+    // Chụp bộ lọc lúc gửi: đổi bộ lọc khi lệnh này còn đang chạy thì kết quả
+    // của nó thuộc bộ lọc cũ, không được nối vào danh sách mới.
+    const unreadOnly = this.unreadOnly();
+    const targetType = this.targetType();
+    this.notificationService.search(this.page, PAGE_SIZE, unreadOnly, targetType).subscribe({
       next: (response: ResponseBackend) => {
+        if (unreadOnly !== this.unreadOnly() || targetType !== this.targetType()) {
+          return;
+        }
         this.loading.set(false);
         const rows: NotificationItem[] = response.data?.items ?? [];
         this.items.update(list => (fresh ? rows : [...list, ...rows]));
@@ -154,6 +188,9 @@ export class NotificationHub {
         }
       },
       error: () => {
+        if (unreadOnly !== this.unreadOnly() || targetType !== this.targetType()) {
+          return;
+        }
         this.loading.set(false);
         // Hỏng ở trang sau thì lùi lại, để bấm xem thêm lần nữa không nhảy
         // mất một trang.
@@ -223,7 +260,9 @@ export class NotificationHub {
     }
     const before = this.items();
     const beforeCount = this.unreadCount();
-    this.items.update(list => list.map(row => (row.read ? row : {...row, read: true})));
+    // Đang lọc "chưa đọc" thì đọc hết là danh sách rỗng, đừng để lại những mục
+    // vừa thành đã đọc trong một danh sách tên là "chưa đọc".
+    this.items.update(list => this.unreadOnly() ? [] : list.map(row => (row.read ? row : {...row, read: true})));
     this.unreadCount.set(0);
     this.notificationService.markAllRead().subscribe({
       next: () => {
@@ -368,8 +407,11 @@ export class NotificationHub {
 
       const fresh = data.notification;
       // Chèn lên đầu, nhưng chống trùng: lệnh search vừa chạy có thể đã mang
-      // về đúng mục này rồi.
-      this.items.update(list => [fresh, ...list.filter(row => row.id !== fresh.id)]);
+      // về đúng mục này rồi. Không khớp bộ lọc đang chọn thì không chèn — vẫn
+      // báo toast và vẫn đếm vào huy hiệu, chỉ là không thuộc danh sách này.
+      if (this.matches(fresh)) {
+        this.items.update(list => [fresh, ...list.filter(row => row.id !== fresh.id)]);
+      }
       this.toast.info(fresh.title, fresh.content ? [fresh.content] : []);
       // Đặt sau cùng: màn đang mở nghe signal này rồi gọi lại API chi tiết.
       this.incoming.set(fresh);

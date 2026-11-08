@@ -16,6 +16,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {NotificationItem} from '../../../Models/notification';
 import {NotificationHub} from '../../../Services/notificationHub';
 import {DayGroup, groupByDay} from './day-groups';
+import {NotificationFilterComponent} from './notification-filter.component';
 
 /** Quá số này thì huy hiệu thôi đếm chính xác, vì chỗ chỉ đủ hai chữ số. */
 const BADGE_MAX = 99;
@@ -27,7 +28,7 @@ const DAY = 86400000;
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, NotificationFilterComponent],
   templateUrl: './notification-bell.component.html',
   styleUrl: './notification-bell.component.scss'
 })

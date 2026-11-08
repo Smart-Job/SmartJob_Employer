@@ -1,0 +1,18 @@
+<div class="nf" role="group" [attr.aria-label]="'notif.filter' | translate">
+  <button type="button" class="status-tab nf-chip" [class.is-on]="hub.unreadOnly()"
+          [attr.aria-pressed]="hub.unreadOnly()" (click)="toggleUnread()">
+    {{ 'notif.unreadOnly' | translate }}
+  </button>
+
+  <span class="nf-sep" aria-hidden="true"></span>
+
+  <button type="button" class="status-tab nf-chip" [class.is-on]="!hub.targetType()"
+          [attr.aria-pressed]="!hub.targetType()" (click)="pickType(null)">
+    {{ 'notif.allTypes' | translate }}
+  </button>
+  <button type="button" class="status-tab nf-chip" *ngFor="let type of types"
+          [class.is-on]="hub.targetType() === type"
+          [attr.aria-pressed]="hub.targetType() === type" (click)="pickType(type)">
+    {{ 'notif.type.' + type | translate }}
+  </button>
+</div>

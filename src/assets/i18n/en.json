@@ -48,7 +48,17 @@
     "hours": "{{count}} hours ago",
     "days": "{{count}} days ago",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "filter": "Filter notifications",
+    "unreadOnly": "Unread",
+    "allTypes": "All",
+    "type": {
+      "APPLICATION": "Applications",
+      "INTERVIEW": "Interviews",
+      "POST": "Posts",
+      "SUBSCRIPTION": "Subscription"
+    },
+    "emptyFiltered": "No notifications match this filter."
   },
   "language": {
     "vi": "Tiếng Việt",
@@ -494,7 +504,8 @@
       "HIRED": "Hired",
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn"
-    }
+    },
+    "filterByAppliedAt": "Filter by applied date"
   },
   "appDetail": {
     "back": "Back to applications",
@@ -658,7 +669,8 @@
     "type": {
       "ONLINE": "Online",
       "ONSITE": "On site"
-    }
+    },
+    "filterByDate": "Filter by interview date"
   },
   "ivForm": {
     "createTitle": "Schedule an interview",
@@ -980,7 +992,8 @@
     "cancelConfirm": "Request cancel",
     "cancelling": "Sending...",
     "cancelDone": "Cancellation request recorded",
-    "cancelFailed": "Could not send the cancellation request"
+    "cancelFailed": "Could not send the cancellation request",
+    "filterByDate": "Filter by order date"
   },
   "postProgress": {
     "title": "Hiring progress",
@@ -1006,5 +1019,9 @@
     "viewBoard": "Board",
     "emptyColumn": "No applications",
     "truncated": "The board shows the {{shown}} most recent of {{total}} applications. Filter by post, round or status to see them all, or switch back to the list."
+  },
+  "dateRange": {
+    "from": "From date",
+    "to": "To date"
   }
 }

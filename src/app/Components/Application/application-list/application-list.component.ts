@@ -33,6 +33,8 @@ import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 import {ApplicationBoardComponent} from '../application-board/application-board.component';
+import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
 
 const PAGE_SIZE = 20;
 /**
@@ -56,7 +58,7 @@ const AI_POLL_LIMIT = 60;
   selector: 'app-application-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AiAssessmentComponent,
-    ApplicationBoardComponent],
+    ApplicationBoardComponent, DateRangeFilterComponent],
   templateUrl: './application-list.component.html',
   styleUrl: './application-list.component.scss'
 })
@@ -93,6 +95,14 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
   /** Đánh số lần nạp đợt, để đổi tin nhanh không lấy nhầm đợt của tin trước. */
   private roundsToken: number = 0;
 
+  /**
+   * Khoảng ngày nộp, dạng 'yyyy-MM-dd'; rỗng là không chặn đầu đó. Giữ ngày
+   * chứ không giữ mốc giờ để ghi gọn lên đường dẫn (?from=&to=) và đổi sang
+   * ISO ngay lúc gửi — xem currentFilter().
+   */
+  appliedFrom: string = '';
+  appliedTo: string = '';
+
   loading: boolean = true;
   failed: boolean = false;
 
@@ -128,6 +138,13 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
       this.picked = [status];
     }
 
+    // Khoảng ngày nộp cũng nằm trên đường dẫn; ngày sai dạng thì bỏ qua thay
+    // vì gửi lên để backend trả lỗi.
+    const from = this.route.snapshot.queryParamMap.get('from');
+    const to = this.route.snapshot.queryParamMap.get('to');
+    this.appliedFrom = isDay(from) ? from : '';
+    this.appliedTo = isDay(to) && (!this.appliedFrom || to >= this.appliedFrom) ? to : '';
+
     this.loadPosts();
     if (this.postId) {
       // ?round=all là người dùng đã chọn mọi đợt; số hợp lệ là một đợt cụ thể;
@@ -154,7 +171,10 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
       keyword: this.searched,
       postId: this.postId,
       recruitmentRound: this.postId ? this.round : null,
-      statuses: this.picked.length ? this.picked : null
+      statuses: this.picked.length ? this.picked : null,
+      // Ngày theo giờ máy người dùng; "đến ngày" phủ trọn ngày đó.
+      appliedFrom: startOfDay(this.appliedFrom),
+      appliedTo: endOfDay(this.appliedTo)
     };
   }
 
@@ -434,6 +454,12 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     if (this.view === 'board') {
       params['view'] = 'board';
     }
+    if (this.appliedFrom) {
+      params['from'] = this.appliedFrom;
+    }
+    if (this.appliedTo) {
+      params['to'] = this.appliedTo;
+    }
     this.router.navigate([], {relativeTo: this.route, queryParams: params, replaceUrl: true});
   }
 
@@ -456,13 +482,30 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
   }
 
   get hasFilter(): boolean {
-    return !!this.searched || !!this.picked.length || this.postId !== null;
+    return !!this.searched || !!this.picked.length || this.postId !== null || this.hasDateRange;
+  }
+
+  get hasDateRange(): boolean {
+    return !!this.appliedFrom || !!this.appliedTo;
+  }
+
+  /**
+   * Đổi khoảng ngày nộp. Chỉ danh sách đổi theo: overview không nhận tham số
+   * ngày, nên số đếm vẫn là của cả tin/đợt — gọi lại nó cũng chẳng khác gì.
+   */
+  onDateRange(range: DayRange): void {
+    this.appliedFrom = range.from;
+    this.appliedTo = range.to;
+    this.writeQuery();
+    this.onFilter();
   }
 
   clearAll(): void {
     this.keyword = '';
     this.picked = [];
     this.postId = null;
+    this.appliedFrom = '';
+    this.appliedTo = '';
     this.onPostChange();
   }
 

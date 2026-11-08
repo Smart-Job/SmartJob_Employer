@@ -48,7 +48,17 @@
     "hours": "{{count}} giờ trước",
     "days": "{{count}} ngày trước",
     "today": "Hôm nay",
-    "yesterday": "Hôm qua"
+    "yesterday": "Hôm qua",
+    "filter": "Lọc thông báo",
+    "unreadOnly": "Chưa đọc",
+    "allTypes": "Tất cả",
+    "type": {
+      "APPLICATION": "Hồ sơ",
+      "INTERVIEW": "Phỏng vấn",
+      "POST": "Tin đăng",
+      "SUBSCRIPTION": "Gói dịch vụ"
+    },
+    "emptyFiltered": "Không có thông báo nào khớp bộ lọc."
   },
   "language": {
     "vi": "Tiếng Việt",
@@ -494,7 +504,8 @@
       "HIRED": "Đã tuyển",
       "REJECTED": "Từ chối",
       "WITHDRAWN": "Đã rút"
-    }
+    },
+    "filterByAppliedAt": "Lọc theo ngày nộp"
   },
   "appDetail": {
     "back": "Về danh sách hồ sơ",
@@ -658,7 +669,8 @@
     "type": {
       "ONLINE": "Trực tuyến",
       "ONSITE": "Tại chỗ"
-    }
+    },
+    "filterByDate": "Lọc theo ngày phỏng vấn"
   },
   "ivForm": {
     "createTitle": "Đặt lịch phỏng vấn",
@@ -980,7 +992,8 @@
     "cancelConfirm": "Xin huỷ",
     "cancelling": "Đang gửi...",
     "cancelDone": "Đã ghi nhận yêu cầu huỷ",
-    "cancelFailed": "Không gửi được yêu cầu huỷ"
+    "cancelFailed": "Không gửi được yêu cầu huỷ",
+    "filterByDate": "Lọc theo ngày tạo đơn"
   },
   "postProgress": {
     "title": "Tiến độ tuyển",
@@ -1006,5 +1019,9 @@
     "viewBoard": "Bảng",
     "emptyColumn": "Chưa có hồ sơ",
     "truncated": "Bảng đang hiện {{shown}} / {{total}} hồ sơ mới nhất. Lọc theo tin, đợt hoặc trạng thái để xem đủ, hoặc chuyển về dạng danh sách."
+  },
+  "dateRange": {
+    "from": "Từ ngày",
+    "to": "Đến ngày"
   }
 }

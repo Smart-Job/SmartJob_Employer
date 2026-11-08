@@ -46,6 +46,11 @@
           </select>
         </div>
 
+        <!-- Lọc theo ngày diễn ra buổi phỏng vấn (giờ bắt đầu). -->
+        <app-date-range-filter [from]="from" [to]="to"
+                               [label]="'ivList.filterByDate' | translate"
+                               (rangeChange)="onDateRange($event)"></app-date-range-filter>
+
         <button type="button" class="btn-ghost" *ngIf="hasFilter" (click)="clearAll()">
           {{ 'ivList.clearAll' | translate }}
         </button>
