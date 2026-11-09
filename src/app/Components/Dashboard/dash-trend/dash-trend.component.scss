@@ -1,0 +1,143 @@
+@use '../../../../styles/tokens' as *;
+
+.tr {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid $rule;
+
+  h2 {
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+}
+
+.tr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+
+  select {
+    width: auto;
+    min-width: 0;
+    max-width: 260px;
+  }
+
+  select:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  .chip {
+    padding: 6px 13px;
+    background-color: transparent;
+    border-color: $rule;
+
+    &.is-on {
+      background-color: $brand-dark;
+      border-color: $brand-dark;
+    }
+  }
+}
+
+.tr-note,
+.tr-hint {
+  padding: 6px 0;
+  font-size: 12.5px;
+  color: $muted;
+  max-width: 68ch;
+}
+
+.tr-invalid,
+.tr-failed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 13.5px;
+  color: $danger;
+}
+
+.tr-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin-top: 14px;
+
+  b {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: 13.5px;
+    color: $muted;
+  }
+}
+
+.tr-period {
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-chart {
+  margin-top: 8px;
+}
+
+// Cột dựng bằng flex: 366 ngày vẫn vừa vì mỗi cột co lại, không cuộn ngang.
+.tr-bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 140px;
+  border-bottom: 1px solid $rule;
+}
+
+.tr-bar {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+
+.tr-fill {
+  width: 100%;
+  min-height: 2px;
+  background-color: $brand;
+  border-radius: 2px 2px 0 0;
+
+  &.is-zero {
+    background-color: $rule;
+  }
+}
+
+.tr-axis {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: $muted;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  &.is-sparse {
+    justify-content: space-between;
+
+    span {
+      flex: none;
+    }
+  }
+}

@@ -29,7 +29,8 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
   }
 
-  const stats = () => Array.from(el.querySelectorAll('.db-stat b')).map(node => node.textContent);
+  const ok = (data: unknown) => ({success: true, statusCode: 200, message: '', data});
+  const detail = (path: string) => (request: {url: string}) => request.url === API_URL + path;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,10 +42,50 @@ describe('DashboardComponent', () => {
     el = fixture.nativeElement;
   });
 
-  it('hiện hồ sơ mới, phỏng vấn sắp tới và tin đang đăng', () => {
+  it('hiện tên công ty và hai cột số theo trạng thái từ overview', () => {
     open(overview());
-    expect(stats()).toEqual(['4', '7', '2']);
     expect(el.textContent).toContain('ACME');
+    expect(el.querySelectorAll('.db-row').length).toBeGreaterThan(0);
+  });
+
+  it('có công ty thì gọi song song bốn API chi tiết với tham số mặc định', () => {
+    open(overview());
+    expect(http.expectOne(detail('employer/dashboard/tasks')).request.urlWithParams)
+      .toBe(API_URL + 'employer/dashboard/tasks?previewLimit=5');
+    expect(http.expectOne(detail('employer/dashboard/applications')).request.urlWithParams)
+      .toBe(API_URL + 'employer/dashboard/applications?groupBy=DAY');
+    expect(http.expectOne(detail('employer/dashboard/posts')).request.urlWithParams)
+      .toBe(API_URL + 'employer/dashboard/posts?page=0&size=20');
+    http.expectOne(detail('employer/subscription'));
+  });
+
+  it('chưa có công ty thì chỉ hướng dẫn khởi đầu, không gọi API chi tiết', () => {
+    open(overview({companyId: null, companyName: null, companyVerificationStatus: null, postsByStatus: {}}));
+    expect(http.match(detail('employer/dashboard/tasks')).length).toBe(0);
+    expect(http.match(detail('employer/dashboard/applications')).length).toBe(0);
+    expect(http.match(detail('employer/dashboard/posts')).length).toBe(0);
+    expect(el.querySelector('app-dash-tasks')).toBeNull();
+    expect(el.querySelector('app-dash-onboarding')).not.toBeNull();
+  });
+
+  it('ba API mới trả 404 (BE chưa triển khai) thì báo lỗi từng phần, overview và gói vẫn hiện', () => {
+    open(overview());
+    const missing = {status: 404, statusText: 'Not Found'};
+    http.expectOne(detail('employer/dashboard/tasks')).flush({}, missing);
+    http.expectOne(detail('employer/dashboard/applications')).flush({}, missing);
+    http.expectOne(detail('employer/dashboard/posts')).flush({}, missing);
+    http.expectOne(detail('employer/subscription')).flush(ok({planName: 'Pro', free: false}));
+    fixture.detectChanges();
+
+    for (const part of ['.tk-failed', '.tr-failed', '.ps-failed']) {
+      expect(el.querySelector(part)!.textContent).toContain('dash.err.unavailable');
+    }
+    expect(el.querySelector('.pl-name')!.textContent).toContain('Pro');
+    expect(el.querySelector('.db-failed')).toBeNull();
+    expect(el.querySelectorAll('.db-row').length).toBeGreaterThan(0);
+    // Lỗi không bao giờ hiện thành số 0.
+    expect(el.querySelector('.tk-stat')).toBeNull();
+    expect(el.querySelector('.tr-total')).toBeNull();
   });
 
   it('trạng thái backend không trả về thì tính là 0, không vỡ', () => {
@@ -102,7 +143,7 @@ describe('DashboardComponent', () => {
     (el.querySelector('.db-failed button') as HTMLButtonElement).click();
     http.expectOne(URL_OVERVIEW).flush({success: true, statusCode: 200, message: '', data: overview()});
     fixture.detectChanges();
-    expect(stats()).toEqual(['4', '7', '2']);
+    expect(el.textContent).toContain('ACME');
     expect(el.querySelector('.db-failed')).toBeNull();
   });
 });

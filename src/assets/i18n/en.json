@@ -399,6 +399,13 @@
     "reopen": "Reopen"
   },
   "dash": {
+    "tabs": {
+      "label": "Dashboard sections",
+      "tasks": "To do",
+      "applications": "Applications",
+      "posts": "Job posts",
+      "plan": "Plan"
+    },
     "title": "Overview",
     "loadFailed": "Could not load the overview.",
     "retry": "Try again",
@@ -438,6 +445,87 @@
         "verify": "Open company profile",
         "post": "Publish a post",
         "plan": "See plans"
+      }
+    },
+    "round": "Round {{no}}",
+    "interviewRound": "Interview round {{no}}",
+    "untitled": "(Untitled)",
+    "err": {
+      "failed": "Could not load this section.",
+      "unavailable": "The server does not support this section yet. Other sections still work.",
+      "notFound": "The selected post or recruitment round was not found."
+    },
+    "left": {
+      "passed": "expired",
+      "underHour": "under 1 hour left",
+      "hours": "{{count}} hours left",
+      "days": "{{count}} days left"
+    },
+    "tasks": {
+      "title": "To do",
+      "newApplications": "New applications to review",
+      "upcomingInterviews": "Upcoming interviews",
+      "expiringPosts": "Posts expiring within {{days}} days",
+      "recent": "Latest applications",
+      "nextInterviews": "Next interviews",
+      "soonExpiring": "Posts expiring soon",
+      "noApplications": "No applications waiting for review.",
+      "noInterviews": "No upcoming interviews.",
+      "noPosts": "No posts expiring soon.",
+      "candidateUnnamed": "Unnamed candidate"
+    },
+    "trend": {
+      "title": "Applications received over time",
+      "range": "Application date range",
+      "groupBy": "Group by",
+      "group": {
+        "DAY": "By day",
+        "MONTH": "By month"
+      },
+      "post": "Filter by job post",
+      "allPosts": "All job posts",
+      "round": "Filter by recruitment round",
+      "allRounds": "All rounds",
+      "total": "applications",
+      "bucket": "Period",
+      "hint": "Counted by submission time, including withdrawn or rejected applications. A person who applies in two rounds counts twice. Leave the dates empty for the last 30 days.",
+      "errFuture": "The date range cannot end after today.",
+      "errOrder": "The start date must be on or before the end date.",
+      "errTooLong": "The date range can be at most {{days}} days."
+    },
+    "perf": {
+      "title": "Post performance",
+      "hint": "Applications and hires cover the whole round shown, independent of the chart's date range.",
+      "empty": "No job posts yet.",
+      "noRound": "no round yet",
+      "applications": "{{count}} applications",
+      "hired": "Hired {{hired}}/{{positions}}",
+      "accepting": "Accepting applications",
+      "acceptingUntil": "Accepting applications until {{date}}",
+      "closedAt": "Closed on {{date}}",
+      "closed": "Ended",
+      "notAccepting": "Not accepting applications",
+      "viewRound": "View round",
+      "latest": "latest",
+      "pager": "Post table pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}}/{{total}}"
+    },
+    "plan": {
+      "title": "Service plan",
+      "manage": "See plans",
+      "free": "Free",
+      "endsAt": "Valid until {{date}}",
+      "cycleEnd": "Quotas renew on {{date}}",
+      "unlimited": "Unlimited",
+      "remaining": "{{remaining}}/{{limit}} left",
+      "used": "{{used}} used",
+      "reserved": "{{reserved}} held for calls",
+      "quota": {
+        "posts": "Post publications",
+        "featured": "Featured posts",
+        "interviewMinutes": "Online interview minutes"
       }
     }
   },

@@ -1,9 +1,15 @@
-// Màn tổng quan: việc đang chờ doanh nghiệp xử lý, và số tin, số hồ sơ theo trạng thái.
+// Màn tổng quan: việc đang chờ doanh nghiệp xử lý, hồ sơ theo thời gian, hiệu
+// quả từng tin, gói dịch vụ, và số tin, số hồ sơ theo trạng thái.
+//
+// overview nạp trước vì nó cho biết tài khoản đã có công ty chưa. Chưa có thì
+// chỉ hiện hướng dẫn khởi đầu; có rồi thì bốn phần con tự nạp song song.
+// Dải ba con số cũ (đọc từ overview) đã nhường chỗ cho phần việc cần xử lý,
+// vốn đếm đúng phạm vi công ty và có danh sách để bấm thẳng vào từng việc.
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Component, OnInit} from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {STATUS_TABS} from '../../../Models/application';
@@ -13,14 +19,24 @@ import {ResponseBackend} from '../../../Models/response';
 import {DashboardService} from '../../../Services/dashboardService';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {ViewTab, ViewTabsComponent} from '../../Share/view-tabs/view-tabs.component';
 import {DashFunnelComponent} from '../dash-funnel/dash-funnel.component';
 import {DashOnboardingComponent, onboardingNeeded} from '../dash-onboarding/dash-onboarding.component';
+import {DashPlanComponent} from '../dash-plan/dash-plan.component';
+import {DashPostsComponent} from '../dash-posts/dash-posts.component';
+import {DashTasksComponent} from '../dash-tasks/dash-tasks.component';
+import {DashTrendComponent} from '../dash-trend/dash-trend.component';
+
+/** Các tab của màn, theo thứ tự hiện. Tab đầu là mặc định, không ghi lên địa chỉ. */
+export const DASH_TABS = ['tasks', 'applications', 'posts', 'plan'] as const;
+export type DashTab = typeof DASH_TABS[number];
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, MenuComponent, DashFunnelComponent,
-    DashOnboardingComponent],
+    DashOnboardingComponent, DashTasksComponent, DashTrendComponent, DashPostsComponent, DashPlanComponent,
+    ViewTabsComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
@@ -32,8 +48,12 @@ export class DashboardComponent implements OnInit {
   overview: EmployerOverview | null = null;
   loading: boolean = true;
   failed: boolean = false;
+  /** Tab đang mở, đọc từ `?tab=` để gửi link hay tải lại trang vẫn đúng chỗ. */
+  tab: DashTab = 'tasks';
 
   constructor(private http: HttpClient,
+              private router: Router,
+              private route: ActivatedRoute,
               private toast: ToastService,
               private translate: TranslateService) {
   }
@@ -41,7 +61,25 @@ export class DashboardComponent implements OnInit {
   dashboardService: DashboardService = new DashboardService(this.http);
 
   ngOnInit(): void {
+    const wanted = this.route.snapshot.queryParamMap.get('tab') ?? '';
+    // Giá trị lạ trên địa chỉ thì về tab đầu, không để màn trống.
+    this.tab = (DASH_TABS as readonly string[]).includes(wanted) ? wanted as DashTab : 'tasks';
     this.load();
+  }
+
+  get tabs(): ViewTab[] {
+    return DASH_TABS.map(key => ({key, label: this.translate.instant('dash.tabs.' + key)}));
+  }
+
+  setTab(key: string): void {
+    this.tab = key as DashTab;
+    // replaceUrl: đổi tab không phải sang trang mới, nút Back nên rời màn.
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {tab: key === DASH_TABS[0] ? null : key},
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   load(): void {
@@ -72,6 +110,11 @@ export class DashboardComponent implements OnInit {
    */
   get needsOnboarding(): boolean {
     return onboardingNeeded(this.overview);
+  }
+
+  /** companyId null là chưa tạo công ty — các API chi tiết và API gói sẽ từ chối. */
+  get hasCompany(): boolean {
+    return this.overview?.companyId != null;
   }
 
   applicationCount(status: string): number {

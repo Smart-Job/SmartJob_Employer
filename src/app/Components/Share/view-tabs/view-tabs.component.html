@@ -1,0 +1,12 @@
+<div class="vt" role="tablist" [attr.aria-label]="label || null">
+  <button type="button" class="vt-tab" role="tab" *ngFor="let tab of tabs; let i = index"
+          [id]="idPrefix + '-tab-' + tab.key"
+          [attr.aria-controls]="idPrefix + '-panel-' + tab.key"
+          [attr.aria-selected]="tab.key === active"
+          [attr.tabindex]="tab.key === active ? 0 : -1"
+          [class.is-on]="tab.key === active"
+          (click)="select(tab.key)" (keydown)="onKey($event, i)">
+    {{ tab.label }}
+    <span class="vt-badge" *ngIf="tab.badge">{{ tab.badge | number }}</span>
+  </button>
+</div>

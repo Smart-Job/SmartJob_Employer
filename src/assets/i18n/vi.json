@@ -399,6 +399,13 @@
     "reopen": "Mở lại"
   },
   "dash": {
+    "tabs": {
+      "label": "Các phần của trang tổng quan",
+      "tasks": "Việc cần làm",
+      "applications": "Hồ sơ ứng tuyển",
+      "posts": "Tin tuyển dụng",
+      "plan": "Gói dịch vụ"
+    },
     "title": "Tổng quan",
     "loadFailed": "Không tải được số liệu tổng quan.",
     "retry": "Thử lại",
@@ -438,6 +445,87 @@
         "verify": "Mở hồ sơ công ty",
         "post": "Đăng tin",
         "plan": "Xem các gói"
+      }
+    },
+    "round": "Đợt {{no}}",
+    "interviewRound": "Vòng {{no}}",
+    "untitled": "(Chưa có tiêu đề)",
+    "err": {
+      "failed": "Không tải được phần này.",
+      "unavailable": "Máy chủ chưa hỗ trợ phần này. Các phần khác vẫn dùng được bình thường.",
+      "notFound": "Không tìm thấy tin hoặc đợt tuyển đã chọn."
+    },
+    "left": {
+      "passed": "đã hết hạn",
+      "underHour": "còn dưới 1 giờ",
+      "hours": "còn {{count}} giờ",
+      "days": "còn {{count}} ngày"
+    },
+    "tasks": {
+      "title": "Việc cần xử lý",
+      "newApplications": "Hồ sơ mới cần xem",
+      "upcomingInterviews": "Phỏng vấn sắp tới",
+      "expiringPosts": "Tin hết hạn trong {{days}} ngày",
+      "recent": "Hồ sơ mới nhất",
+      "nextInterviews": "Lịch phỏng vấn gần nhất",
+      "soonExpiring": "Tin sắp hết hạn",
+      "noApplications": "Không có hồ sơ nào đang chờ xem.",
+      "noInterviews": "Chưa có buổi phỏng vấn sắp tới.",
+      "noPosts": "Không có tin nào sắp hết hạn.",
+      "candidateUnnamed": "Ứng viên chưa có tên"
+    },
+    "trend": {
+      "title": "Hồ sơ nhận được theo thời gian",
+      "range": "Khoảng ngày nộp",
+      "groupBy": "Gom theo",
+      "group": {
+        "DAY": "Theo ngày",
+        "MONTH": "Theo tháng"
+      },
+      "post": "Lọc theo tin tuyển dụng",
+      "allPosts": "Tất cả tin tuyển dụng",
+      "round": "Lọc theo đợt tuyển",
+      "allRounds": "Tất cả đợt",
+      "total": "lượt ứng tuyển",
+      "bucket": "Thời gian",
+      "hint": "Đếm theo lúc nộp, gồm cả hồ sơ đã rút hoặc bị từ chối. Một người nộp ở hai đợt được tính hai lượt. Bỏ trống ngày là 30 ngày gần nhất.",
+      "errFuture": "Khoảng ngày không được kết thúc sau hôm nay.",
+      "errOrder": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+      "errTooLong": "Khoảng ngày tối đa {{days}} ngày."
+    },
+    "perf": {
+      "title": "Hiệu quả từng tin",
+      "hint": "Số hồ sơ và số người đã tuyển tính cho cả đợt đang xem, không theo khoảng ngày của biểu đồ.",
+      "empty": "Chưa có tin tuyển dụng nào.",
+      "noRound": "chưa có đợt",
+      "applications": "{{count}} hồ sơ",
+      "hired": "Đã tuyển {{hired}}/{{positions}} người",
+      "accepting": "Đang nhận hồ sơ",
+      "acceptingUntil": "Đang nhận hồ sơ đến {{date}}",
+      "closedAt": "Đã đóng ngày {{date}}",
+      "closed": "Đã kết thúc",
+      "notAccepting": "Không nhận hồ sơ",
+      "viewRound": "Xem đợt",
+      "latest": "mới nhất",
+      "pager": "Phân trang bảng tin",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {{page}}/{{total}}"
+    },
+    "plan": {
+      "title": "Gói dịch vụ",
+      "manage": "Xem các gói",
+      "free": "Miễn phí",
+      "endsAt": "Hiệu lực đến {{date}}",
+      "cycleEnd": "Hạn mức cấp lại ngày {{date}}",
+      "unlimited": "Không giới hạn",
+      "remaining": "Còn {{remaining}}/{{limit}}",
+      "used": "đã dùng {{used}}",
+      "reserved": "đang giữ {{reserved}} cho cuộc gọi",
+      "quota": {
+        "posts": "Lượt đăng tin",
+        "featured": "Lượt tin nổi bật",
+        "interviewMinutes": "Phút phỏng vấn trực tuyến"
       }
     }
   },

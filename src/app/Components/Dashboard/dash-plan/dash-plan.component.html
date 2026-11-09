@@ -1,0 +1,39 @@
+<section class="pl" aria-labelledby="pl-title">
+  <header class="pl-head">
+    <h2 id="pl-title">{{ 'dash.plan.title' | translate }}</h2>
+    <a class="pl-link" routerLink="/subscription">{{ 'dash.plan.manage' | translate }}</a>
+  </header>
+
+  <p class="pl-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
+
+  <div class="pl-failed" *ngIf="!loading && errorKey" role="alert">
+    <span>{{ errorKey | translate }}</span>
+    <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
+  </div>
+
+  <ng-container *ngIf="!loading && subscription as plan">
+    <p class="pl-name">
+      <b>{{ plan.planName || plan.planCode }}</b>
+      <span class="pl-tag" *ngIf="plan.free">{{ 'dash.plan.free' | translate }}</span>
+    </p>
+    <p class="pl-dates">
+      <span *ngIf="plan.endsAt">{{ 'dash.plan.endsAt' | translate: {date: date(plan.endsAt)} }}</span>
+      <span *ngIf="plan.cycleEnd">{{ 'dash.plan.cycleEnd' | translate: {date: date(plan.cycleEnd)} }}</span>
+    </p>
+
+    <ul class="pl-quotas">
+      <li class="pl-quota" *ngFor="let line of lines" [attr.data-q]="line.key">
+        <span class="pl-label">{{ 'dash.plan.quota.' + line.key | translate }}</span>
+        <span class="pl-value" *ngIf="line.unlimited">
+          <b>{{ 'dash.plan.unlimited' | translate }}</b>
+          · {{ 'dash.plan.used' | translate: {used: num(line.used)} }}
+        </span>
+        <span class="pl-value" *ngIf="!line.unlimited">
+          <b>{{ 'dash.plan.remaining' | translate: {remaining: line.remaining === null ? '—' : num(line.remaining), limit: num(line.limit)} }}</b>
+          · {{ 'dash.plan.used' | translate: {used: num(line.used)} }}
+        </span>
+        <span class="pl-value" *ngIf="line.reserved">· {{ 'dash.plan.reserved' | translate: {reserved: num(line.reserved)} }}</span>
+      </li>
+    </ul>
+  </ng-container>
+</section>

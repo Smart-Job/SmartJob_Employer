@@ -25,32 +25,51 @@
         </header>
 
         <!-- Công ty mới: danh sách việc theo thứ tự thay cho dòng nhắc xác minh
-             lẻ loi — nó gánh luôn lời nhắc đó ở bước đầu. -->
+             lẻ loi — nó gánh luôn lời nhắc đó ở bước đầu. Đứng trên thanh tab vì
+             đó là việc phải làm trước, tab nào cũng cần thấy. -->
         <app-dash-onboarding *ngIf="needsOnboarding" [overview]="data"></app-dash-onboarding>
 
-        <!-- Ba con số đáng xem nhất. Không phải biểu đồ: mỗi số là một việc để bấm vào. -->
-        <section class="db-hero" [attr.aria-label]="'dash.heroLabel' | translate">
-          <a class="db-stat" routerLink="/applications" [queryParams]="{status: 'APPLIED'}">
-            <b>{{ applicationCount('APPLIED') }}</b>
-            <span>{{ 'dash.newApplications' | translate }}</span>
-          </a>
-          <a class="db-stat" routerLink="/interviews">
-            <b>{{ data.upcomingInterviews }}</b>
-            <span>{{ 'dash.upcomingInterviews' | translate }}</span>
-          </a>
-          <a class="db-stat" routerLink="/posts" [queryParams]="{status: 'ACTIVE'}">
-            <b>{{ postCount('ACTIVE') }}</b>
-            <span>{{ 'dash.activePosts' | translate }}</span>
-          </a>
-        </section>
+        <!-- Có công ty: chia theo tab thay vì xếp chồng cả trang. Mọi panel vẫn
+             dựng ngay (chỉ ẩn), để bốn API chi tiết nạp song song một lần và
+             chuyển tab không phải chờ nạp lại. -->
+        <ng-container *ngIf="hasCompany; else flat">
+          <app-view-tabs idPrefix="db" [tabs]="tabs" [active]="tab" (activeChange)="setTab($event)"
+                         [label]="'dash.tabs.label' | translate"></app-view-tabs>
 
-        <!-- Phễu đứng trước hai cột số: cùng số liệu, nhưng đọc thành một
-             hành trình thì thấy ngay bước nào đang rơi rụng. -->
-        <app-dash-funnel [total]="data.totalApplications"
-                         [byStatus]="data.applicationsByStatus"></app-dash-funnel>
+          <div role="tabpanel" id="db-panel-tasks" aria-labelledby="db-tab-tasks" [hidden]="tab !== 'tasks'">
+            <app-dash-tasks></app-dash-tasks>
+          </div>
 
-        <div class="db-columns">
-          <section>
+          <div role="tabpanel" id="db-panel-applications" aria-labelledby="db-tab-applications"
+               [hidden]="tab !== 'applications'">
+            <app-dash-trend></app-dash-trend>
+            <app-dash-funnel [total]="data.totalApplications"
+                             [byStatus]="data.applicationsByStatus"></app-dash-funnel>
+            <ng-container *ngTemplateOutlet="appColumn"></ng-container>
+          </div>
+
+          <div role="tabpanel" id="db-panel-posts" aria-labelledby="db-tab-posts" [hidden]="tab !== 'posts'">
+            <app-dash-posts></app-dash-posts>
+            <ng-container *ngTemplateOutlet="postColumn"></ng-container>
+          </div>
+
+          <div role="tabpanel" id="db-panel-plan" aria-labelledby="db-tab-plan" [hidden]="tab !== 'plan'">
+            <app-dash-plan></app-dash-plan>
+          </div>
+        </ng-container>
+
+        <!-- Chưa có công ty: chỉ còn số từ overview, ít đến mức không cần tab. -->
+        <ng-template #flat>
+          <app-dash-funnel [total]="data.totalApplications"
+                           [byStatus]="data.applicationsByStatus"></app-dash-funnel>
+          <div class="db-columns">
+            <ng-container *ngTemplateOutlet="appColumn"></ng-container>
+            <ng-container *ngTemplateOutlet="postColumn"></ng-container>
+          </div>
+        </ng-template>
+
+        <ng-template #appColumn>
+          <section class="db-col">
             <h2>
               {{ 'dash.applications' | translate }}
               <span>{{ data.totalApplications }}</span>
@@ -63,8 +82,10 @@
               </li>
             </ul>
           </section>
+        </ng-template>
 
-          <section>
+        <ng-template #postColumn>
+          <section class="db-col">
             <h2>
               {{ 'dash.posts' | translate }}
               <span>{{ data.totalPosts }}</span>
@@ -77,7 +98,7 @@
               </li>
             </ul>
           </section>
-        </div>
+        </ng-template>
 
       </ng-container>
     </ng-container>
