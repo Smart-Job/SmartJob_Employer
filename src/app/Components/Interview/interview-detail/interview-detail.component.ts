@@ -51,6 +51,9 @@ import {quotaFrom} from '../../../Services/apiError';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {InterviewFormComponent} from '../interview-form/interview-form.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {clockText, dateTimeText, weekdayText} from '../../../Services/dateText';
 
 /** Thang điểm đánh giá, theo range 1..5 của backend. */
 const SCORES = [1, 2, 3, 4, 5];
@@ -64,7 +67,7 @@ type JoinState = 'none' | 'early' | 'open' | 'closed';
 @Component({
   selector: 'app-interview-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule,
+  imports: [CommonModule, FormsModule, TranslateModule, ComboboxComponent,
     MenuComponent, InterviewFormComponent, QuotaDialogComponent],
   templateUrl: './interview-detail.component.html',
   styleUrl: './interview-detail.component.scss'
@@ -117,6 +120,18 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
   comment: string = '';
   result: FeedbackResult | '' = '';
   nextStep: FeedbackNextStep | '' = '';
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  get nextStepOptions(): ComboOption[] {
+    const choose = this.translate.instant('ivDetail.chooseNextStep');
+    const labels = this.nextSteps.map(step => this.translate.instant('ivDetail.nextStep.' + step) as string);
+    return this.combos.get('nextStep', [choose, labels.join('\u0001')], () => [
+      {value: '', label: choose},
+      ...this.nextSteps.map((step, i) => ({value: step, label: labels[i]}))
+    ]);
+  }
   shareResult: boolean = false;
 
   constructor(private http: HttpClient,
@@ -765,13 +780,8 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
+    const date = dateTimeText(value);
+    return date ? weekdayText(value, this.translate.currentLang) + ', ' + date : '';
   }
 
   /** Chỉ giờ phút, dùng cho mốc kết thúc đứng cạnh mốc bắt đầu. */
@@ -779,10 +789,7 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleTimeString(this.locale(), {hour: '2-digit', minute: '2-digit'});
+    return clockText(value);
   }
 
   /** Ngày giờ ngắn, dùng trong nhật ký và lịch sử đổi giờ. */
@@ -790,12 +797,7 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   /** Số giây thành "12 phút 30 giây". */

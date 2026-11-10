@@ -130,10 +130,8 @@
       <div class="field-grid">
         <div class="field">
           <label for="companyType">{{ 'company.companyType' | translate }}</label>
-          <select id="companyType" name="companyType" [(ngModel)]="companyType">
-            <option value="">{{ 'company.choose' | translate }}</option>
-            <option *ngFor="let item of companyTypes" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="companyType" name="companyType" [(ngModel)]="companyType"
+                        [options]="companyTypeOptions"></app-combobox>
           <p class="hint" *ngIf="!companyTypes.length">{{ 'company.lookupFailed' | translate }}</p>
         </div>
 
@@ -199,22 +197,15 @@
              không bày một danh sách rỗng ra rồi để người ta bấm vào. -->
         <div class="field">
           <label for="provinceCode">{{ 'company.province' | translate }}</label>
-          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
-                  (ngModelChange)="onProvinceChange()">
-            <option [ngValue]="null">{{ 'company.choose' | translate }}</option>
-            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                        [options]="provinceOptions" (changed)="onProvinceChange()"></app-combobox>
         </div>
 
         <div class="field">
           <label for="wardCode">{{ 'company.ward' | translate }}</label>
-          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
-                  [disabled]="!provinceCode || loadingWards">
-            <option [ngValue]="null">
-              {{ (loadingWards ? 'common.loading' : 'company.choose') | translate }}
-            </option>
-            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                        [options]="wardOptions"
+                        [disabled]="!provinceCode || loadingWards"></app-combobox>
           <p class="hint" *ngIf="!provinceCode">{{ 'company.wardHint' | translate }}</p>
         </div>
 
@@ -256,28 +247,22 @@
              không có trong danh sách kia thì hồ sơ tự mâu thuẫn với chính nó. -->
         <div class="field">
           <label for="mainActivityCode">{{ 'company.mainActivity' | translate }}</label>
-          <select id="mainActivityCode" name="mainActivityCode" [(ngModel)]="mainActivityCode"
-                  [disabled]="!pickedActivities.length">
-            <option value="">{{ 'company.choose' | translate }}</option>
-            <option *ngFor="let item of pickedActivities" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="mainActivityCode" name="mainActivityCode" [(ngModel)]="mainActivityCode"
+                        [options]="mainActivityOptions"
+                        [disabled]="!pickedActivities.length"></app-combobox>
           <p class="hint">{{ 'company.mainActivityHint' | translate }}</p>
         </div>
 
         <div class="field">
           <label for="market">{{ 'company.market' | translate }}</label>
-          <select id="market" name="market" [(ngModel)]="market">
-            <option value="">{{ 'company.choose' | translate }}</option>
-            <option *ngFor="let item of markets" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="market" name="market" [(ngModel)]="market"
+                        [options]="marketOptions"></app-combobox>
         </div>
 
         <div class="field">
           <label for="targetCustomers">{{ 'company.targetCustomers' | translate }}</label>
-          <select id="targetCustomers" name="targetCustomers" [(ngModel)]="targetCustomers">
-            <option value="">{{ 'company.choose' | translate }}</option>
-            <option *ngFor="let item of targetCustomerOptions" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="targetCustomers" name="targetCustomers" [(ngModel)]="targetCustomers"
+                        [options]="targetCustomerComboOptions"></app-combobox>
           <p class="hint">{{ 'company.targetCustomersHint' | translate }}</p>
         </div>
       </div>

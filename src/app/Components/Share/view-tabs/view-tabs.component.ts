@@ -30,6 +30,16 @@ export class ViewTabsComponent {
   constructor(private host: ElementRef<HTMLElement>) {
   }
 
+  /**
+   * Giữ nguyên nút theo key. Màn cha dựng mảng tab mới mỗi lần Angular soát
+   * thay đổi (getter); không có trackBy thì mọi nút bị xoá và vẽ lại — chỉ cần
+   * rê chuột qua biểu đồ là nút bị thay giữa lúc nhấn và lúc thả chuột, và
+   * trình duyệt bỏ luôn cú click: bấm tab không chuyển được.
+   */
+  byKey(_: number, tab: ViewTab): string {
+    return tab.key;
+  }
+
   select(key: string): void {
     if (key !== this.active) {
       this.activeChange.emit(key);

@@ -40,10 +40,8 @@
 
         <div class="post-filter">
           <label for="postId" class="sr-only">{{ 'ivList.filterByPost' | translate }}</label>
-          <select id="postId" name="postId" [(ngModel)]="postId" (ngModelChange)="onPostChange()">
-            <option [ngValue]="null">{{ 'ivList.allPosts' | translate }}</option>
-            <option *ngFor="let post of posts" [ngValue]="post.id">{{ post.title }}</option>
-          </select>
+          <app-combobox inputId="postId" name="postId" [(ngModel)]="postId"
+                        [options]="postOptions" (changed)="onPostChange()"></app-combobox>
         </div>
 
         <!-- Lọc theo ngày diễn ra buổi phỏng vấn (giờ bắt đầu). -->

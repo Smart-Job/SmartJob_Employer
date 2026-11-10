@@ -11,6 +11,7 @@ import {errorMessage} from '../../../Services/apiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
+import {dateTimeText} from '../../../Services/dateText';
 
 /** Mỗi 2 giây một lần, tối đa 30 giây — theo tài liệu tích hợp. */
 const POLL_EVERY = 2000;
@@ -299,12 +300,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   private locale(): string {

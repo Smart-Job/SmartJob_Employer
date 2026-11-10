@@ -41,6 +41,9 @@ import {LookupService} from '../../../Services/lookupService';
 import {ToastService} from '../../../Services/toastService';
 import {EndPageComponent} from '../../Share/end-page/end-page.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {dateTimeText} from '../../../Services/dateText';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 
 /** Giới hạn của backend là 5 MB, chặn luôn ở đây cho khỏi tải lên rồi mới hỏng. */
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -61,7 +64,7 @@ interface CompanyImage {
   selector: 'app-update-company-info',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CommonModule, TranslateModule,
-    MenuComponent, EndPageComponent],
+    MenuComponent, EndPageComponent, ComboboxComponent],
   templateUrl: './update-company-info.component.html',
   styleUrl: './update-company-info.component.scss'
 })
@@ -301,6 +304,49 @@ export class UpdateCompanyInfoComponent implements OnInit {
       return;
     }
     this.activityFieldCodes.push(code);
+  }
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  private chooseOption(): ComboOption {
+    return {value: '', label: this.translate.instant('company.choose')};
+  }
+
+  get companyTypeOptions(): ComboOption[] {
+    const first = this.chooseOption();
+    return this.combos.get('companyType', [this.companyTypes, first.label],
+      () => lookupOptions(this.companyTypes, first));
+  }
+
+  get provinceOptions(): ComboOption[] {
+    const choose = this.translate.instant('company.choose');
+    return this.combos.get('province', [this.provinces, choose],
+      () => lookupOptions(this.provinces, {value: null, label: choose}));
+  }
+
+  get wardOptions(): ComboOption[] {
+    const first = this.translate.instant(this.loadingWards ? 'common.loading' : 'company.choose');
+    return this.combos.get('ward', [this.wards, first],
+      () => lookupOptions(this.wards, {value: null, label: first}));
+  }
+
+  /** Theo các ngành đã đánh dấu: mảng mã bị push/splice tại chỗ nên so bằng chuỗi ghép. */
+  get mainActivityOptions(): ComboOption[] {
+    const first = this.chooseOption();
+    return this.combos.get('mainActivity', [this.activities, this.activityFieldCodes.join('\u0001'), first.label],
+      () => lookupOptions(this.pickedActivities, first));
+  }
+
+  get marketOptions(): ComboOption[] {
+    const first = this.chooseOption();
+    return this.combos.get('market', [this.markets, first.label], () => lookupOptions(this.markets, first));
+  }
+
+  get targetCustomerComboOptions(): ComboOption[] {
+    const first = this.chooseOption();
+    return this.combos.get('targetCustomers', [this.targetCustomerOptions, first.label],
+      () => lookupOptions(this.targetCustomerOptions, first));
   }
 
   /** Ngành chính chỉ chọn trong số ngành đã đánh dấu, không phải cả danh mục. */
@@ -714,12 +760,7 @@ export class UpdateCompanyInfoComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   private locale(): string {

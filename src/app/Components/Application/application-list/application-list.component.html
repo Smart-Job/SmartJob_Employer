@@ -23,19 +23,15 @@
 
         <div class="post-filter">
           <label for="postId" class="sr-only">{{ 'appList.filterByPost' | translate }}</label>
-          <select id="postId" name="postId" [(ngModel)]="postId" (ngModelChange)="onPostChange()">
-            <option [ngValue]="null">{{ 'appList.allPosts' | translate }}</option>
-            <option *ngFor="let post of posts" [ngValue]="post.id">{{ post.title }}</option>
-          </select>
+          <app-combobox inputId="postId" name="postId" [(ngModel)]="postId"
+                        [options]="postOptions" (changed)="onPostChange()"></app-combobox>
         </div>
 
         <!-- Đợt tuyển của tin đang lọc. Tin mới đăng một lần thì không có gì để chọn. -->
         <div class="post-filter round-filter" *ngIf="showRounds">
           <label for="round" class="sr-only">{{ 'appList.filterByRound' | translate }}</label>
-          <select id="round" name="round" [(ngModel)]="round" (ngModelChange)="onRoundChange()">
-            <option *ngFor="let row of rounds" [ngValue]="row.number">{{ roundLabel(row) }}</option>
-            <option [ngValue]="null">{{ 'appList.allRounds' | translate }}</option>
-          </select>
+          <app-combobox inputId="round" name="round" [(ngModel)]="round"
+                        [options]="roundOptions" (changed)="onRoundChange()"></app-combobox>
         </div>
 
         <!-- Khoảng ngày nộp: lọc cả danh sách lẫn bảng cột, như mọi ô lọc khác. -->

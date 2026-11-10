@@ -47,10 +47,8 @@
 
         <div class="field">
           <label for="jobPositionCode">{{ 'post.jobPosition' | translate }}</label>
-          <select id="jobPositionCode" name="jobPositionCode" [(ngModel)]="jobPositionCode">
-            <option value="">{{ 'post.choose' | translate }}</option>
-            <option *ngFor="let item of jobPositions" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="jobPositionCode" name="jobPositionCode" [(ngModel)]="jobPositionCode"
+                        [options]="jobPositionOptions"></app-combobox>
         </div>
 
         <div class="field">
@@ -61,20 +59,14 @@
 
         <div class="field">
           <label for="workType">{{ 'post.workType' | translate }}</label>
-          <select id="workType" name="workType" [(ngModel)]="workType">
-            <option *ngFor="let code of workTypes" [value]="code">
-              {{ 'post.opt.' + code | translate }}
-            </option>
-          </select>
+          <app-combobox inputId="workType" name="workType" [(ngModel)]="workType"
+                        [options]="workTypeOptions" [searchable]="false"></app-combobox>
         </div>
 
         <div class="field">
           <label for="jobType">{{ 'post.jobType' | translate }}</label>
-          <select id="jobType" name="jobType" [(ngModel)]="jobType">
-            <option *ngFor="let code of jobTypes" [value]="code">
-              {{ 'post.opt.' + code | translate }}
-            </option>
-          </select>
+          <app-combobox inputId="jobType" name="jobType" [(ngModel)]="jobType"
+                        [options]="jobTypeOptions" [searchable]="false"></app-combobox>
         </div>
 
         <div class="field field--full">
@@ -96,20 +88,14 @@
       <div class="field-grid">
         <div class="field">
           <label for="salaryMode">{{ 'post.salaryMode' | translate }}</label>
-          <select id="salaryMode" name="salaryMode" [(ngModel)]="salaryMode">
-            <option *ngFor="let code of salaryModes" [value]="code">
-              {{ 'post.opt.' + code | translate }}
-            </option>
-          </select>
+          <app-combobox inputId="salaryMode" name="salaryMode" [(ngModel)]="salaryMode"
+                        [options]="salaryModeOptions" [searchable]="false"></app-combobox>
         </div>
 
         <div class="field">
           <label for="salaryTarget">{{ 'post.salaryTarget' | translate }}</label>
-          <select id="salaryTarget" name="salaryTarget" [(ngModel)]="salaryTarget">
-            <option *ngFor="let code of salaryTargets" [value]="code">
-              {{ 'post.opt.' + code | translate }}
-            </option>
-          </select>
+          <app-combobox inputId="salaryTarget" name="salaryTarget" [(ngModel)]="salaryTarget"
+                        [options]="salaryTargetOptions" [searchable]="false"></app-combobox>
         </div>
 
         <!-- Ba kiểu lương, ba bộ ô khác nhau: khoảng thì hai đầu, cố định thì một
@@ -147,11 +133,8 @@
 
         <div class="field">
           <label for="salaryPeriod">{{ 'post.salaryPeriod' | translate }}</label>
-          <select id="salaryPeriod" name="salaryPeriod" [(ngModel)]="salaryPeriod">
-            <option *ngFor="let code of salaryPeriods" [value]="code">
-              {{ 'post.opt.' + code | translate }}
-            </option>
-          </select>
+          <app-combobox inputId="salaryPeriod" name="salaryPeriod" [(ngModel)]="salaryPeriod"
+                        [options]="salaryPeriodOptions" [searchable]="false"></app-combobox>
         </div>
       </div>
     </section>
@@ -166,10 +149,8 @@
       <div class="field-grid">
         <div class="field">
           <label for="experienceLevelCode">{{ 'post.experienceLevel' | translate }}</label>
-          <select id="experienceLevelCode" name="experienceLevelCode" [(ngModel)]="experienceLevelCode">
-            <option value="">{{ 'post.choose' | translate }}</option>
-            <option *ngFor="let item of experienceLevels" [value]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="experienceLevelCode" name="experienceLevelCode" [(ngModel)]="experienceLevelCode"
+                        [options]="experienceLevelOptions"></app-combobox>
         </div>
 
         <div class="field">
@@ -226,22 +207,17 @@
       <div class="field-grid">
         <div class="field">
           <label for="provinceCode">{{ 'post.province' | translate }}</label>
-          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
-                  (ngModelChange)="onProvinceChange()">
-            <option [ngValue]="null">{{ 'post.choose' | translate }}</option>
-            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                        [options]="provinceOptions" (changed)="onProvinceChange()"></app-combobox>
         </div>
 
         <div class="field">
           <label for="wardCode">{{ 'post.ward' | translate }}</label>
           <!-- Chưa chọn tỉnh thì khoá lại: gọi API phường với mã tỉnh rỗng
                backend trả 400 chứ không trả mảng rỗng. -->
-          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
-                  [disabled]="!provinceCode || loadingWards">
-            <option [ngValue]="null">{{ 'post.choose' | translate }}</option>
-            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                        [options]="wardOptions"
+                        [disabled]="!provinceCode || loadingWards"></app-combobox>
           <p class="hint" *ngIf="!provinceCode">{{ 'post.wardHint' | translate }}</p>
           <p class="hint" *ngIf="loadingWards">{{ 'common.loading' | translate }}</p>
         </div>

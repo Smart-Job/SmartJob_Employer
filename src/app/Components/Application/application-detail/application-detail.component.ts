@@ -53,6 +53,10 @@ import {ToastService} from '../../../Services/toastService';
 import {InterviewFormComponent} from '../../Interview/interview-form/interview-form.component';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
+import {dateText, dateTimeText} from '../../../Services/dateText';
+import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 
 /** Khổ A4 ở 96dpi, đúng khổ mà mẫu CV của backend dựng theo. */
 const PAGE_W = 794;
@@ -139,7 +143,7 @@ const AI_POLL_LIMIT = 60;
 @Component({
   selector: 'app-application-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule,
+  imports: [CommonModule, FormsModule, TranslateModule, DatePickerComponent, ComboboxComponent,
     MenuComponent, InterviewFormComponent, QuotaDialogComponent, AiAssessmentComponent,
     CvSourceFileComponent],
   templateUrl: './application-detail.component.html',
@@ -182,6 +186,15 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   /** Danh mục lý do từ chối, lấy từ lookups/APPLICATION_REJECTION_REASON. */
   reasons: Lookup[] = [];
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  get reasonOptions(): ComboOption[] {
+    const choose = this.translate.instant('appDetail.chooseReason');
+    return this.combos.get('reason', [this.reasons, choose],
+      () => lookupOptions(this.reasons, {value: '', label: choose}));
+  }
 
   /* ---------- Ghi chú nội bộ ---------- */
 
@@ -1081,14 +1094,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const parts = value.split('-');
-    if (parts.length !== 3) {
-      return value;
-    }
-    const time = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    return isNaN(time.getTime())
-      ? value
-      : time.toLocaleDateString(this.locale(), {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(value) || value;
   }
 
   /* ---------- Đặt lịch phỏng vấn ---------- */
@@ -1320,12 +1326,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   private locale(): string {

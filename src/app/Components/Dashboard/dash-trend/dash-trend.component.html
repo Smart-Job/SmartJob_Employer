@@ -1,63 +1,117 @@
-<section class="tr" aria-labelledby="tr-title">
-  <h2 id="tr-title">{{ 'dash.trend.title' | translate }}</h2>
+<section class="tr dash-sec" aria-labelledby="tr-title">
+  <header class="dash-head">
+    <h2 id="tr-title">
+      {{ 'dash.trend.title' | translate }}
+      <span class="scope-tag">{{ 'dash.scope.range' | translate }}</span>
+    </h2>
+  </header>
 
-  <div class="tr-filters">
-    <app-date-range-filter [from]="filter.from" [to]="filter.to"
-                           [label]="'dash.trend.range' | translate"
-                           (rangeChange)="setRange($event)"></app-date-range-filter>
-
-    <div class="chips" role="group" [attr.aria-label]="'dash.trend.groupBy' | translate">
-      <button type="button" class="chip" *ngFor="let group of groups"
-              [class.is-on]="filter.groupBy === group" [attr.aria-pressed]="filter.groupBy === group"
-              (click)="setGroup(group)">{{ 'dash.trend.group.' + group | translate }}</button>
+  <!-- Thanh lọc: khoảng ngày (bản nháp + Áp dụng), cách gom, tin và đợt.
+       Mỗi nhóm có nhãn nhìn thấy được, để đọc lướt biết ô nào lọc gì. -->
+  <div class="tr-tools">
+    <div class="tr-group tr-range">
+      <span class="tr-lbl" id="tr-range-lbl">{{ 'dash.trend.range' | translate }}</span>
+      <div class="chips" role="group" [attr.aria-label]="'dash.trend.quickLabel' | translate">
+        <button type="button" class="chip" *ngFor="let key of quickRanges"
+                [class.is-on]="quickOn(key)" [attr.aria-pressed]="quickOn(key)"
+                (click)="setQuick(key)">{{ 'dash.trend.quick.' + key | translate }}</button>
+      </div>
+      <!-- Hai ô ngày chỉ là bản nháp; bấm Áp dụng mới kiểm và gửi đi. -->
+      <div class="tr-row">
+        <app-date-range-filter [from]="draft.from" [to]="draft.to" [max]="today"
+                               [label]="'dash.trend.range' | translate"
+                               (rangeChange)="setRange($event)"></app-date-range-filter>
+        <button type="button" class="btn-primary tr-apply" (click)="apply()">{{ 'dash.trend.apply' | translate }}</button>
+        <button type="button" class="tr-clear" *ngIf="hasRange" (click)="clearRange()">
+          {{ 'dash.trend.clear' | translate }}
+        </button>
+      </div>
     </div>
 
-    <label class="sr-only" for="tr-post">{{ 'dash.trend.post' | translate }}</label>
-    <select id="tr-post" name="tr-post" [ngModel]="filter.postId" (ngModelChange)="setPost($event)">
-      <option [ngValue]="null">{{ 'dash.trend.allPosts' | translate }}</option>
-      <option *ngFor="let post of posts" [ngValue]="post.id">{{ post.title || ('dash.untitled' | translate) }}</option>
-    </select>
+    <div class="tr-group">
+      <span class="tr-lbl">{{ 'dash.trend.groupBy' | translate }}</span>
+      <div class="chips" role="group" [attr.aria-label]="'dash.trend.groupBy' | translate">
+        <button type="button" class="chip" *ngFor="let group of groups"
+                [class.is-on]="filter.groupBy === group" [attr.aria-pressed]="filter.groupBy === group"
+                (click)="setGroup(group)">{{ 'dash.trend.group.' + group | translate }}</button>
+      </div>
+    </div>
 
-    <!-- Đợt chỉ chọn được khi đã chọn tin: BE không nhận đợt đứng một mình. -->
-    <label class="sr-only" for="tr-round">{{ 'dash.trend.round' | translate }}</label>
-    <select id="tr-round" name="tr-round" [ngModel]="filter.recruitmentRound" (ngModelChange)="setRound($event)"
-            [disabled]="!filter.postId">
-      <option [ngValue]="null">{{ 'dash.trend.allRounds' | translate }}</option>
-      <option *ngFor="let row of rounds" [ngValue]="row.number">{{ 'dash.round' | translate: {no: row.number} }}</option>
-    </select>
+    <div class="tr-group tr-selects">
+      <div class="tr-field">
+        <label class="tr-lbl" for="tr-post">{{ 'dash.trend.post' | translate }}</label>
+        <app-combobox inputId="tr-post" [options]="postOptions"
+                      [value]="filter.postId" (changed)="setPost($event)"></app-combobox>
+      </div>
+
+      <!-- Đợt chỉ chọn được khi đã chọn tin: BE không nhận đợt đứng một mình. -->
+      <div class="tr-field">
+        <label class="tr-lbl" for="tr-round">{{ 'dash.trend.round' | translate }}</label>
+        <app-combobox inputId="tr-round" [options]="roundOptions"
+                      [value]="filter.recruitmentRound" (changed)="setRound($event)"
+                      [disabled]="!filter.postId"></app-combobox>
+      </div>
+    </div>
   </div>
 
-  <p class="tr-invalid" *ngIf="rangeKey" role="alert">{{ rangeKey | translate: {days: 366} }}</p>
+  <p class="tr-invalid" *ngIf="rangeKey" role="alert">{{ rangeKey | translate: {days: maxDays} }}</p>
+  <p class="tr-invalid tr-rounds" *ngIf="roundsErrorKey" role="alert">{{ roundsErrorKey | translate }}</p>
 
-  <p class="tr-note" *ngIf="loading && !rangeKey" role="status">{{ 'common.loading' | translate }}</p>
+  <p class="dash-note tr-wait" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
 
-  <div class="tr-failed" *ngIf="!loading && !rangeKey && errorKey" role="alert">
+  <div class="tr-failed dash-err" *ngIf="!loading && errorKey" role="alert">
     <span>{{ errorKey | translate }}</span>
     <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
   </div>
 
-  <ng-container *ngIf="!loading && !rangeKey && data as d">
-    <p class="tr-total">
-      <b>{{ num(d.total) }}</b>
-      <span>{{ 'dash.trend.total' | translate }}</span>
-      <span class="tr-period">{{ day(d.period.from) }} – {{ day(d.period.to) }}</span>
-    </p>
-    <p class="tr-hint">{{ 'dash.trend.hint' | translate }}</p>
+  <!-- Con số và biểu đồ lấy từ CÙNG một response: data.total và data.series.
+       Khoảng hiện ra là data.period — khoảng BE thực sự áp dụng. -->
+  <ng-container *ngIf="!loading && data as d">
+    <div class="dash-kpis tr-kpis">
+      <p class="tr-total dash-kpi">
+        <b [class.is-zero]="!d.total">{{ num(d.total) }}</b>
+        <span>{{ 'dash.trend.total' | translate }}</span>
+        <small class="tr-period">{{ day(d.period.from) }} – {{ day(d.period.to) }}</small>
+      </p>
+      <p class="dash-kpi">
+        <b [class.is-zero]="!average">{{ decimal(average) }}</b>
+        <span>{{ (monthly ? 'dash.trend.avgMonth' : 'dash.trend.avgDay') | translate }}</span>
+      </p>
+      <p class="dash-kpi">
+        <b [class.is-zero]="!peak">{{ peak ? num(peak.count) : '0' }}</b>
+        <span>{{ (monthly ? 'dash.trend.peakMonth' : 'dash.trend.peakDay') | translate }}</span>
+        <small *ngIf="peak">{{ peak.label }}</small>
+      </p>
+    </div>
 
     <!-- Hình chỉ để nhìn; trình đọc màn hình đọc bảng số ngay bên dưới. -->
     <div class="tr-chart" aria-hidden="true">
-      <div class="tr-bars">
-        <span class="tr-bar" *ngFor="let bar of bars" [title]="bar.label + ': ' + num(bar.count)">
-          <span class="tr-fill" [style.height.%]="bar.height" [class.is-zero]="!bar.count"></span>
-        </span>
+      <div class="tr-plot" [class.is-empty]="!d.total">
+        <div class="tr-gl" *ngFor="let tick of yTicks" [style.bottom.%]="yTop ? tick / yTop * 100 : 0">
+          <span>{{ num(tick) }}</span>
+        </div>
+
+        <div class="tr-bars" (mouseleave)="hover = null">
+          <span class="tr-bar" *ngFor="let bar of bars; let i = index"
+                [class.is-hover]="hover === i" (mouseenter)="hover = i">
+            <span class="tr-fill" [style.height.%]="bar.height" [class.is-zero]="!bar.count"></span>
+          </span>
+        </div>
+
+        <div class="tr-tip" *ngIf="hover !== null && bars[hover] as bar" [style.left.%]="tipLeft(hover)">
+          <b>{{ num(bar.count) }}</b> {{ 'dash.trend.total' | translate }}
+          <span>{{ bar.label }}</span>
+        </div>
+
+        <p class="tr-empty" *ngIf="!d.total">{{ 'dash.trend.empty' | translate }}</p>
       </div>
-      <!-- Ít cột thì nhãn đứng dưới từng cột; nhiều cột thì chỉ đầu, giữa, cuối. -->
-      <div class="tr-axis" [class.is-sparse]="bars.length > 12">
-        <ng-container *ngFor="let bar of bars; let i = index">
-          <span *ngIf="showLabel(i)">{{ bar.label }}</span>
-        </ng-container>
+
+      <div class="tr-axis">
+        <span *ngFor="let tick of ticks" [style.left.%]="tick.left" [attr.data-edge]="tick.edge || null">{{ tick.label }}</span>
       </div>
     </div>
+
+    <p class="dash-note tr-hint">{{ 'dash.trend.hint' | translate }}</p>
 
     <table class="sr-only">
       <caption>{{ 'dash.trend.title' | translate }}</caption>

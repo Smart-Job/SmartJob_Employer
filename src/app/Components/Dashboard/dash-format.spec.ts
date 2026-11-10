@@ -4,7 +4,9 @@
 import {HttpErrorResponse} from '@angular/common/http';
 
 import {applicationsParams} from '../../Services/dashboardService';
-import {numText, rangeError, sectionErrorKey, timeLeft, todayVn, vnDateTime} from './dash-format';
+import {
+  applyRangeError, numText, quickRange, rangeError, sectionErrorKey, shiftDay, timeLeft, todayVn, vnDateTime
+} from './dash-format';
 
 describe('dash-format', () => {
 
@@ -20,6 +22,27 @@ describe('dash-format', () => {
     expect(rangeError('2025-11-08', '2026-11-09', today)).toBe('dash.trend.errTooLong');
     // Chỉ có "từ" thì "đến" là hôm nay.
     expect(rangeError('2025-11-08', '', today)).toBe('dash.trend.errTooLong');
+  });
+
+  it('Áp dụng: phải chọn đủ hai ô hoặc bỏ trống cả hai', () => {
+    const today = '2026-11-09';
+    expect(applyRangeError('', '', today)).toBe('');
+    expect(applyRangeError('2026-11-01', '', today)).toBe('dash.trend.errBoth');
+    expect(applyRangeError('', '2026-11-01', today)).toBe('dash.trend.errBoth');
+    expect(applyRangeError('2026-11-09', '2026-11-09', today)).toBe('');
+    expect(applyRangeError('2026-11-01', '2026-11-10', today)).toBe('dash.trend.errFuture');
+  });
+
+  it('mốc nhanh tính trên ngày lịch Việt Nam, kể cả qua đầu tháng/đầu năm', () => {
+    expect(quickRange('today', '2026-11-09')).toEqual({from: '2026-11-09', to: '2026-11-09'});
+    expect(quickRange('last7', '2026-11-09')).toEqual({from: '2026-11-03', to: '2026-11-09'});
+    expect(quickRange('last30', '2026-11-09')).toEqual({from: '2026-10-11', to: '2026-11-09'});
+    expect(quickRange('thisMonth', '2026-11-09')).toEqual({from: '2026-11-01', to: '2026-11-09'});
+    expect(quickRange('last7', '2026-01-03')).toEqual({from: '2025-12-28', to: '2026-01-03'});
+    expect(shiftDay('2028-03-01', -1)).toBe('2028-02-29');
+    // 00:30 giờ Việt Nam ngày 01/12 vẫn là 30/11 theo UTC — mốc "Tháng này" phải là tháng 12.
+    const today = todayVn(Date.parse('2026-11-30T17:30:00Z'));
+    expect(quickRange('thisMonth', today)).toEqual({from: '2026-12-01', to: '2026-12-01'});
   });
 
   it('thời gian còn lại tính từ generatedAt chứ không từ đồng hồ máy', () => {
@@ -44,6 +67,8 @@ describe('dash-format', () => {
     expect(sectionErrorKey(notFound)).toBe('dash.err.unavailable');
     expect(sectionErrorKey(notFound, true)).toBe('dash.err.notFound');
     expect(sectionErrorKey(new HttpErrorResponse({status: 500}))).toBe('dash.err.failed');
+    expect(sectionErrorKey(new HttpErrorResponse({status: 400}))).toBe('dash.err.badRequest');
+    expect(sectionErrorKey(new HttpErrorResponse({status: 403}))).toBe('dash.err.forbidden');
   });
 
   it('tham số biểu đồ: mặc định chỉ groupBy; đợt không đi một mình', () => {

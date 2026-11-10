@@ -6,6 +6,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {QuotaExceeded} from '../../../Models/payment';
 import {ReturnContext} from '../../../Models/payment';
 import {rememberWork} from '../../../Services/pendingWork';
+import {dateTimeText} from '../../../Services/dateText';
 
 /**
  * Hộp thoại "hết hạn mức", dùng chung cho cả ba chỗ tiêu hạn mức: đăng tin,
@@ -71,14 +72,7 @@ export class QuotaDialogComponent {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    if (isNaN(time.getTime())) {
-      return '';
-    }
-    const locale = (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
-    return time.toLocaleString(locale, {
-      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-    });
+    return dateTimeText(value);
   }
 
   close(): void {

@@ -90,11 +90,14 @@ describe('DashPostsComponent', () => {
 
   it('xem đợt cũ gọi cùng API với postId và recruitmentRound, chỉ thay dòng đó', () => {
     open([row()]);
-    const select = el.querySelector('.ps-round select') as HTMLSelectElement;
-    expect(Array.from(select.options).map(option => option.value)).toEqual(['2', '1']);
+    const input = el.querySelector('.ps-round app-combobox input') as HTMLInputElement;
+    input.click();
+    fixture.detectChanges();
+    const options = Array.from(el.querySelectorAll<HTMLElement>('.ps-round [role="option"]'));
+    expect(options.map(option => option.textContent!.trim())).toEqual(['dash.round · dash.perf.latest', 'dash.round']);
+    expect(options[0].getAttribute('aria-selected')).toBe('true');
 
-    select.value = '1';
-    select.dispatchEvent(new Event('change'));
+    options[1].click();
     const request = http.expectOne(req => req.url === URL_POSTS);
     expect(request.request.urlWithParams).toBe(URL_POSTS + '?postId=42&recruitmentRound=1&page=0&size=20');
     request.flush(page([row({applications: 3, hired: 1, acceptingApplications: false,

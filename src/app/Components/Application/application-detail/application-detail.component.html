@@ -381,10 +381,8 @@
     <div class="reject-form" *ngIf="pendingStatus === 'REJECTED'">
       <div class="field">
         <label for="reasonCode">{{ 'appDetail.rejectReason' | translate }}</label>
-        <select id="reasonCode" name="reasonCode" [(ngModel)]="rejectReasonCode">
-          <option value="">{{ 'appDetail.chooseReason' | translate }}</option>
-          <option *ngFor="let reason of reasons" [value]="reason.code">{{ reason.name }}</option>
-        </select>
+        <app-combobox inputId="reasonCode" name="reasonCode" [(ngModel)]="rejectReasonCode"
+                      [options]="reasonOptions"></app-combobox>
         <p class="hint" *ngIf="!reasons.length">{{ 'appDetail.noReasons' | translate }}</p>
       </div>
 
@@ -477,16 +475,18 @@
 
     <div class="field">
       <label for="offerStart">{{ 'appDetail.offer.startDate' | translate }}</label>
-      <input id="offerStart" name="offerStart" type="date" [min]="offerStartMin"
-             [(ngModel)]="offerStartDate" [disabled]="offerSaving"
-             (ngModelChange)="onOfferStartChange()"/>
+      <app-date-picker inputId="offerStart" name="offerStart" [min]="offerStartMin"
+                       [ariaLabel]="'appDetail.offer.startDate' | translate"
+                       [(ngModel)]="offerStartDate" [disabled]="offerSaving"
+                       (ngModelChange)="onOfferStartChange()"></app-date-picker>
     </div>
 
     <div class="field">
       <label for="offerExpires">{{ 'appDetail.offer.expiresAt' | translate }}</label>
-      <input id="offerExpires" name="offerExpires" type="datetime-local"
-             [min]="offerExpiresMin" [max]="offerExpiresMax"
-             [(ngModel)]="offerExpiresAt" [disabled]="offerSaving"/>
+      <app-date-picker inputId="offerExpires" name="offerExpires" mode="datetime"
+                       [min]="offerExpiresMin" [max]="offerExpiresMax"
+                       [ariaLabel]="'appDetail.offer.expiresAt' | translate"
+                       [(ngModel)]="offerExpiresAt" [disabled]="offerSaving"></app-date-picker>
       <p class="hint">{{ 'appDetail.offer.expiresHint' | translate }}</p>
     </div>
 

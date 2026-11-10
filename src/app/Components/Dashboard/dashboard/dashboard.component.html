@@ -3,7 +3,7 @@
 <main class="db-page work">
   <div class="db-wrap">
 
-    <p class="empty" *ngIf="loading">{{ 'common.loading' | translate }}</p>
+    <p class="dash-note db-wait" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
 
     <div class="db-failed" *ngIf="failed && !loading" role="alert">
       <span>{{ 'dash.loadFailed' | translate }}</span>
@@ -31,7 +31,8 @@
 
         <!-- Có công ty: chia theo tab thay vì xếp chồng cả trang. Mọi panel vẫn
              dựng ngay (chỉ ẩn), để bốn API chi tiết nạp song song một lần và
-             chuyển tab không phải chờ nạp lại. -->
+             chuyển tab không phải chờ nạp lại.
+             Trong mỗi tab: con số chính trước, rồi biểu đồ, rồi danh sách. -->
         <ng-container *ngIf="hasCompany; else flat">
           <app-view-tabs idPrefix="db" [tabs]="tabs" [active]="tab" (activeChange)="setTab($event)"
                          [label]="'dash.tabs.label' | translate"></app-view-tabs>
@@ -49,8 +50,8 @@
           </div>
 
           <div role="tabpanel" id="db-panel-posts" aria-labelledby="db-tab-posts" [hidden]="tab !== 'posts'">
-            <app-dash-posts></app-dash-posts>
             <ng-container *ngTemplateOutlet="postColumn"></ng-container>
+            <app-dash-posts></app-dash-posts>
           </div>
 
           <div role="tabpanel" id="db-panel-plan" aria-labelledby="db-tab-plan" [hidden]="tab !== 'plan'">
@@ -60,20 +61,20 @@
 
         <!-- Chưa có công ty: chỉ còn số từ overview, ít đến mức không cần tab. -->
         <ng-template #flat>
+          <ng-container *ngTemplateOutlet="postColumn"></ng-container>
           <app-dash-funnel [total]="data.totalApplications"
                            [byStatus]="data.applicationsByStatus"></app-dash-funnel>
-          <div class="db-columns">
-            <ng-container *ngTemplateOutlet="appColumn"></ng-container>
-            <ng-container *ngTemplateOutlet="postColumn"></ng-container>
-          </div>
+          <ng-container *ngTemplateOutlet="appColumn"></ng-container>
         </ng-template>
 
+        <!-- Hồ sơ theo trạng thái: bảy trạng thái, nên là danh sách hai cột
+             chứ không phải bảy ô số. -->
         <ng-template #appColumn>
-          <section class="db-col">
-            <h2>
-              {{ 'dash.applications' | translate }}
-              <span>{{ data.totalApplications }}</span>
-            </h2>
+          <section class="dash-sec db-col" aria-labelledby="db-apps-title">
+            <header class="dash-head">
+              <h2 id="db-apps-title">{{ 'dash.applications' | translate }} <span class="scope-tag">{{ 'dash.scope.now' | translate }}</span></h2>
+              <span class="dash-aside">{{ 'dash.totalCount' | translate: {count: data.totalApplications} }}</span>
+            </header>
             <ul class="db-rows">
               <li class="db-row" *ngFor="let code of applicationStatuses">
                 <span class="tab-dot" [ngClass]="'app-status--' + code" aria-hidden="true"></span>
@@ -84,19 +85,21 @@
           </section>
         </ng-template>
 
+        <!-- Tin theo trạng thái: bốn trạng thái, vừa một dải con số đứng đầu tab. -->
         <ng-template #postColumn>
-          <section class="db-col">
-            <h2>
-              {{ 'dash.posts' | translate }}
-              <span>{{ data.totalPosts }}</span>
-            </h2>
-            <ul class="db-rows">
-              <li class="db-row" *ngFor="let code of postStatuses">
-                <span class="tab-dot" [ngClass]="'badge--' + code" aria-hidden="true"></span>
-                <a routerLink="/posts" [queryParams]="{status: code}">{{ 'postList.status.' + code | translate }}</a>
+          <section class="dash-sec db-col" aria-labelledby="db-posts-title">
+            <header class="dash-head">
+              <h2 id="db-posts-title">{{ 'dash.posts' | translate }} <span class="scope-tag">{{ 'dash.scope.now' | translate }}</span></h2>
+              <span class="dash-aside">{{ 'dash.totalCount' | translate: {count: data.totalPosts} }}</span>
+            </header>
+            <div class="dash-kpis">
+              <a class="dash-kpi db-row db-kpi" *ngFor="let code of postStatuses"
+                 routerLink="/posts" [queryParams]="{status: code}">
                 <b [class.is-zero]="!postCount(code)">{{ postCount(code) }}</b>
-              </li>
-            </ul>
+                <span><span class="tab-dot" [ngClass]="'badge--' + code" aria-hidden="true"></span>
+                  {{ 'postList.status.' + code | translate }}</span>
+              </a>
+            </div>
           </section>
         </ng-template>
 

@@ -34,7 +34,10 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 import {ApplicationBoardComponent} from '../application-board/application-board.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
+import {dateTimeText} from '../../../Services/dateText';
 
 const PAGE_SIZE = 20;
 /**
@@ -58,7 +61,7 @@ const AI_POLL_LIMIT = 60;
   selector: 'app-application-list',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, AiAssessmentComponent,
-    ApplicationBoardComponent, DateRangeFilterComponent],
+    ApplicationBoardComponent, DateRangeFilterComponent, ComboboxComponent],
   templateUrl: './application-list.component.html',
   styleUrl: './application-list.component.scss'
 })
@@ -79,6 +82,27 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
   /** Tin để đổ vào ô lọc. Lấy từ postService, không phải API hồ sơ. */
   posts: PostSummary[] = [];
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  get postOptions(): ComboOption[] {
+    const all = this.translate.instant('appList.allPosts');
+    return this.combos.get('post', [this.posts, all], () => [
+      {value: null, label: all},
+      ...this.posts.map(post => ({value: post.id, label: post.title ?? ''}))
+    ]);
+  }
+
+  /** Các đợt trước, "Tất cả đợt" ở cuối — giữ đúng thứ tự của ô chọn cũ. */
+  get roundOptions(): ComboOption[] {
+    const all = this.translate.instant('appList.allRounds');
+    const current = this.translate.instant('appList.roundCurrent');
+    return this.combos.get('round', [this.rounds, all, current, this.translate.currentLang], () => [
+      ...this.rounds.map(row => ({value: row.number, label: this.roundLabel(row)})),
+      {value: null, label: all}
+    ]);
+  }
 
   keyword: string = '';
   /** Từ khoá của lần tìm gần nhất, không phải chữ đang gõ trong ô. */
@@ -561,12 +585,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   private locale(): string {

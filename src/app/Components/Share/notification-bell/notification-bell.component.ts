@@ -17,6 +17,7 @@ import {NotificationItem} from '../../../Models/notification';
 import {NotificationHub} from '../../../Services/notificationHub';
 import {DayGroup, groupByDay} from './day-groups';
 import {NotificationFilterComponent} from './notification-filter.component';
+import {dateText, weekdayText} from '../../../Services/dateText';
 
 /** Quá số này thì huy hiệu thôi đếm chính xác, vì chỗ chỉ đủ hai chữ số. */
 const BADGE_MAX = 99;
@@ -55,9 +56,7 @@ export class NotificationBellComponent implements OnInit {
     if (group.key === 'today' || group.key === 'yesterday') {
       return this.translate.instant('notif.' + group.key);
     }
-    return new Date(group.time).toLocaleDateString(
-      (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN',
-      {weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'});
+    return weekdayText(new Date(group.time), this.translate.currentLang) + ', ' + dateText(new Date(group.time));
   }
 
   ngOnInit() {
@@ -130,8 +129,6 @@ export class NotificationBellComponent implements OnInit {
     }
     // Quá một tuần thì khoảng cách thành vô nghĩa ("37 ngày trước"), lúc đó
     // ngày tháng mới là thứ đọc được.
-    return new Date(time).toLocaleDateString(
-      (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN',
-      {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(new Date(time));
   }
 }

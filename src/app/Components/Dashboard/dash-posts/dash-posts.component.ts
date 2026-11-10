@@ -20,6 +20,8 @@ import {DashboardPostPerformance} from '../../../Models/dashboard';
 import {ResponseBackend} from '../../../Models/response';
 import {DashboardService, POST_PAGE_SIZE} from '../../../Services/dashboardService';
 import {numText, sectionErrorKey, vnDate} from '../dash-format';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 
 /** Một dòng đang xem đợt cũ thay cho đợt mới nhất. */
 interface RoundView {
@@ -60,7 +62,7 @@ export function roundState(row: DashboardPostPerformance): RoundState {
 @Component({
   selector: 'app-dash-posts',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule],
+  imports: [CommonModule, RouterLink, TranslateModule, ComboboxComponent],
   templateUrl: './dash-posts.component.html',
   styleUrl: './dash-posts.component.scss'
 })
@@ -75,6 +77,10 @@ export class DashPostsComponent implements OnInit {
 
   /** postId → đợt cũ đang xem ở dòng đó. */
   views: Partial<Record<number, RoundView>> = {};
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
 
   private token: number = 0;
 
@@ -126,12 +132,23 @@ export class DashPostsComponent implements OnInit {
     return Array.from({length: latest}, (_, index) => latest - index);
   }
 
+  /** Mục chọn đợt của một dòng: đợt mới nhất đứng đầu, kèm chữ "mới nhất". */
+  roundOptions(row: DashboardPostPerformance): ComboOption[] {
+    const latest = row.round?.number ?? 0;
+    const latestText = this.translate.instant('dash.perf.latest');
+    return this.combos.get('round-' + row.postId, [latest, latestText, this.translate.currentLang],
+      () => this.roundsOf(row).map((no, index) => ({
+        value: no,
+        label: this.translate.instant('dash.round', {no}) + (index === 0 ? ' · ' + latestText : '')
+      })));
+  }
+
   /** Dòng đang hiện: đợt cũ đã nạp xong, hoặc đợt mới nhất. */
   shown(row: DashboardPostPerformance): DashboardPostPerformance {
     return this.views[row.postId]?.item ?? row;
   }
 
-  pickRound(row: DashboardPostPerformance, value: string): void {
+  pickRound(row: DashboardPostPerformance, value: string | number): void {
     const round = Number(value);
     if (!Number.isInteger(round) || round < 1 || round === row.round?.number) {
       delete this.views[row.postId];

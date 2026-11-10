@@ -1,6 +1,7 @@
 @use './styles/tokens' as *;
 @use './styles/forms';
 @use './styles/post-ui';
+@use './styles/dash';
 
 // Bề ngang thanh menu phải đổi được LÚC CHẠY (bấm nút thu gọn), mà biến SCSS
 // thì cố định lúc biên dịch — nên đưa ra biến CSS. Thanh menu ghi lại
@@ -155,4 +156,25 @@ app-end-page {
   ::view-transition-new(*) {
     animation: none;
   }
+}
+
+
+// ---------- Nhãn phạm vi số liệu ----------
+//
+// Màn tổng quan có số theo khoảng ngày đã chọn, số của cả đợt tuyển và số hiện
+// tại đứng cạnh nhau. Nhãn nhỏ cạnh tiêu đề mỗi phần nói rõ số đó chịu bộ lọc
+// nào, để không ai tưởng mọi con số cùng đổi khi chọn ngày. Đặt ở đây vì nhiều
+// thành phần cùng dùng mà mỗi stylesheet thành phần đã sát ngân sách.
+.scope-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: $muted;
+  vertical-align: middle;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 999px;
 }

@@ -26,8 +26,9 @@
       <div class="field-grid">
         <div class="field">
           <label for="startsAt">{{ 'ivForm.startsAt' | translate }}</label>
-          <input type="datetime-local" id="startsAt" name="startsAt"
-                 [(ngModel)]="startsAt" [min]="minStart"/>
+          <app-date-picker inputId="startsAt" name="startsAt" mode="datetime"
+                           [ariaLabel]="'ivForm.startsAt' | translate"
+                           [(ngModel)]="startsAt" [min]="minStart"></app-date-picker>
         </div>
 
         <div class="field">
@@ -59,22 +60,15 @@
       <div class="field-grid" *ngIf="type === 'ONSITE'">
         <div class="field">
           <label for="provinceCode">{{ 'ivForm.province' | translate }}</label>
-          <select id="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
-                  (ngModelChange)="onProvinceChange()">
-            <option [ngValue]="null">{{ 'ivForm.choose' | translate }}</option>
-            <option *ngFor="let item of provinces" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="provinceCode" name="provinceCode" [(ngModel)]="provinceCode"
+                        [options]="provinceOptions" (changed)="onProvinceChange()"></app-combobox>
         </div>
 
         <div class="field">
           <label for="wardCode">{{ 'ivForm.ward' | translate }}</label>
-          <select id="wardCode" name="wardCode" [(ngModel)]="wardCode"
-                  [disabled]="!provinceCode || loadingWards">
-            <option [ngValue]="null">
-              {{ (loadingWards ? 'common.loading' : 'ivForm.choose') | translate }}
-            </option>
-            <option *ngFor="let item of wards" [ngValue]="item.code">{{ item.name }}</option>
-          </select>
+          <app-combobox inputId="wardCode" name="wardCode" [(ngModel)]="wardCode"
+                        [options]="wardOptions"
+                        [disabled]="!provinceCode || loadingWards"></app-combobox>
         </div>
 
         <div class="field field--full">

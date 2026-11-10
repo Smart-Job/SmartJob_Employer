@@ -26,6 +26,7 @@ import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {PostProgressComponent} from '../post-progress/post-progress.component';
+import {dateText, dateTimeText} from '../../../Services/dateText';
 
 @Component({
   selector: 'app-post-detail',
@@ -460,11 +461,7 @@ export class PostDetailComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const date = new Date(value);
-    return isNaN(date.getTime())
-      ? ''
-      : date.toLocaleString(this.translate.currentLang || 'vi',
-        {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+    return dateTimeText(value);
   }
 
   /** Chỉ ngày, dùng cho hạn nộp và ngày bắt đầu hiển thị. */
@@ -472,11 +469,7 @@ export class PostDetailComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const date = new Date(value);
-    return isNaN(date.getTime())
-      ? ''
-      : date.toLocaleDateString(this.translate.currentLang || 'vi',
-        {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(value);
   }
 
   private money(amount: number): string {

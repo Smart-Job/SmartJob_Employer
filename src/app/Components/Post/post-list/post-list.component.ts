@@ -18,6 +18,7 @@ import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
 import {DayRange, dayRangeFrom} from '../../Share/date-range-filter/date-range';
+import {dateText} from '../../../Services/dateText';
 
 const PAGE_SIZE = 10;
 /** Còn từng này ngày nhận hồ sơ trở xuống thì hàng được tô màu nhắc. */
@@ -353,10 +354,7 @@ export class PostListComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const date = new Date(value);
-    return isNaN(date.getTime())
-      ? ''
-      : date.toLocaleDateString(this.translate.currentLang || 'vi', {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(value);
   }
 
   private money(amount: number): string {

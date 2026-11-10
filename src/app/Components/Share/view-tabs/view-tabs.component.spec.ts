@@ -41,4 +41,14 @@ describe('ViewTabsComponent', () => {
     tabs[0].dispatchEvent(new KeyboardEvent('keydown', {key: 'End'}));
     expect(picked).toEqual(['c', 'b', 'c']);
   });
+
+  it('mảng tab mới cùng key thì giữ nguyên nút, không vẽ lại', () => {
+    const {fixture, tabs, picked} = make();
+    fixture.componentInstance.tabs = fixture.componentInstance.tabs.map(t => ({...t}));
+    fixture.detectChanges();
+    const after = fixture.nativeElement.querySelectorAll('[role="tab"]');
+    expect(after[1]).toBe(tabs[1]);
+    tabs[1].click();
+    expect(picked).toEqual(['b']);
+  });
 });

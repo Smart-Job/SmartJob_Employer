@@ -1,16 +1,6 @@
 @use '../../../../styles/tokens' as *;
 
-// Không hộp: tiêu đề mục, đường kẻ, rồi các hàng — cùng nhịp với hai cột số
-// đếm bên dưới.
-.fn {
-  margin-top: 26px;
-
-  h2 {
-    margin-bottom: 8px;
-    font-size: 15px;
-    font-weight: 700;
-  }
-}
+// Khung phần và tiêu đề: styles/_dash.scss.
 
 .fn-steps {
   padding: 0;
@@ -23,7 +13,7 @@
   grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) 48px 120px;
   gap: 12px;
   align-items: center;
-  padding: 9px 0;
+  padding: 11px 0;
   font-size: 13.5px;
   border-bottom: 1px solid $rule;
 }
@@ -50,6 +40,7 @@
 }
 
 .fn-count {
+  font-size: 15px;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -75,4 +66,8 @@
     grid-column: 1 / -1;
     order: 4;
   }
+}
+
+.fn-hint {
+  margin-top: 8px;
 }

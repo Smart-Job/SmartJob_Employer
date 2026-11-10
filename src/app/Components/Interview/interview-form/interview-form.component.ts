@@ -20,6 +20,9 @@ import {Province, Ward} from '../../../Models/lookup';
 import {ResponseBackend} from '../../../Models/response';
 import {LookupService} from '../../../Services/lookupService';
 import {ToastService} from '../../../Services/toastService';
+import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 
 /** Thời lượng hay dùng. Backend nhận 15..240 nên vẫn cho gõ số bất kỳ. */
 const COMMON_DURATIONS = [30, 45, 60, 90];
@@ -27,7 +30,7 @@ const COMMON_DURATIONS = [30, 45, 60, 90];
 @Component({
   selector: 'app-interview-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, DatePickerComponent, ComboboxComponent],
   templateUrl: './interview-form.component.html',
   styleUrl: './interview-form.component.scss'
 })
@@ -65,6 +68,21 @@ export class InterviewFormComponent implements OnInit {
 
   provinces: Province[] = [];
   wards: Ward[] = [];
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  get provinceOptions(): ComboOption[] {
+    const choose = this.translate.instant('ivForm.choose');
+    return this.combos.get('province', [this.provinces, choose],
+      () => lookupOptions(this.provinces, {value: null, label: choose}));
+  }
+
+  get wardOptions(): ComboOption[] {
+    const first = this.translate.instant(this.loadingWards ? 'common.loading' : 'ivForm.choose');
+    return this.combos.get('ward', [this.wards, first],
+      () => lookupOptions(this.wards, {value: null, label: first}));
+  }
   loadingWards: boolean = false;
 
   constructor(private http: HttpClient,

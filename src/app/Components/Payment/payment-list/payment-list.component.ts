@@ -13,6 +13,7 @@ import {ResponseBackend} from '../../../Models/response';
 import {errorMessage} from '../../../Services/apiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {ToastService} from '../../../Services/toastService';
+import {dateTimeText} from '../../../Services/dateText';
 
 const PAGE_SIZE = 20;
 
@@ -216,12 +217,7 @@ export class PaymentListComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   private locale(): string {

@@ -1,0 +1,73 @@
+<div #field class="combo-field"
+     [class.is-open]="open"
+     [class.is-disabled]="disabled"
+     [class.is-invalid]="invalid"
+     [class.is-readonly]="!searchable">
+
+  <input #input class="combo-input" type="text"
+         role="combobox"
+         autocomplete="off" autocapitalize="off" spellcheck="false"
+         [attr.id]="inputId || null"
+         [value]="inputText"
+         [placeholder]="placeholder"
+         [readOnly]="!searchable"
+         [disabled]="disabled"
+         [attr.aria-label]="ariaLabel || null"
+         [attr.aria-expanded]="open"
+         [attr.aria-controls]="listId"
+         aria-autocomplete="list"
+         [attr.aria-activedescendant]="activeId"
+         [attr.aria-invalid]="invalid || null"
+         (click)="onInputClick()"
+         (input)="onInput($event)"
+         (keydown)="onKeydown($event)"
+         (blur)="onBlur()"/>
+
+  <button type="button" class="combo-clear" *ngIf="showClear" tabindex="-1"
+          [attr.aria-label]="'combobox.clear' | translate"
+          (mousedown)="$event.preventDefault()" (click)="clear()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" aria-hidden="true">
+      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
+    </svg>
+  </button>
+
+  <!-- Nút mũi tên chỉ để bấm chuột; bàn phím đã có đủ phím trên ô nhập. -->
+  <button type="button" class="combo-chevron" tabindex="-1" aria-hidden="true"
+          [disabled]="disabled"
+          (mousedown)="$event.preventDefault()" (click)="toggle()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6l4 4 4-4"/>
+    </svg>
+  </button>
+</div>
+
+<!-- mousedown chặn mặc định để ô nhập không mất tiêu điểm khi bấm vào danh sách. -->
+<ul #panel class="combo-panel" *ngIf="open" [id]="listId" role="listbox"
+    [attr.aria-label]="ariaLabel || placeholder || null"
+    (mousedown)="$event.preventDefault()">
+  <ng-container *ngFor="let option of filtered; let i = index">
+    <li class="combo-group" role="presentation" *ngIf="startsGroup(i)">{{ option.group }}</li>
+    <li class="combo-option" role="option"
+        [id]="optionId(i)"
+        [class.is-active]="i === activeIndex"
+        [class.is-selected]="isSelected(option)"
+        [class.is-disabled]="option.disabled"
+        [class.in-group]="!!option.group"
+        [attr.aria-selected]="isSelected(option)"
+        [attr.aria-disabled]="option.disabled || null"
+        (mousemove)="hover(i)"
+        (click)="choose(option)">
+      <span class="combo-label">{{ option.label }}</span>
+      <svg class="combo-check" *ngIf="isSelected(option)" viewBox="0 0 16 16" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="M3.5 8.5l3 3 6-7"/>
+      </svg>
+    </li>
+  </ng-container>
+  <li class="combo-empty" role="presentation" *ngIf="!filtered.length">
+    {{ emptyText || ('combobox.empty' | translate) }}
+  </li>
+</ul>

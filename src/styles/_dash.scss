@@ -1,0 +1,212 @@
+@use './tokens' as *;
+
+// ---------- Màn tổng quan: khung dùng chung cho mọi phần ----------
+//
+// Mỗi phần của màn tổng quan (việc cần làm, biểu đồ, phễu, hiệu quả tin, gói)
+// trước đây tự đặt lề, cỡ tiêu đề và kiểu báo lỗi của riêng nó — lệch nhau vài
+// px ở mỗi chỗ, và đọc lướt không ra đâu là đầu một phần. Gom về đây để mọi
+// phần đi cùng một nhịp:
+//
+//   .dash-sec   một phần: đường kẻ trên, 40px trước phần kế
+//   .dash-head  hàng tiêu đề: tên + nhãn phạm vi bên trái, số/liên kết bên phải
+//   .dash-kpis  dải con số chính, đứng đầu mỗi tab
+//   .dash-err   báo lỗi của riêng một phần, kèm nút Thử lại
+//   .dash-note  chữ phụ: đang tải, trống, giải thích
+//
+// Theo DESIGN.md: không thẻ trắng, không bóng — đường kẻ $rule gánh việc chia
+// tách, cỡ chữ gánh việc phân cấp. Đặt ở stylesheet toàn cục vì năm thành phần
+// cùng dùng mà mỗi stylesheet thành phần có ngân sách 8 kB riêng.
+
+.dash-sec {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid $rule;
+
+}
+
+// Phần đầu tiên của một tab nằm ngay dưới thanh tab, đã có đường kẻ của tab.
+// Phần nằm trong thành phần con (app-dash-tasks > section) hoặc đứng thẳng trong panel.
+.dash-sec.is-first,
+[role='tabpanel'] > *:first-child > .dash-sec,
+[role='tabpanel'] > .dash-sec:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+    color: $ink;
+  }
+
+  h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $ink;
+  }
+}
+
+// Số hoặc liên kết đứng bên phải tiêu đề.
+.dash-aside {
+  font-size: 13px;
+  font-weight: 600;
+  color: $muted;
+  font-variant-numeric: tabular-nums;
+
+  a {
+    color: $brand-deep;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: $ink;
+    }
+  }
+}
+
+.dash-note {
+  max-width: 68ch;
+  padding: 6px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: $muted;
+}
+
+.dash-err {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 14px 0;
+  font-size: 13.5px;
+  color: $danger;
+  border-top: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+
+  > span {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+}
+
+// ---------- Dải con số chính ----------
+//
+// Con số to, nhãn nhỏ ngay dưới. Các ô ngăn nhau bằng một vạch dọc, cả dải
+// nằm giữa hai đường kẻ — không hộp, không nền. Ô nào là liên kết thì cả ô bấm
+// được và con số đổi sang navy khi rê chuột.
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border-top: 1px solid $rule;
+  border-bottom: 1px solid $rule;
+}
+
+.dash-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 18px 15px;
+  color: inherit;
+  text-decoration: none;
+  border-left: 1px solid $rule;
+
+  &:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  b {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.035em;
+    color: $ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: $muted;
+  }
+
+  small {
+    font-size: 12px;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  b.is-zero {
+    color: $faint;
+  }
+}
+
+a.dash-kpi {
+  transition: color .14s;
+
+  &:hover b {
+    color: $brand-deep;
+  }
+
+  &:hover span {
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+}
+
+// Điện thoại: ô thành hàng — nhãn bên trái, số bên phải — để ba con số không
+// phải chen nhau trong 360px.
+@media (max-width: 560px) {
+  .dash-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-kpi {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid $rule;
+    border-left: 0;
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    span {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    small {
+      flex-basis: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.dash-kpi {
+    transition: none;
+  }
+}

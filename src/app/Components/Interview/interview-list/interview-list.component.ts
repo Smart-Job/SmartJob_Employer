@@ -22,7 +22,10 @@ import {ServerClock} from '../../../Services/serverClock';
 import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
+import {dateTimeText, weekdayText} from '../../../Services/dateText';
 
 const PAGE_SIZE = 20;
 
@@ -39,7 +42,8 @@ type QuickView = 'needsAction' | 'upcoming' | 'all';
 @Component({
   selector: 'app-interview-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeFilterComponent],
+  imports: [CommonModule, FormsModule, TranslateModule, MenuComponent, DateRangeFilterComponent,
+    ComboboxComponent],
   templateUrl: './interview-list.component.html',
   styleUrl: './interview-list.component.scss'
 })
@@ -53,6 +57,17 @@ export class InterviewListComponent implements OnInit {
   totalItems: number = 0;
 
   posts: PostSummary[] = [];
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  get postOptions(): ComboOption[] {
+    const all = this.translate.instant('ivList.allPosts');
+    return this.combos.get('post', [this.posts, all], () => [
+      {value: null, label: all},
+      ...this.posts.map(post => ({value: post.id, label: post.title ?? ''}))
+    ]);
+  }
 
   /** Mở trang là vào thẳng việc đang chờ mình. */
   view: QuickView = 'needsAction';
@@ -303,12 +318,8 @@ export class InterviewListComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-      });
+    const date = dateTimeText(value);
+    return date ? weekdayText(value, this.translate.currentLang, 'short') + ' ' + date : '';
   }
 
   private locale(): string {

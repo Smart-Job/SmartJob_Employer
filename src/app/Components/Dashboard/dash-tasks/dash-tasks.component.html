@@ -1,56 +1,57 @@
-<section class="tk" aria-labelledby="tk-title">
-  <h2 id="tk-title">{{ 'dash.tasks.title' | translate }}</h2>
+<section class="tk dash-sec" aria-labelledby="tk-title">
+  <header class="dash-head">
+    <h2 id="tk-title">{{ 'dash.tasks.title' | translate }} <span class="scope-tag">{{ 'dash.scope.now' | translate }}</span></h2>
+  </header>
 
-  <p class="tk-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
+  <p class="dash-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
 
-  <div class="tk-failed" *ngIf="!loading && errorKey" role="alert">
+  <div class="tk-failed dash-err" *ngIf="!loading && errorKey" role="alert">
     <span>{{ errorKey | translate }}</span>
     <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
   </div>
 
   <ng-container *ngIf="!loading && tasks as t">
-    <!-- Ba con số đáng xem nhất. Mỗi số là một việc để bấm vào, không phải biểu đồ. -->
-    <div class="tk-hero">
-      <a class="tk-stat" routerLink="/applications" [queryParams]="applicationsQuery">
-        <b>{{ num(t.newApplications) }}</b>
+    <!-- Ba con số đáng xem nhất, đứng đầu. Mỗi số là một việc để bấm vào. -->
+    <div class="dash-kpis">
+      <a class="tk-stat dash-kpi" routerLink="/applications" [queryParams]="applicationsQuery">
+        <b [class.is-zero]="!t.newApplications">{{ num(t.newApplications) }}</b>
         <span>{{ 'dash.tasks.newApplications' | translate }}</span>
       </a>
-      <a class="tk-stat" routerLink="/interviews">
-        <b>{{ num(t.upcomingInterviews) }}</b>
+      <a class="tk-stat dash-kpi" routerLink="/interviews">
+        <b [class.is-zero]="!t.upcomingInterviews">{{ num(t.upcomingInterviews) }}</b>
         <span>{{ 'dash.tasks.upcomingInterviews' | translate }}</span>
       </a>
-      <a class="tk-stat" routerLink="/posts" [queryParams]="{status: 'ACTIVE'}">
-        <b>{{ num(t.expiringPosts) }}</b>
+      <a class="tk-stat dash-kpi" routerLink="/posts" [queryParams]="{status: 'ACTIVE'}">
+        <b [class.is-zero]="!t.expiringPosts">{{ num(t.expiringPosts) }}</b>
         <span>{{ 'dash.tasks.expiringPosts' | translate: {days: t.expiringWithinDays} }}</span>
       </a>
     </div>
 
+    <!-- Rồi tới danh sách xem trước, mỗi cột ứng với một con số ở trên. -->
     <div class="tk-lists">
       <div class="tk-list">
-        <h3>{{ 'dash.tasks.recent' | translate }}</h3>
+        <h3 class="tk-sub">{{ 'dash.tasks.recent' | translate }}</h3>
         <ul *ngIf="t.recentApplications?.length; else noApps">
           <li class="tk-row tk-app" *ngFor="let row of t.recentApplications">
             <a [routerLink]="['/applications', row.applicationId]">
               {{ row.candidateName || ('dash.tasks.candidateUnnamed' | translate) }}
             </a>
-            <span class="tk-meta">
-              {{ row.postTitle || ('dash.untitled' | translate) }}
-              · {{ 'dash.round' | translate: {no: row.recruitmentRound} }}
-              · <time [attr.datetime]="row.appliedAt">{{ when(row.appliedAt) }}</time>
-            </span>
+            <span class="tk-meta">{{ row.postTitle || ('dash.untitled' | translate) }}
+              · {{ 'dash.round' | translate: {no: row.recruitmentRound} }}</span>
+            <time class="tk-meta" [attr.datetime]="row.appliedAt">{{ when(row.appliedAt) }}</time>
           </li>
         </ul>
-        <ng-template #noApps><p class="tk-note">{{ 'dash.tasks.noApplications' | translate }}</p></ng-template>
+        <ng-template #noApps><p class="dash-note">{{ 'dash.tasks.noApplications' | translate }}</p></ng-template>
       </div>
 
       <div class="tk-list">
-        <h3>{{ 'dash.tasks.nextInterviews' | translate }}</h3>
+        <h3 class="tk-sub">{{ 'dash.tasks.nextInterviews' | translate }}</h3>
         <ul *ngIf="t.nextInterviews?.length; else noInterviews">
           <li class="tk-row tk-iv" *ngFor="let row of t.nextInterviews">
             <a [routerLink]="['/interviews', row.interviewId]">
               {{ row.candidateName || ('dash.tasks.candidateUnnamed' | translate) }}
             </a>
-            <span class="tk-meta">
+            <span class="tk-meta tk-when">
               <time [attr.datetime]="row.scheduledAt">{{ when(row.scheduledAt) }}</time><ng-container
                 *ngIf="row.endsAt">–{{ until(row.endsAt) }}</ng-container>
               · {{ 'dash.interviewRound' | translate: {no: row.interviewRoundNo} }}
@@ -61,11 +62,11 @@
             </span>
           </li>
         </ul>
-        <ng-template #noInterviews><p class="tk-note">{{ 'dash.tasks.noInterviews' | translate }}</p></ng-template>
+        <ng-template #noInterviews><p class="dash-note">{{ 'dash.tasks.noInterviews' | translate }}</p></ng-template>
       </div>
 
       <div class="tk-list">
-        <h3>{{ 'dash.tasks.soonExpiring' | translate }}</h3>
+        <h3 class="tk-sub">{{ 'dash.tasks.soonExpiring' | translate }}</h3>
         <ul *ngIf="t.soonExpiringPosts?.length; else noPosts">
           <li class="tk-row tk-post" *ngFor="let row of t.soonExpiringPosts">
             <a [routerLink]="['/posts', row.postId]">{{ row.title || ('dash.untitled' | translate) }}</a>
@@ -74,11 +75,11 @@
               <ng-container *ngIf="left(row.expiresAt) as l">
                 · <b class="tk-left">{{ l.key | translate: {count: num(l.count)} }}</b>
               </ng-container>
-              · <time [attr.datetime]="row.expiresAt">{{ when(row.expiresAt) }}</time>
             </span>
+            <time class="tk-meta" [attr.datetime]="row.expiresAt">{{ when(row.expiresAt) }}</time>
           </li>
         </ul>
-        <ng-template #noPosts><p class="tk-note">{{ 'dash.tasks.noPosts' | translate }}</p></ng-template>
+        <ng-template #noPosts><p class="dash-note">{{ 'dash.tasks.noPosts' | translate }}</p></ng-template>
       </div>
     </div>
   </ng-container>

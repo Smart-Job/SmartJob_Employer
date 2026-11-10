@@ -1,19 +1,19 @@
-<section class="ps" aria-labelledby="ps-title">
-  <h2 id="ps-title">
-    {{ 'dash.perf.title' | translate }}
-    <span *ngIf="!loading && !errorKey">{{ num(totalItems) }}</span>
-  </h2>
-  <p class="ps-hint">{{ 'dash.perf.hint' | translate }}</p>
+<section class="ps dash-sec" aria-labelledby="ps-title">
+  <header class="dash-head">
+    <h2 id="ps-title">{{ 'dash.perf.title' | translate }} <span class="scope-tag">{{ 'dash.scope.round' | translate }}</span></h2>
+    <span class="dash-aside" *ngIf="!loading && !errorKey">{{ 'dash.perf.count' | translate: {count: num(totalItems)} }}</span>
+  </header>
+  <p class="dash-note ps-hint">{{ 'dash.perf.hint' | translate }}</p>
 
-  <p class="ps-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
+  <p class="dash-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
 
-  <div class="ps-failed" *ngIf="!loading && errorKey" role="alert">
+  <div class="ps-failed dash-err" *ngIf="!loading && errorKey" role="alert">
     <span>{{ errorKey | translate }}</span>
     <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
   </div>
 
   <ng-container *ngIf="!loading && !errorKey">
-    <p class="ps-note" *ngIf="!items.length">{{ 'dash.perf.empty' | translate }}</p>
+    <p class="dash-note ps-empty" *ngIf="!items.length">{{ 'dash.perf.empty' | translate }}</p>
 
     <ul class="ps-rows" *ngIf="items.length">
       <li class="ps-row" *ngFor="let base of items">
@@ -32,12 +32,10 @@
           <!-- Chỉ dòng có từ hai đợt trở lên mới có gì để chọn. -->
           <div class="ps-round" *ngIf="roundsOf(base).length > 1">
             <label [attr.for]="'ps-round-' + base.postId">{{ 'dash.perf.viewRound' | translate }}</label>
-            <select [id]="'ps-round-' + base.postId" [value]="'' + (views[base.postId]?.round ?? base.round?.number)"
-                    (change)="pickRound(base, $any($event.target).value)">
-              <option *ngFor="let no of roundsOf(base); let first = first" [value]="'' + no">
-                {{ 'dash.round' | translate: {no: no} }}{{ first ? ' · ' + ('dash.perf.latest' | translate) : '' }}
-              </option>
-            </select>
+            <app-combobox [inputId]="'ps-round-' + base.postId" compact
+                          [options]="roundOptions(base)"
+                          [value]="views[base.postId]?.round ?? base.round?.number"
+                          (changed)="pickRound(base, $event)"></app-combobox>
             <span class="ps-note" *ngIf="views[base.postId]?.loading" role="status">{{ 'common.loading' | translate }}</span>
             <span class="ps-err" *ngIf="views[base.postId]?.errorKey as key" role="alert">{{ key | translate }}</span>
           </div>

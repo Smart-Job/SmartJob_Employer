@@ -1,5 +1,5 @@
 <div class="vt" role="tablist" [attr.aria-label]="label || null">
-  <button type="button" class="vt-tab" role="tab" *ngFor="let tab of tabs; let i = index"
+  <button type="button" class="vt-tab" role="tab" *ngFor="let tab of tabs; let i = index; trackBy: byKey"
           [id]="idPrefix + '-tab-' + tab.key"
           [attr.aria-controls]="idPrefix + '-panel-' + tab.key"
           [attr.aria-selected]="tab.key === active"

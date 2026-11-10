@@ -27,6 +27,8 @@ export class DateRangeFilterComponent {
   @Input() to: string = '';
   /** Tên cụm cho trình đọc màn hình, ví dụ "Ngày nộp". */
   @Input() label: string = '';
+  /** Ngày muộn nhất chọn được ('yyyy-MM-dd'), ví dụ hôm nay cho số liệu đã qua. Rỗng là không chặn. */
+  @Input() max: string = '';
 
   @Output() rangeChange = new EventEmitter<DayRange>();
 

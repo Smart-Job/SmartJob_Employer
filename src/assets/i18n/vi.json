@@ -286,7 +286,15 @@
     "today": "Hôm nay",
     "clear": "Xoá",
     "prevMonth": "Tháng trước",
-    "nextMonth": "Tháng sau"
+    "nextMonth": "Tháng sau",
+    "prevYear": "Năm trước",
+    "nextYear": "Năm sau",
+    "choose": "Chọn ngày",
+    "empty": "chưa chọn",
+    "time": "Giờ",
+    "hour": "Giờ",
+    "minute": "Phút",
+    "done": "Xong"
   },
   "profile": {
     "title": "Tài khoản",
@@ -399,6 +407,7 @@
     "reopen": "Mở lại"
   },
   "dash": {
+    "totalCount": "Tổng {{count}}",
     "tabs": {
       "label": "Các phần của trang tổng quan",
       "tasks": "Việc cần làm",
@@ -453,7 +462,9 @@
     "err": {
       "failed": "Không tải được phần này.",
       "unavailable": "Máy chủ chưa hỗ trợ phần này. Các phần khác vẫn dùng được bình thường.",
-      "notFound": "Không tìm thấy tin hoặc đợt tuyển đã chọn."
+      "notFound": "Không tìm thấy tin hoặc đợt tuyển đã chọn.",
+      "badRequest": "Ngày hoặc bộ lọc không hợp lệ. Hãy kiểm tra lại rồi áp dụng.",
+      "forbidden": "Tài khoản không có quyền xem phần này."
     },
     "left": {
       "passed": "đã hết hạn",
@@ -491,7 +502,23 @@
       "hint": "Đếm theo lúc nộp, gồm cả hồ sơ đã rút hoặc bị từ chối. Một người nộp ở hai đợt được tính hai lượt. Bỏ trống ngày là 30 ngày gần nhất.",
       "errFuture": "Khoảng ngày không được kết thúc sau hôm nay.",
       "errOrder": "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
-      "errTooLong": "Khoảng ngày tối đa {{days}} ngày."
+      "errTooLong": "Khoảng ngày tối đa {{days}} ngày.",
+      "card": "Hồ sơ nhận được trong khoảng chọn",
+      "apply": "Áp dụng",
+      "clear": "Xoá ngày",
+      "quickLabel": "Chọn nhanh khoảng ngày",
+      "quick": {
+        "today": "Hôm nay",
+        "last7": "7 ngày gần nhất",
+        "last30": "30 ngày gần nhất",
+        "thisMonth": "Tháng này"
+      },
+      "errBoth": "Chọn đủ Từ ngày và Đến ngày, hoặc xoá cả hai để xem 30 ngày gần nhất.",
+      "avgDay": "trung bình mỗi ngày",
+      "avgMonth": "trung bình mỗi tháng",
+      "peakDay": "ngày nhiều nhất",
+      "peakMonth": "tháng nhiều nhất",
+      "empty": "Chưa có lượt ứng tuyển nào trong khoảng này."
     },
     "perf": {
       "title": "Hiệu quả từng tin",
@@ -510,7 +537,8 @@
       "pager": "Phân trang bảng tin",
       "prev": "Trang trước",
       "next": "Trang sau",
-      "page": "Trang {{page}}/{{total}}"
+      "page": "Trang {{page}}/{{total}}",
+      "count": "{{count}} tin"
     },
     "plan": {
       "title": "Gói dịch vụ",
@@ -527,6 +555,11 @@
         "featured": "Lượt tin nổi bật",
         "interviewMinutes": "Phút phỏng vấn trực tuyến"
       }
+    },
+    "scope": {
+      "now": "Hiện tại",
+      "round": "Cả đợt tuyển",
+      "range": "Trong khoảng đã chọn"
     }
   },
   "appCvFile": {
@@ -1114,5 +1147,9 @@
   "dateRange": {
     "from": "Từ ngày",
     "to": "Đến ngày"
+  },
+  "combobox": {
+    "empty": "Không có mục nào khớp",
+    "clear": "Xoá lựa chọn"
   }
 }

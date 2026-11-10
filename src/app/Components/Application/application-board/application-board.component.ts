@@ -21,6 +21,7 @@ import {
   STATUS_TRACK
 } from '../../../Models/application';
 import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
+import {dateTimeText} from '../../../Services/dateText';
 
 /** Hai điểm dừng rẽ ngang: xếp cuối và gập lại, vì không còn việc gì để làm. */
 const STOPS: readonly ApplicationStatus[] = ['REJECTED', 'WITHDRAWN'];
@@ -85,12 +86,7 @@ export class ApplicationBoardComponent {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString((this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN', {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   trackById(_: number, row: Application): number {

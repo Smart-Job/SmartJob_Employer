@@ -8,6 +8,8 @@
 
 import {HttpErrorResponse} from '@angular/common/http';
 
+import {clockText, dateText, dateTimeText} from '../../Services/dateText';
+
 export const VN_ZONE = 'Asia/Ho_Chi_Minh';
 
 const DAY_MS = 86400000;
@@ -24,27 +26,21 @@ export function numText(value: number | null | undefined, lang?: string | null):
   return value == null ? '' : value.toLocaleString(localeOf(lang));
 }
 
-function format(iso: string | null | undefined, lang: string | null | undefined,
-                options: Intl.DateTimeFormatOptions): string {
-  if (!iso) {
-    return '';
-  }
-  const time = new Date(iso);
-  return isNaN(time.getTime()) ? '' : time.toLocaleString(localeOf(lang), {...options, timeZone: VN_ZONE});
-}
+// Khuôn ngày cố định dd/MM/yyyy (xem Services/dateText), chỉ ép múi giờ Việt Nam.
+// Tham số lang giữ lại cho chữ ký cũ; khuôn ngày không còn theo ngôn ngữ.
 
-/** Ngày giờ theo giờ Việt Nam, ví dụ 09/11/2026, 10:00. */
-export function vnDateTime(iso: string | null | undefined, lang?: string | null): string {
-  return format(iso, lang, {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+/** Ngày giờ theo giờ Việt Nam, ví dụ 09/11/2026 10:00. */
+export function vnDateTime(iso: string | null | undefined, _lang?: string | null): string {
+  return dateTimeText(iso, VN_ZONE);
 }
 
 /** Chỉ giờ phút theo giờ Việt Nam, dùng cho giờ kết thúc buổi phỏng vấn. */
-export function vnTime(iso: string | null | undefined, lang?: string | null): string {
-  return format(iso, lang, {hour: '2-digit', minute: '2-digit'});
+export function vnTime(iso: string | null | undefined, _lang?: string | null): string {
+  return clockText(iso, VN_ZONE);
 }
 
-export function vnDate(iso: string | null | undefined, lang?: string | null): string {
-  return format(iso, lang, {day: '2-digit', month: '2-digit', year: 'numeric'});
+export function vnDate(iso: string | null | undefined, _lang?: string | null): string {
+  return dateText(iso, VN_ZONE);
 }
 
 /** Một ngày lịch 'yyyy-MM-dd' (không có giờ) hiện ra dd/MM/yyyy — không đổi múi giờ. */
@@ -86,6 +82,46 @@ export function rangeError(from: string, to: string, today: string): string {
   return '';
 }
 
+/** Ngày 'yyyy-MM-dd' cộng/trừ `days` ngày lịch — tính trên số ngày, không qua giờ máy. */
+export function shiftDay(day: string, days: number): string {
+  const time = new Date((dayNumber(day) + days) * DAY_MS);
+  return time.getUTCFullYear() + '-' + String(time.getUTCMonth() + 1).padStart(2, '0')
+    + '-' + String(time.getUTCDate()).padStart(2, '0');
+}
+
+/** Các mốc nhanh của bộ lọc ngày. */
+export const QUICK_RANGES = ['today', 'last7', 'last30', 'thisMonth'] as const;
+export type QuickRange = typeof QUICK_RANGES[number];
+
+/**
+ * Khoảng ngày của một mốc nhanh, tính trên `today` là ngày Việt Nam (todayVn),
+ * không cắt chuỗi từ toISOString() — làm thế thì trước 7 giờ sáng sẽ ra hôm qua.
+ * 7 ngày = hôm nay lùi 6 ngày đến hôm nay; 30 ngày = lùi 29 ngày.
+ */
+export function quickRange(key: QuickRange, today: string): {from: string; to: string} {
+  switch (key) {
+    case 'today':
+      return {from: today, to: today};
+    case 'last7':
+      return {from: shiftDay(today, -6), to: today};
+    case 'last30':
+      return {from: shiftDay(today, -29), to: today};
+    case 'thisMonth':
+      return {from: today.slice(0, 8) + '01', to: today};
+  }
+}
+
+/**
+ * Lỗi khi bấm Áp dụng: phải chọn đủ cả hai ô (hoặc bỏ trống cả hai để BE lấy
+ * 30 ngày gần nhất), rồi mới tới luật khoảng ngày của BE.
+ */
+export function applyRangeError(from: string, to: string, today: string): string {
+  if (!!from !== !!to) {
+    return 'dash.trend.errBoth';
+  }
+  return rangeError(from, to, today);
+}
+
 /** Thời gian còn lại tới `expiresAt`, đo từ `generatedAt` của BE chứ không từ đồng hồ máy. */
 export interface TimeLeft {
   key: string;
@@ -113,7 +149,8 @@ export function timeLeft(expiresAt: string | null | undefined, generatedAt: stri
 }
 
 /**
- * Khoá dịch cho lỗi của một phần. 404 khi KHÔNG lọc gì nghĩa là máy chủ chưa
+ * Khoá dịch cho lỗi của một phần. Lỗi mạng hay lỗi máy chủ đều báo lỗi, không
+ * bao giờ hiện thành số 0 (số 0 chỉ đến từ HTTP 200). 404 khi KHÔNG lọc gì nghĩa là máy chủ chưa
  * có API này (BE chưa triển khai) — nói rõ để người dùng không tưởng dữ liệu
  * rỗng. 404 khi đang lọc theo bài/đợt là bài hay đợt đó không còn.
  */
@@ -124,6 +161,14 @@ export function sectionErrorKey(error: unknown, filtered: boolean = false): stri
     }
     if (error.status === 0) {
       return 'common.networkError';
+    }
+    // 400: tham số không hợp lệ — bộ lọc vẫn giữ nguyên để người dùng sửa.
+    if (error.status === 400) {
+      return 'dash.err.badRequest';
+    }
+    // 403: thiếu quyền / sai vai trò, chỉ báo ở phần bị lỗi.
+    if (error.status === 403) {
+      return 'dash.err.forbidden';
     }
   }
   return 'dash.err.failed';

@@ -1,5 +1,9 @@
 @use '../../../../styles/tokens' as *;
 
+:host {
+  display: block;
+}
+
 .date-picker {
   position: relative;
   font-family: $sans;
@@ -58,6 +62,7 @@
   left: 0;
   z-index: 30;
   width: 288px;
+  max-width: calc(100vw - 32px);
   padding: 12px;
   background-color: #fff;
   border: 1px solid $line;
@@ -203,7 +208,107 @@
   }
 }
 
+/* ---------- Lưới tháng (mode="month") ---------- */
+
+.date-months {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.date-mon {
+  padding: 10px 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: $ink;
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color .15s, background-color .15s;
+
+  &:hover:not(:disabled):not(.is-picked) {
+    background-color: $tint;
+  }
+
+  &:disabled {
+    color: $faint;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand;
+    outline-offset: -2px;
+  }
+
+  &.is-today:not(.is-picked) {
+    color: $brand-deep;
+    box-shadow: inset 0 0 0 1px $brand;
+  }
+
+  &.is-picked {
+    color: #fff;
+    background-color: $brand;
+  }
+}
+
+/* ---------- Giờ phút (mode="datetime") ---------- */
+
+.date-time {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid $line;
+}
+
+.date-time-label {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $muted;
+}
+
+// Ô chọn giờ / phút: combobox dáng gọn, chỉ đủ rộng cho hai chữ số.
+.date-select {
+  width: 74px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-colon {
+  font-weight: 700;
+  color: $muted;
+}
+
+.date-done {
+  margin-left: auto;
+  color: $brand-deep;
+}
+
+/* ---------- Khoá ---------- */
+
+.is-disabled .date-trigger {
+  cursor: not-allowed;
+  opacity: .6;
+
+  &:hover {
+    border-color: $line;
+  }
+}
+
+.date-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .date-mon,
   .date-trigger,
   .date-nav,
   .date-day,

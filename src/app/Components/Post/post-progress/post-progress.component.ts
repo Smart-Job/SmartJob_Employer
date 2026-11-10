@@ -19,6 +19,7 @@ import {PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {ApplicationService} from '../../../Services/applicationService';
 import {daysLeft, daysLeftKey} from '../../../Services/deadline';
+import {dateText} from '../../../Services/dateText';
 
 /** Còn từng này ngày hiển thị trở xuống thì nhắc. */
 const PAID_WARN_DAYS = 3;
@@ -146,10 +147,6 @@ export class PostProgressComponent implements OnChanges {
     if (!value) {
       return '';
     }
-    const date = new Date(value);
-    return isNaN(date.getTime())
-      ? ''
-      : date.toLocaleDateString(this.translate.currentLang || 'vi',
-        {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(value);
   }
 }

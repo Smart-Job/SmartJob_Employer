@@ -1,12 +1,12 @@
-<section class="pl" aria-labelledby="pl-title">
-  <header class="pl-head">
-    <h2 id="pl-title">{{ 'dash.plan.title' | translate }}</h2>
-    <a class="pl-link" routerLink="/subscription">{{ 'dash.plan.manage' | translate }}</a>
+<section class="pl dash-sec" aria-labelledby="pl-title">
+  <header class="dash-head">
+    <h2 id="pl-title">{{ 'dash.plan.title' | translate }} <span class="scope-tag">{{ 'dash.scope.now' | translate }}</span></h2>
+    <span class="dash-aside"><a routerLink="/subscription">{{ 'dash.plan.manage' | translate }}</a></span>
   </header>
 
-  <p class="pl-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
+  <p class="dash-note" *ngIf="loading" role="status">{{ 'common.loading' | translate }}</p>
 
-  <div class="pl-failed" *ngIf="!loading && errorKey" role="alert">
+  <div class="pl-failed dash-err" *ngIf="!loading && errorKey" role="alert">
     <span>{{ errorKey | translate }}</span>
     <button type="button" class="btn-ghost" (click)="load()">{{ 'dash.retry' | translate }}</button>
   </div>
@@ -21,19 +21,17 @@
       <span *ngIf="plan.cycleEnd">{{ 'dash.plan.cycleEnd' | translate: {date: date(plan.cycleEnd)} }}</span>
     </p>
 
-    <ul class="pl-quotas">
-      <li class="pl-quota" *ngFor="let line of lines" [attr.data-q]="line.key">
-        <span class="pl-label">{{ 'dash.plan.quota.' + line.key | translate }}</span>
-        <span class="pl-value" *ngIf="line.unlimited">
-          <b>{{ 'dash.plan.unlimited' | translate }}</b>
-          · {{ 'dash.plan.used' | translate: {used: num(line.used)} }}
-        </span>
-        <span class="pl-value" *ngIf="!line.unlimited">
-          <b>{{ 'dash.plan.remaining' | translate: {remaining: line.remaining === null ? '—' : num(line.remaining), limit: num(line.limit)} }}</b>
-          · {{ 'dash.plan.used' | translate: {used: num(line.used)} }}
-        </span>
-        <span class="pl-value" *ngIf="line.reserved">· {{ 'dash.plan.reserved' | translate: {reserved: num(line.reserved)} }}</span>
-      </li>
-    </ul>
+    <!-- Hạn mức là con số chính của phần này: số còn lại to, đã dùng / đang giữ nhỏ bên dưới. -->
+    <div class="dash-kpis pl-quotas" *ngIf="lines.length">
+      <p class="pl-quota dash-kpi" *ngFor="let line of lines" [attr.data-q]="line.key">
+        <b *ngIf="line.unlimited" class="pl-word">{{ 'dash.plan.unlimited' | translate }}</b>
+        <b *ngIf="!line.unlimited" [class.pl-out]="line.remaining === 0">{{ line.remaining === null ? '—' : num(line.remaining) }}</b>
+        <span>{{ 'dash.plan.quota.' + line.key | translate }}</span>
+        <small>
+          <ng-container *ngIf="!line.unlimited">{{ 'dash.plan.remaining' | translate: {remaining: line.remaining === null ? '—' : num(line.remaining), limit: num(line.limit)} }} · </ng-container>{{ 'dash.plan.used' | translate: {used: num(line.used)} }}<ng-container
+            *ngIf="line.reserved"> · {{ 'dash.plan.reserved' | translate: {reserved: num(line.reserved)} }}</ng-container>
+        </small>
+      </p>
+    </div>
   </ng-container>
 </section>

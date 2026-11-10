@@ -1,5 +1,8 @@
-<section class="fn" *ngIf="total > 0">
-  <h2>{{ 'dash.funnel.title' | translate }}</h2>
+<section class="fn dash-sec" *ngIf="total > 0" aria-labelledby="fn-title">
+  <!-- Trạng thái hiện tại của toàn bộ hồ sơ (overview), không theo khoảng ngày. -->
+  <header class="dash-head">
+    <h2 id="fn-title">{{ 'dash.funnel.title' | translate }} <span class="scope-tag">{{ 'dash.scope.now' | translate }}</span></h2>
+  </header>
 
   <ol class="fn-steps">
     <li class="fn-step" *ngFor="let step of steps">
@@ -19,5 +22,5 @@
     </li>
   </ol>
 
-  <p class="hint">{{ 'dash.funnel.hint' | translate }}</p>
+  <p class="dash-note fn-hint">{{ 'dash.funnel.hint' | translate }}</p>
 </section>

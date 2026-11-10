@@ -1,24 +1,33 @@
 @use '../../../../styles/tokens' as *;
 
+// Khung phần, dải con số, lỗi, chữ phụ: styles/_dash.scss (dùng chung cho mọi
+// phần của màn tổng quan).
+
 // Menu là cột dọc cố định nên trang tự chừa lề; dưới $sidebar-breakpoint menu nằm ngang.
 .db-page {
   flex: 1;
-  padding: 32px 24px 56px;
-  padding-left: calc(var(--sidebar-w) + 24px);
+  padding: 36px 28px 56px;
+  padding-left: calc(var(--sidebar-w) + 28px);
   transition: padding-left .22s ease;
   font-family: $sans;
   color: $ink;
+  background-color: $paper;
 }
 
 @media (max-width: $sidebar-breakpoint) {
   .db-page {
-    padding-left: 24px;
+    padding-left: 28px;
   }
 }
 
 .db-wrap {
-  max-width: 880px;
+  max-width: 960px;
   margin: 0 auto;
+}
+
+.db-wait {
+  padding: 48px 0;
+  text-align: center;
 }
 
 .db-failed {
@@ -35,6 +44,7 @@
 .db-head h1 {
   font-size: 26px;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -.03em;
 }
 
@@ -43,7 +53,7 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 6px;
   font-size: 13.5px;
 }
 
@@ -83,48 +93,24 @@
 // Dòng nhắc xác minh cũ (.db-notice) đã chuyển vào danh sách việc khởi đầu —
 // xem Components/Dashboard/dash-onboarding.
 
-// Dải ba con số (.db-hero) đã chuyển sang phần việc cần xử lý — xem
-// Components/Dashboard/dash-tasks.
-
-.db-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 40px;
-  margin-top: 26px;
-}
-
-// Trong tab, cột số đứng một mình dưới phần chính của tab.
-[role='tabpanel'] > .db-col {
-  margin-top: 26px;
-}
-
-.db-col {
-  h2 {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 15px;
-    font-weight: 700;
-
-    span {
-      font-variant-numeric: tabular-nums;
-    }
-  }
-}
+/* ---------- Hồ sơ theo trạng thái: danh sách hai cột ---------- */
 
 .db-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
   padding: 0;
   list-style: none;
   border-top: 1px solid $rule;
 }
 
 // Cả hàng là một liên kết phủ kín: mở tab mới và sao chép địa chỉ vẫn dùng được.
-.db-row {
+li.db-row {
   position: relative;
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 10px 0;
+  padding: 11px 0;
   font-size: 13.5px;
   border-bottom: 1px solid $rule;
 
@@ -139,16 +125,27 @@
       inset: 0;
       content: '';
     }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid $brand;
+        outline-offset: -2px;
+        border-radius: 8px;
+      }
+    }
   }
 
   b {
+    font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
   b.is-zero {
     font-weight: 500;
-    color: $muted;
+    color: $faint;
   }
 
   &:hover a {
@@ -156,8 +153,19 @@
   }
 }
 
+// Ô số của tin theo trạng thái: chấm màu đứng ngay trước nhãn.
+.db-kpi span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+
 @media (max-width: 640px) {
-  .db-columns {
+  .db-page {
+    padding: 24px 16px 48px;
+  }
+
+  .db-rows {
     grid-template-columns: minmax(0, 1fr);
   }
 }

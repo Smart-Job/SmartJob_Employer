@@ -1,0 +1,246 @@
+@use '../../../../styles/tokens' as *;
+
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+  font-family: $sans;
+}
+
+/* ---------- Ô ---------- */
+
+// Dáng khớp với ô nhập toàn cục (styles/_forms.scss) và nút của date-picker
+// để đứng cùng hàng với các ô khác mà không lệch.
+.combo-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  background-color: $field;
+  border: 1px solid $line;
+  border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+
+  &:hover:not(.is-disabled) {
+    border-color: $line-hover;
+  }
+
+  &.is-open,
+  &:focus-within {
+    background-color: #fff;
+    border-color: $brand;
+    box-shadow: 0 0 0 3px rgba($brand, .18);
+  }
+
+  &.is-invalid {
+    border-color: $danger;
+
+    &.is-open,
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba($danger, .16);
+    }
+  }
+
+  &.is-disabled {
+    background-color: $field-off;
+    cursor: not-allowed;
+  }
+}
+
+// Ghi đè khối input toàn cục: viền, nền và vòng sáng đã nằm ở .combo-field.
+.combo-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 4px 11px 13px;
+  font: inherit;
+  font-size: 14.5px;
+  color: $ink;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+
+  &::placeholder {
+    color: $faint;
+  }
+
+  &:focus {
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    color: $muted;
+    background: transparent;
+    cursor: not-allowed;
+  }
+}
+
+.is-readonly .combo-input:not(:disabled) {
+  cursor: pointer;
+  caret-color: transparent;
+}
+
+.combo-chevron,
+.combo-clear {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  align-self: stretch;
+  padding: 0;
+  color: $muted;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    transition: transform .15s;
+  }
+
+  &:hover:not(:disabled) {
+    color: $brand-deep;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+  }
+}
+
+.combo-chevron {
+  margin-right: 4px;
+}
+
+.combo-clear {
+  width: 24px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.is-open .combo-chevron svg {
+  color: $brand;
+  transform: rotate(180deg);
+}
+
+/* ---------- Danh sách ---------- */
+
+// position: fixed, toạ độ do component tính — thoát khỏi mọi khối cha
+// overflow: hidden / auto (hộp thoại, bảng cuộn).
+.combo-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1100;
+  box-sizing: border-box;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background-color: #fff;
+  border: 1px solid $line;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba($ink, .07), 0 16px 40px rgba($ink, .12);
+}
+
+.combo-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $ink;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &.in-group {
+    padding-left: 18px;
+  }
+
+  &.is-active {
+    background-color: $tint;
+  }
+
+  &.is-selected {
+    font-weight: 650;
+    color: $brand-deep;
+  }
+
+  &.is-disabled {
+    color: $faint;
+    cursor: not-allowed;
+    background-color: transparent;
+  }
+}
+
+.combo-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.combo-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: $brand;
+}
+
+.combo-group {
+  padding: 10px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+.combo-empty {
+  padding: 10px;
+  font-size: 13px;
+  text-align: center;
+  color: $muted;
+}
+
+/* ---------- Dáng gọn cho thanh lọc ---------- */
+
+:host(.combo-compact) {
+  .combo-field {
+    border-radius: 8px;
+  }
+
+  .combo-input {
+    padding: 6px 2px 6px 10px;
+    font-size: 13px;
+  }
+
+  .combo-chevron {
+    width: 24px;
+    margin-right: 2px;
+  }
+
+  .combo-option {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combo-field,
+  .combo-chevron svg,
+  .combo-clear svg {
+    transition: none;
+  }
+}

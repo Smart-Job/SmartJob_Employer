@@ -21,6 +21,7 @@ import {errorCode, errorMessage, quoteFrom} from '../../../Services/apiError';
 import {forgetWork, rememberedWork} from '../../../Services/pendingWork';
 import {SubscriptionService} from '../../../Services/subscriptionService';
 import {ToastService} from '../../../Services/toastService';
+import {dateText, dateTimeText} from '../../../Services/dateText';
 
 /**
  * Gói dịch vụ — /subscription.
@@ -436,22 +437,14 @@ export class SubscriptionComponent implements OnInit {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleDateString(this.locale(), {day: '2-digit', month: '2-digit', year: 'numeric'});
+    return dateText(value);
   }
 
   timeText(value?: string): string {
     if (!value) {
       return '';
     }
-    const time = new Date(value);
-    return isNaN(time.getTime())
-      ? ''
-      : time.toLocaleString(this.locale(), {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
+    return dateTimeText(value);
   }
 
   /** Hạn mức dạng chữ: số, hoặc "không giới hạn". */

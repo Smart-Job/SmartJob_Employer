@@ -1,32 +1,39 @@
-<div class="date-picker">
+<div class="date-picker" [class.is-disabled]="disabled">
 
-  <button type="button" class="date-trigger" (click)="toggle($event)"
+  <button #trigger type="button" class="date-trigger" (click)="toggle()"
+          [attr.id]="inputId || null"
           [class.is-open]="open"
           [class.is-empty]="!value"
-          [attr.aria-expanded]="open">
+          [disabled]="disabled"
+          [attr.aria-label]="triggerLabel"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="open"
+          [attr.aria-controls]="open ? panelId : null">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"
          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <rect x="3" y="4.5" width="14" height="13" rx="2.5"/>
       <path d="M3 8.5h14M7 4.5v-2M13 4.5v-2"/>
+      <path *ngIf="mode === 'datetime'" d="M13.5 12v1.6l1 .8" stroke-width="1.3"/>
     </svg>
-    <span>{{ label }}</span>
+    <span class="date-text">{{ label }}</span>
   </button>
 
-  <div class="date-panel" *ngIf="open">
+  <div #panel class="date-panel" *ngIf="open" [id]="panelId" role="dialog"
+       [attr.aria-label]="ariaLabel || placeholder || ('datePicker.choose' | translate)">
 
     <header class="date-head">
-      <button type="button" class="date-nav" (click)="shiftMonth(-1, $event)"
-              [attr.aria-label]="'datePicker.prevMonth' | translate">
+      <button type="button" class="date-nav" (click)="shift(-1)"
+              [attr.aria-label]="(mode === 'month' ? 'datePicker.prevYear' : 'datePicker.prevMonth') | translate">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10 3.5 5.5 8l4.5 4.5"/>
         </svg>
       </button>
 
-      <span class="date-month">{{ monthLabel }}</span>
+      <span class="date-month" aria-live="polite">{{ monthLabel }}</span>
 
-      <button type="button" class="date-nav" (click)="shiftMonth(1, $event)"
-              [attr.aria-label]="'datePicker.nextMonth' | translate">
+      <button type="button" class="date-nav" (click)="shift(1)"
+              [attr.aria-label]="(mode === 'month' ? 'datePicker.nextYear' : 'datePicker.nextMonth') | translate">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m6 3.5 4.5 4.5L6 12.5"/>
@@ -34,30 +41,65 @@
       </button>
     </header>
 
-    <div class="date-grid" role="grid">
-      <span class="date-weekday" *ngFor="let name of weekdays">{{ name }}</span>
-
-      <!-- Ô không có `key` là ô đệm cho khớp thứ trong tuần, vẽ rỗng. -->
-      <ng-container *ngFor="let cell of cells">
-        <span class="date-pad" *ngIf="!cell.key"></span>
-
-        <button *ngIf="cell.key" type="button" class="date-day"
-                [class.is-picked]="cell.key === value"
-                [class.is-today]="cell.today"
-                [disabled]="cell.disabled"
-                [attr.aria-current]="cell.today ? 'date' : null"
-                (click)="choose(cell)">
-          {{ cell.day }}
-        </button>
-      </ng-container>
+    <!-- Chế độ tháng: lưới 12 tháng của năm đang xem. -->
+    <div class="date-months" *ngIf="mode === 'month'; else dayGrid">
+      <button *ngFor="let cell of months" type="button" class="date-mon"
+              [class.is-picked]="cell.key === pickedMonth"
+              [class.is-today]="cell.current"
+              [disabled]="cell.disabled"
+              [attr.aria-pressed]="cell.key === pickedMonth"
+              [attr.aria-label]="cell.key.slice(5) + '/' + cell.key.slice(0, 4)"
+              (click)="chooseMonth(cell)">
+        {{ cell.name }}
+      </button>
     </div>
 
+    <ng-template #dayGrid>
+      <div class="date-grid">
+        <span class="date-weekday" *ngFor="let name of weekdays" aria-hidden="true">{{ name }}</span>
+
+        <!-- Ô không có `key` là ô đệm cho khớp thứ trong tuần, vẽ rỗng. -->
+        <ng-container *ngFor="let cell of cells">
+          <span class="date-pad" *ngIf="!cell.key"></span>
+
+          <button *ngIf="cell.key" type="button" class="date-day"
+                  [class.is-picked]="cell.key === pickedDay"
+                  [class.is-today]="cell.today"
+                  [disabled]="cell.disabled"
+                  [attr.aria-label]="dayLabel(cell)"
+                  [attr.aria-pressed]="cell.key === pickedDay"
+                  [attr.aria-current]="cell.today ? 'date' : null"
+                  (click)="choose(cell)">
+            {{ cell.day }}
+          </button>
+        </ng-container>
+      </div>
+
+      <!-- Chế độ ngày giờ: chọn giờ phút ngay dưới lịch, 24 giờ. -->
+      <div class="date-time" *ngIf="mode === 'datetime'" role="group"
+           [attr.aria-label]="'datePicker.time' | translate">
+        <span class="date-time-label" aria-hidden="true">{{ 'datePicker.time' | translate }}</span>
+        <app-combobox class="date-select" compact [searchable]="false" placeholder="--"
+                      [ariaLabel]="'datePicker.hour' | translate"
+                      [options]="hourOptions" [value]="hour"
+                      (changed)="setTime('hour', $event)"></app-combobox>
+        <span class="date-colon" aria-hidden="true">:</span>
+        <app-combobox class="date-select" compact [searchable]="false" placeholder="--"
+                      [ariaLabel]="'datePicker.minute' | translate"
+                      [options]="minuteOptions" [value]="minute"
+                      (changed)="setTime('minute', $event)"></app-combobox>
+      </div>
+    </ng-template>
+
     <footer class="date-foot">
-      <button type="button" class="date-link" (click)="goToday($event)">
+      <button type="button" class="date-link" (click)="goToday()" *ngIf="mode !== 'month'">
         {{ 'datePicker.today' | translate }}
       </button>
-      <button type="button" class="date-link" (click)="clear($event)" *ngIf="value">
+      <button type="button" class="date-link" (click)="clear()" *ngIf="value">
         {{ 'datePicker.clear' | translate }}
+      </button>
+      <button type="button" class="date-link date-done" (click)="close(true)" *ngIf="mode === 'datetime'">
+        {{ 'datePicker.done' | translate }}
       </button>
     </footer>
 

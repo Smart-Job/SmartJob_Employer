@@ -67,9 +67,21 @@ export class DashboardComponent implements OnInit {
     this.load();
   }
 
+  /**
+   * Mảng tab giữ nguyên giữa các lần soát thay đổi, chỉ dựng lại khi đổi ngôn
+   * ngữ (hoặc khi bản dịch vừa nạp xong). Rê chuột qua biểu đồ là soát liên tục.
+   */
   get tabs(): ViewTab[] {
-    return DASH_TABS.map(key => ({key, label: this.translate.instant('dash.tabs.' + key)}));
+    const first = this.translate.instant('dash.tabs.' + DASH_TABS[0]);
+    if (!this.tabCache || this.tabCacheKey !== this.translate.currentLang + first) {
+      this.tabCacheKey = this.translate.currentLang + first;
+      this.tabCache = DASH_TABS.map(key => ({key, label: this.translate.instant('dash.tabs.' + key)}));
+    }
+    return this.tabCache;
   }
+
+  private tabCache: ViewTab[] | null = null;
+  private tabCacheKey: string = '';
 
   setTab(key: string): void {
     this.tab = key as DashTab;

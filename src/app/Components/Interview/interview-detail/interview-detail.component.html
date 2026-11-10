@@ -307,12 +307,8 @@
 
               <div class="field">
                 <label for="nextStep">{{ 'ivDetail.nextStepLabel' | translate }}</label>
-                <select id="nextStep" name="nextStep" [(ngModel)]="nextStep" [disabled]="busy">
-                  <option value="">{{ 'ivDetail.chooseNextStep' | translate }}</option>
-                  <option *ngFor="let step of nextSteps" [value]="step">
-                    {{ 'ivDetail.nextStep.' + step | translate }}
-                  </option>
-                </select>
+                <app-combobox inputId="nextStep" name="nextStep" [(ngModel)]="nextStep" [disabled]="busy"
+                              [options]="nextStepOptions" [searchable]="false"></app-combobox>
                 <!-- Đây là chỗ duy nhất trên màn hình có tác dụng phụ ra ngoài
                      buổi phỏng vấn, nên phải nói trước khi bấm lưu. -->
                 <p class="hint">{{ 'ivDetail.nextStepHint' | translate }}</p>

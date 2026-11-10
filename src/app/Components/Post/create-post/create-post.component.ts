@@ -17,6 +17,8 @@ import {ToastService} from '../../../Services/toastService';
 import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
+import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
+import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 
 /**
  * Một biểu mẫu, hai chế độ:
@@ -37,7 +39,7 @@ import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.compon
   selector: 'app-create-post',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CommonModule, TranslateModule,
-    MenuComponent, DatePickerComponent, QuotaDialogComponent],
+    MenuComponent, DatePickerComponent, QuotaDialogComponent, ComboboxComponent],
   templateUrl: './create-post.component.html',
   styleUrl: './create-post.component.scss'
 })
@@ -62,6 +64,60 @@ export class CreatePostComponent implements OnInit {
   benefits: Lookup[] = [];
   provinces: Province[] = [];
   wards: Ward[] = [];
+
+  /** Giữ nguyên mảng mục chọn của các combobox giữa các lượt kiểm tra thay đổi. */
+  private combos = new ComboOptionsCache();
+
+  /** Danh mục cứng: nhãn lấy từ post.opt.<mã>. */
+  private enumOptions(key: string, codes: readonly string[]): ComboOption[] {
+    const labels = codes.map(code => this.translate.instant('post.opt.' + code) as string);
+    return this.combos.get(key, [codes, labels.join('\u0001')],
+      () => codes.map((code, i) => ({value: code, label: labels[i]})));
+  }
+
+  get workTypeOptions(): ComboOption[] {
+    return this.enumOptions('workType', this.workTypes);
+  }
+
+  get jobTypeOptions(): ComboOption[] {
+    return this.enumOptions('jobType', this.jobTypes);
+  }
+
+  get salaryModeOptions(): ComboOption[] {
+    return this.enumOptions('salaryMode', this.salaryModes);
+  }
+
+  get salaryTargetOptions(): ComboOption[] {
+    return this.enumOptions('salaryTarget', this.salaryTargets);
+  }
+
+  get salaryPeriodOptions(): ComboOption[] {
+    return this.enumOptions('salaryPeriod', this.salaryPeriods);
+  }
+
+  get jobPositionOptions(): ComboOption[] {
+    const choose = this.translate.instant('post.choose');
+    return this.combos.get('jobPosition', [this.jobPositions, choose],
+      () => lookupOptions(this.jobPositions, {value: '', label: choose}));
+  }
+
+  get experienceLevelOptions(): ComboOption[] {
+    const choose = this.translate.instant('post.choose');
+    return this.combos.get('experienceLevel', [this.experienceLevels, choose],
+      () => lookupOptions(this.experienceLevels, {value: '', label: choose}));
+  }
+
+  get provinceOptions(): ComboOption[] {
+    const choose = this.translate.instant('post.choose');
+    return this.combos.get('province', [this.provinces, choose],
+      () => lookupOptions(this.provinces, {value: null, label: choose}));
+  }
+
+  get wardOptions(): ComboOption[] {
+    const choose = this.translate.instant('post.choose');
+    return this.combos.get('ward', [this.wards, choose],
+      () => lookupOptions(this.wards, {value: null, label: choose}));
+  }
 
   /* ---------- Chế độ ---------- */
 
