@@ -62,6 +62,7 @@ describe('InterviewListComponent — bộ lọc gửi lên', () => {
 
   it('đổi khoảng ngày: về trang 0 và ghi lên đường dẫn cùng tin đang lọc', () => {
     setup({postId: '9'});
+    http.expectOne(request => request.url.endsWith('/employer/posts/9/recruitment-rounds')).flush({...OK, data: []});
     answer();
     const list = fixture.componentInstance;
     list.page = 2;

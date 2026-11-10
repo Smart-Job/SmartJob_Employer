@@ -9,6 +9,7 @@ import {TokenService} from '../../../Services/tokenService';
 import {UserService} from '../../../Services/userService';
 import {LanguageSwitcherComponent} from '../../Share/language-switcher/language-switcher.component';
 import {ToastService} from '../../../Services/toastService';
+import {ChatService} from '../../../Services/chatService';
 
 @Component({
   selector: 'app-login',
@@ -32,7 +33,8 @@ export class LoginComponent {
   constructor(private http: HttpClient,
               private router: Router,
               private translate: TranslateService,
-              private toast: ToastService) {
+              private toast: ToastService,
+              private chat: ChatService) {
   }
 
   userService: UserService = new UserService(this.http);
@@ -44,6 +46,8 @@ export class LoginComponent {
         this.code = response.statusCode;
         if (response.success) {
           this.toast.success(response.message);
+          // Vừa có token: mở kết nối chat (đổi tài khoản thì service tự dọn bản cũ).
+          this.chat.start();
           this.router.navigate(['/dashboard']);
         } else {
           this.toast.error(response.message);

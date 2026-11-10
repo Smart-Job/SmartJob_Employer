@@ -2,14 +2,19 @@
 //   POST employer/applications/search    danh sách có phân trang
 //   GET  employer/applications/overview  số đơn theo từng trạng thái
 //
-// Hai lệnh không chạy cùng nhịp. Số đếm chỉ phụ thuộc tin đang lọc, KHÔNG phụ
-// thuộc trạng thái đang chọn — nếu nó cũng co theo trạng thái thì mỗi ô chỉ còn
-// hiện số của chính nó, các ô khác về 0, và dãy lọc mất hết ý nghĩa. Nên
-// overview chỉ gọi lại khi đổi tin hoặc đổi đợt, còn search gọi lại mọi lần.
+// Hai lệnh không chạy cùng nhịp. Số đếm nhận CÙNG phạm vi với danh sách (tin,
+// đợt, từ khoá, khoảng ngày — xem scope()) nhưng KHÔNG nhận trạng thái: nếu nó
+// cũng co theo trạng thái thì mỗi ô chỉ còn hiện số của chính nó, các ô khác
+// về 0, và dãy lọc mất hết ý nghĩa. Nên overview chỉ gọi lại khi phạm vi đổi,
+// còn search gọi lại cả khi đổi trạng thái hay đổi trang.
 //
-// Đợt tuyển: chọn một tin thì nạp các đợt của nó và mặc định chọn đợt hiện
-// tại, vì đơn của đợt trước đã xử lý xong và chỉ làm rối hàng đợi. Số đợt đang
-// chọn đi vào CẢ danh sách lẫn overview; "Tất cả đợt" là bỏ tham số ở cả hai.
+// Đợt tuyển: chọn một tin ngay trên màn này thì nạp các đợt của nó và mặc định
+// chọn đợt mới nhất (`current`), vì đơn của đợt trước đã xử lý xong và chỉ làm
+// rối hàng đợi. Số đợt đang chọn đi vào CẢ danh sách lẫn overview; "Tất cả đợt"
+// là bỏ tham số ở cả hai, "Tất cả tin" là bỏ cả tin lẫn đợt.
+//
+// Đường dẫn: ?postId=42&recruitmentRound=2 là một đợt; chỉ ?postId=42 là mọi
+// đợt của tin (nút "Hồ sơ mọi đợt" ở chi tiết tin gửi đúng như vậy).
 
 import {CommonModule} from '@angular/common';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
@@ -40,6 +45,15 @@ import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filt
 import {dateTimeText} from '../../../Services/dateText';
 
 const PAGE_SIZE = 20;
+
+/** Phần chung của thân search và tham số overview. */
+export interface ApplicationScope {
+  postId: number | null;
+  recruitmentRound: number | null;
+  keyword: string;
+  appliedFrom: string | null;
+  appliedTo: string | null;
+}
 /**
  * Dạng bảng cột không phân trang: một trang chia ra năm cột thì cột nào cũng
  * thiếu. Lấy luôn mức trần của backend (BaseFilter.MAX_SIZE = 100); quá số đó
@@ -97,8 +111,8 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
   /** Các đợt trước, "Tất cả đợt" ở cuối — giữ đúng thứ tự của ô chọn cũ. */
   get roundOptions(): ComboOption[] {
     const all = this.translate.instant('appList.allRounds');
-    const current = this.translate.instant('appList.roundCurrent');
-    return this.combos.get('round', [this.rounds, all, current, this.translate.currentLang], () => [
+    const latest = this.translate.instant('appList.roundLatest');
+    return this.combos.get('round', [this.rounds, all, latest, this.translate.currentLang], () => [
       ...this.rounds.map(row => ({value: row.number, label: this.roundLabel(row)})),
       {value: null, label: all}
     ]);
@@ -135,6 +149,8 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
   /** Đánh số lần tìm để kết quả của lần trước không rơi vào danh sách mới. */
   private loadToken: number = 0;
+  /** Như loadToken, cho số đếm: đổi phạm vi nhanh không để số cũ đè số mới. */
+  private overviewToken: number = 0;
 
   constructor(private http: HttpClient,
               private route: ActivatedRoute,
@@ -149,7 +165,8 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Từ trang chi tiết tin bấm sang thì mang theo ?postId; mở thẳng đường dẫn
     // hay tải lại trang cũng phải giữ nguyên bộ lọc đó.
-    const raw = Number(this.route.snapshot.queryParamMap.get('postId'));
+    const query = this.route.snapshot.queryParamMap;
+    const raw = Number(query.get('postId'));
     this.postId = Number.isInteger(raw) && raw > 0 ? raw : null;
 
     // Từ màn tổng quan bấm sang thì mang theo ?status.
@@ -171,12 +188,17 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
     this.loadPosts();
     if (this.postId) {
-      // ?round=all là người dùng đã chọn mọi đợt; số hợp lệ là một đợt cụ thể;
-      // vắng thì chờ nạp đợt xong rồi lấy đợt hiện tại.
-      const wanted = this.route.snapshot.queryParamMap.get('round');
-      const number = Number(wanted);
-      this.loadRounds(wanted === 'all' ? 'all' : Number.isInteger(number) && number > 0 ? number : null);
+      // ?recruitmentRound=N là một đợt cụ thể; vắng là mọi đợt của tin. Chưa
+      // tải gì cho tới khi nạp xong danh sách đợt và kiểm được số đó có thuộc
+      // tin này không — lần tải đầu phải đúng phạm vi ngay.
+      const wanted = query.get('recruitmentRound');
+      this.loadRounds(wanted === null ? 'all' : {url: wanted});
     } else {
+      // Không lọc tin thì số đợt (nếu có) vô nghĩa: "Đợt 2" của tin này không
+      // phải "Đợt 2" của tin khác. Bỏ khỏi đường dẫn luôn.
+      if (query.has('recruitmentRound')) {
+        this.writeQuery();
+      }
       this.loadOverview();
       this.search();
     }
@@ -188,17 +210,28 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
   /* ---------- Hai lệnh gọi ---------- */
 
-  private currentFilter() {
+  /**
+   * Phạm vi chung của danh sách và số đếm. Hai lệnh PHẢI nhận cùng một bộ này,
+   * không thì số trên tab và số dòng bên dưới nói hai chuyện khác nhau.
+   * Không có tin thì cũng không có đợt.
+   */
+  scope(): ApplicationScope {
     return {
-      page: this.view === 'board' ? 0 : this.page,
-      size: this.view === 'board' ? BOARD_SIZE : PAGE_SIZE,
-      keyword: this.searched,
       postId: this.postId,
       recruitmentRound: this.postId ? this.round : null,
-      statuses: this.picked.length ? this.picked : null,
+      keyword: this.searched,
       // Ngày theo giờ máy người dùng; "đến ngày" phủ trọn ngày đó.
       appliedFrom: startOfDay(this.appliedFrom),
       appliedTo: endOfDay(this.appliedTo)
+    };
+  }
+
+  private currentFilter() {
+    return {
+      ...this.scope(),
+      page: this.view === 'board' ? 0 : this.page,
+      size: this.view === 'board' ? BOARD_SIZE : PAGE_SIZE,
+      statuses: this.picked.length ? this.picked : null
     };
   }
 
@@ -208,7 +241,13 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     this.pollsLeft = AI_POLL_LIMIT;
     this.loading = true;
     this.failed = false;
-    this.searched = this.keyword.trim();
+    // Từ khoá là một phần phạm vi của số đếm: đổi thì đếm lại. Đổi trạng thái
+    // hay đổi trang giữ nguyên từ khoá nên không tốn thêm lượt gọi.
+    const keyword = this.keyword.trim();
+    if (keyword !== this.searched) {
+      this.searched = keyword;
+      this.loadOverview();
+    }
 
     this.applicationService.searchApplications(this.currentFilter()).subscribe({
       next: (response: ResponseBackend) => {
@@ -237,12 +276,22 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
    * đáng để một lời báo lỗi đè lên màn hình trong khi danh sách vẫn chạy tốt.
    */
   private loadOverview(): void {
-    this.applicationService.getOverview(this.postId, this.postId ? this.round : null).subscribe({
+    const token = ++this.overviewToken;
+    const scope = this.scope();
+    this.applicationService.getOverview(scope.postId, scope.recruitmentRound, {
+      keyword: scope.keyword,
+      appliedFrom: scope.appliedFrom,
+      appliedTo: scope.appliedTo
+    }).subscribe({
       next: (response: ResponseBackend) => {
-        this.overview = response.success ? (response.data as ApplicationOverview) : null;
+        if (token === this.overviewToken) {
+          this.overview = response.success ? (response.data as ApplicationOverview) : null;
+        }
       },
       error: () => {
-        this.overview = null;
+        if (token === this.overviewToken) {
+          this.overview = null;
+        }
       }
     });
   }
@@ -251,69 +300,103 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
    * Nạp các đợt của tin đang lọc rồi mới tải danh sách và số đếm, để lần tải
    * đầu đã đúng đợt chứ không hiện mọi đợt rồi giật sang đợt hiện tại.
    *
-   * `wanted`: số đợt lấy từ đường dẫn, 'all' là mọi đợt, null là đợt hiện tại.
-   * Đợt không còn trong danh sách thì về đợt hiện tại. Nạp hỏng thì xem mọi
-   * đợt — vẫn đúng, chỉ chưa thu hẹp.
+   * `wanted`:
+   *   - 'current': người dùng vừa chọn tin trên màn này → đợt mới nhất.
+   *   - 'all': mọi đợt của tin (đường dẫn chỉ có ?postId).
+   *   - {url}: chữ ?recruitmentRound trên đường dẫn. Không phải số đợt của
+   *     tin này thì bỏ đi, xem mọi đợt và báo ngắn là bộ lọc không còn đúng.
+   *
+   * Đổi tin nhanh thì chỉ áp kết quả của lần nạp mới nhất (roundsToken); lượt
+   * tìm và lượt đếm đang bay của tin cũ cũng bị vô hiệu ngay từ đầu.
+   * Nạp hỏng thì xem mọi đợt — vẫn đúng, chỉ chưa thu hẹp.
    */
-  private loadRounds(wanted: number | 'all' | null): void {
+  private loadRounds(wanted: 'current' | 'all' | {url: string}): void {
     const token = ++this.roundsToken;
     const postId = this.postId;
     this.rounds = [];
+    this.page = 0;
     if (!postId) {
       return;
     }
-    const pick = (rounds: RecruitmentRound[]) => {
-      if (token !== this.roundsToken) {
+    // Danh sách và số đếm của tin cũ đừng hiện ra dưới tên tin mới.
+    this.loadToken++;
+    this.overviewToken++;
+    this.stopPoll();
+    this.loading = true;
+    this.overview = null;
+
+    const pick = (rounds: RecruitmentRound[], loaded: boolean) => {
+      if (token !== this.roundsToken || postId !== this.postId) {
         return;
       }
       this.rounds = rounds;
-      if (wanted === 'all') {
-        this.round = null;
-      } else if (wanted !== null && rounds.some(row => row.number === wanted)) {
-        this.round = wanted;
-      } else {
+      if (wanted === 'current') {
         this.round = rounds.find(row => row.current)?.number ?? null;
+        this.writeQuery();
+      } else if (wanted === 'all') {
+        this.round = null;
+      } else {
+        const number = Number(wanted.url);
+        const valid = loaded && Number.isInteger(number) && rounds.some(row => row.number === number);
+        this.round = valid ? number : null;
+        if (!valid) {
+          this.toast.warning(this.translate.instant(loaded ? 'appList.roundInvalid' : 'appList.roundsFailed'));
+          this.writeQuery();
+        }
       }
       this.loadOverview();
       this.onFilter();
     };
     this.postService.getRecruitmentRounds(postId).subscribe({
-      next: (response: ResponseBackend) => pick(response.success && Array.isArray(response.data) ? response.data : []),
-      error: () => pick([])
+      next: (response: ResponseBackend) => {
+        const ok = !!response.success && Array.isArray(response.data);
+        pick(ok ? response.data : [], ok);
+      },
+      error: () => pick([], false)
     });
   }
 
-  /** Chỉ hiện ô chọn đợt khi tin đã mở lại ít nhất một lần. */
+  /**
+   * Ô chọn đợt chỉ có khi đã chọn một tin: "Đợt 2" của các tin khác nhau không
+   * phải cùng một đợt, nên lọc đợt trên mọi tin là vô nghĩa.
+   */
   get showRounds(): boolean {
-    return this.postId !== null && this.rounds.length > 1;
+    return this.postId !== null && this.rounds.length > 0;
   }
 
   onRoundChange(): void {
+    this.page = 0;
     this.writeQuery();
     this.loadOverview();
     this.onFilter();
   }
 
-  /** Tên đợt trong ô chọn, kèm lý do đóng để nhận ra đợt nào là đợt nào. */
+  /**
+   * Tên đợt trong ô chọn. `current` chỉ có nghĩa là đợt MỚI NHẤT — đợt đó có
+   * thể đã đóng hay hết hạn — nên ghi "mới nhất" chứ không ghi "đang nhận hồ
+   * sơ"; tình trạng đóng lấy từ closeReason/closedAt của chính đợt.
+   */
   roundLabel(row: RecruitmentRound): string {
     let text = this.translate.instant('appList.roundNo', {no: row.number});
     if (row.current) {
-      text += ' · ' + this.translate.instant('appList.roundCurrent');
-    } else if (row.closeReason) {
+      text += ' · ' + this.translate.instant('appList.roundLatest');
+    }
+    if (row.closeReason) {
       text += ' · ' + this.translate.instant('postRound.reason.' + row.closeReason);
+    } else if (row.closedAt) {
+      text += ' · ' + this.translate.instant('postRound.closed');
     }
     return text;
   }
 
   /**
-   * Nhãn đợt trên hàng. Chỉ cần khi đang xem lẫn nhiều đợt: lọc đúng một đợt
-   * thì hàng nào cũng cùng số, ghi ra chỉ thêm nhiễu.
+   * Nhãn đợt trên hàng: luôn lấy `recruitmentRound` của chính đơn, kể cả khi
+   * đang lọc một đợt, để người xem biết đơn đến từ đâu. Không bao giờ suy từ
+   * ngày nộp hay ngày của tin. 0 là backend không trả số đợt — ẩn nhãn.
+   * (`interviewSummary.currentRoundNo` là vòng PHỎNG VẤN, việc khác hẳn.)
    */
   rowRound(row: Application): number {
-    if (!row.recruitmentRound || (this.postId !== null && this.round !== null)) {
-      return 0;
-    }
-    return this.postId !== null || row.recruitmentRound > 1 ? row.recruitmentRound : 0;
+    return row.recruitmentRound && row.recruitmentRound > 0 ? row.recruitmentRound : 0;
   }
 
   /**
@@ -453,26 +536,32 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
    */
   onPostChange(): void {
     this.round = null;
+    this.page = 0;
     this.writeQuery();
     if (this.postId) {
-      // Đổi tin thì về đợt hiện tại của tin mới; loadRounds tự tải lại sau đó.
-      this.loadRounds(null);
+      // Đổi tin thì về đợt mới nhất của tin mới; loadRounds tự tải lại sau đó
+      // và ghi lại đường dẫn khi đã biết số đợt.
+      this.loadRounds('current');
       return;
     }
+    // Về "Tất cả tin": bỏ luôn đợt của tin vừa bỏ chọn, và bỏ qua lượt nạp
+    // đợt còn đang bay của nó.
     this.roundsToken++;
     this.rounds = [];
     this.loadOverview();
     this.onFilter();
   }
 
-  /** Tin và đợt lên đường dẫn; mặc định (đợt hiện tại) thì không ghi round. */
+  /**
+   * Tin và đợt lên đường dẫn: ?postId=42&recruitmentRound=2; mọi đợt thì chỉ
+   * có postId. replaceUrl để đổi qua lại không nhét từng ấy mục vào lịch sử.
+   */
   private writeQuery(): void {
-    const current = this.rounds.find(row => row.current)?.number ?? null;
     const params: Record<string, unknown> = {};
     if (this.postId) {
       params['postId'] = this.postId;
-      if (this.rounds.length && this.round !== current) {
-        params['round'] = this.round === null ? 'all' : this.round;
+      if (this.round !== null) {
+        params['recruitmentRound'] = this.round;
       }
     }
     if (this.view === 'board') {
@@ -513,19 +602,18 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     return !!this.appliedFrom || !!this.appliedTo;
   }
 
-  /**
-   * Đổi khoảng ngày nộp. Chỉ danh sách đổi theo: overview không nhận tham số
-   * ngày, nên số đếm vẫn là của cả tin/đợt — gọi lại nó cũng chẳng khác gì.
-   */
+  /** Đổi khoảng ngày nộp: cả danh sách lẫn số đếm cùng thu theo. */
   onDateRange(range: DayRange): void {
     this.appliedFrom = range.from;
     this.appliedTo = range.to;
     this.writeQuery();
+    this.loadOverview();
     this.onFilter();
   }
 
   clearAll(): void {
     this.keyword = '';
+    this.searched = '';
     this.picked = [];
     this.postId = null;
     this.appliedFrom = '';
@@ -541,8 +629,13 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     this.search();
   }
 
+  /**
+   * Mở chi tiết, mang theo đường dẫn hiện tại để nút "về danh sách" quay lại
+   * đúng tin/đợt. Quay lại thì màn này dựng lại từ đầu nên danh sách và số
+   * đếm đều được tải lại — mở đơn lần đầu có thể đã đổi APPLIED → REVIEWING.
+   */
   goToDetail(row: Application): void {
-    this.router.navigate(['/applications', row.id]);
+    this.router.navigate(['/applications', row.id], {state: {listUrl: this.router.url}});
   }
 
   /* ---------- Số đếm ---------- */

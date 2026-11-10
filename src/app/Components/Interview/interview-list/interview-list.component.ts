@@ -14,7 +14,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {PageEnvelope} from '../../../Models/application';
 import {Interview, INTERVIEW_STATUSES, InterviewFilter, InterviewStatus} from '../../../Models/interview';
-import {PageResult, PostSummary} from '../../../Models/post';
+import {PageResult, PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {InterviewService} from '../../../Services/interviewService';
 import {PostService} from '../../../Services/postService';
@@ -69,10 +69,33 @@ export class InterviewListComponent implements OnInit {
     ]);
   }
 
+  /**
+   * "Tất cả đợt" đứng đầu: lịch phỏng vấn mặc định xem mọi đợt của tin, chọn
+   * một đợt là thu hẹp thêm. Nhãn chỉ có "Đợt N" — đây là đợt TUYỂN, không
+   * phải "Vòng N" (vòng phỏng vấn) ở cột bên cạnh.
+   */
+  get roundOptions(): ComboOption[] {
+    const all = this.translate.instant('ivList.allRounds');
+    return this.combos.get('round', [this.rounds, all, this.translate.currentLang], () => [
+      {value: null, label: all},
+      ...this.rounds.map(row => ({
+        value: row.number,
+        label: this.translate.instant('ivList.recruitmentRound', {no: row.number})
+      }))
+    ]);
+  }
+
   /** Mở trang là vào thẳng việc đang chờ mình. */
   view: QuickView = 'needsAction';
   picked: InterviewStatus[] = [];
   postId: number | null = null;
+
+  /** Các đợt của tin đang lọc, mới nhất trước. Rỗng khi không lọc tin. */
+  rounds: RecruitmentRound[] = [];
+  /** Đợt đang lọc; null là mọi đợt. Chỉ có nghĩa khi đã chọn tin. */
+  round: number | null = null;
+  /** Đổi tin nhanh thì chỉ nhận danh sách đợt của tin đang chọn. */
+  private roundsToken: number = 0;
   keyword: string = '';
   searched: string = '';
   /** Khoảng ngày diễn ra buổi (theo giờ bắt đầu), dạng 'yyyy-MM-dd'; rỗng là không chặn. */
@@ -100,6 +123,10 @@ export class InterviewListComponent implements OnInit {
   ngOnInit(): void {
     const raw = Number(this.route.snapshot.queryParamMap.get('postId'));
     this.postId = Number.isInteger(raw) && raw > 0 ? raw : null;
+    // ?recruitmentRound chỉ có nghĩa cùng ?postId. Dùng ngay cho lần tìm đầu;
+    // nạp xong đợt mà số đó không thuộc tin thì bỏ đi và tìm lại.
+    const wanted = Number(this.route.snapshot.queryParamMap.get('recruitmentRound'));
+    this.round = this.postId && Number.isInteger(wanted) && wanted > 0 ? wanted : null;
 
     // Khoảng ngày cũng nằm trên đường dẫn; ngày sai dạng thì bỏ qua.
     const from = this.route.snapshot.queryParamMap.get('from');
@@ -108,7 +135,51 @@ export class InterviewListComponent implements OnInit {
     this.to = isDay(to) && (!this.from || to >= this.from) ? to : '';
 
     this.loadPosts();
+    this.loadRounds();
     this.search();
+  }
+
+  /**
+   * Các đợt của tin đang lọc, cho ô chọn đợt. Chỉ áp kết quả của lần nạp mới
+   * nhất và đúng tin đang chọn. Đợt đang chọn không còn thuộc tin (đường dẫn
+   * cũ) thì bỏ, báo ngắn và tìm lại. Nạp hỏng thì ẩn ô chọn, giữ nguyên lọc.
+   */
+  private loadRounds(): void {
+    const token = ++this.roundsToken;
+    const postId = this.postId;
+    this.rounds = [];
+    if (!postId) {
+      return;
+    }
+    this.postService.getRecruitmentRounds(postId).subscribe({
+      next: (response: ResponseBackend) => {
+        if (token !== this.roundsToken || postId !== this.postId) {
+          return;
+        }
+        this.rounds = response.success && Array.isArray(response.data) ? response.data : [];
+        if (response.success && this.round !== null && !this.rounds.some(row => row.number === this.round)) {
+          this.round = null;
+          this.toast.warning(this.translate.instant('ivList.roundInvalid'));
+          this.writeQuery();
+          this.onFilter();
+        }
+      },
+      error: () => {
+        if (token === this.roundsToken) {
+          this.rounds = [];
+        }
+      }
+    });
+  }
+
+  /** Ô chọn đợt chỉ có khi đã chọn một tin và biết các đợt của nó. */
+  get showRounds(): boolean {
+    return this.postId !== null && this.rounds.length > 0;
+  }
+
+  onRoundChange(): void {
+    this.writeQuery();
+    this.onFilter();
   }
 
   /* ---------- Gọi API ---------- */
@@ -168,6 +239,7 @@ export class InterviewListComponent implements OnInit {
       statuses: statuses,
       needsAction: this.view === 'needsAction' ? true : null,
       postId: this.postId,
+      recruitmentRound: this.postId ? this.round : null,
       from: from,
       // "Đến ngày" phủ trọn ngày đó theo giờ máy người dùng.
       to: endOfDay(this.to)
@@ -241,7 +313,10 @@ export class InterviewListComponent implements OnInit {
     this.onFilter();
   }
 
+  /** Đổi tin thì bỏ đợt của tin cũ, nạp đợt của tin mới và về trang đầu. */
   onPostChange(): void {
+    this.round = null;
+    this.loadRounds();
     this.writeQuery();
     this.onFilter();
   }
@@ -259,6 +334,9 @@ export class InterviewListComponent implements OnInit {
     const params: Record<string, unknown> = {};
     if (this.postId) {
       params['postId'] = this.postId;
+      if (this.round !== null) {
+        params['recruitmentRound'] = this.round;
+      }
     }
     if (this.from) {
       params['from'] = this.from;

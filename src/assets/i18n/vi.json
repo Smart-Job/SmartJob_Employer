@@ -33,7 +33,8 @@
     "interviewList": "Lịch phỏng vấn",
     "billing": "Gói & thanh toán",
     "subscription": "Gói dịch vụ",
-    "payments": "Đơn thanh toán"
+    "payments": "Đơn thanh toán",
+    "messages": "Tin nhắn"
   },
   "notif": {
     "title": "Thông báo",
@@ -590,7 +591,7 @@
   },
   "appList": {
     "roundNo": "Đợt {{no}}",
-    "roundCurrent": "hiện tại",
+    "roundLatest": "mới nhất",
     "allRounds": "Tất cả đợt",
     "filterByRound": "Lọc theo đợt tuyển",
     "pageTitle": "Hồ sơ ứng tuyển",
@@ -627,7 +628,9 @@
       "REJECTED": "Từ chối",
       "WITHDRAWN": "Đã rút"
     },
-    "filterByAppliedAt": "Lọc theo ngày nộp"
+    "filterByAppliedAt": "Lọc theo ngày nộp",
+    "roundInvalid": "Đợt tuyển trong đường dẫn không thuộc tin này nữa nên đã bỏ lọc đợt. Đang hiện hồ sơ mọi đợt.",
+    "roundsFailed": "Không tải được danh sách đợt tuyển. Đang hiện hồ sơ mọi đợt."
   },
   "appDetail": {
     "back": "Về danh sách hồ sơ",
@@ -792,7 +795,12 @@
       "ONLINE": "Trực tuyến",
       "ONSITE": "Tại chỗ"
     },
-    "filterByDate": "Lọc theo ngày phỏng vấn"
+    "filterByDate": "Lọc theo ngày phỏng vấn",
+    "filterByRound": "Lọc theo đợt tuyển",
+    "allRounds": "Tất cả đợt",
+    "recruitmentRound": "Đợt {{no}}",
+    "recruitmentRoundHint": "Đợt tuyển của hồ sơ — khác vòng phỏng vấn",
+    "roundInvalid": "Đợt tuyển trong đường dẫn không thuộc tin này nữa nên đã bỏ lọc đợt."
   },
   "ivForm": {
     "createTitle": "Đặt lịch phỏng vấn",
@@ -1151,5 +1159,63 @@
   "combobox": {
     "empty": "Không có mục nào khớp",
     "clear": "Xoá lựa chọn"
+  },
+  "chat": {
+    "title": "Tin nhắn",
+    "inbox": "Danh sách hội thoại",
+    "thread": "Nội dung hội thoại",
+    "history": "Lịch sử tin nhắn",
+    "candidate": "Ứng viên",
+    "online": "Đang trực tuyến",
+    "offline": "Ngoại tuyến",
+    "unreadN": "{{n}} tin chưa đọc",
+    "noMessageYet": "Chưa có tin nhắn",
+    "youPrefix": "Bạn: {{content}}",
+    "pickOne": "Chọn một hội thoại để xem tin nhắn. Muốn nhắn ứng viên mới, mở hồ sơ ứng tuyển của họ rồi bấm \"Nhắn tin ứng viên\".",
+    "inboxEmpty": "Chưa có hội thoại nào. Mở một hồ sơ ứng tuyển và bấm \"Nhắn tin ứng viên\" để bắt đầu.",
+    "inboxFailed": "Không tải được danh sách hội thoại.",
+    "inboxStale": "Không làm mới được danh sách, đang hiện dữ liệu cũ.",
+    "threadFailed": "Không tải được tin nhắn.",
+    "threadEmpty": "Chưa có tin nhắn nào. Gửi lời chào đầu tiên tới ứng viên.",
+    "syncFailed": "Chưa đồng bộ được tin mới.",
+    "retry": "Thử lại",
+    "back": "Quay lại danh sách hội thoại",
+    "viewApplication": "Xem hồ sơ",
+    "loadOlder": "Tải tin cũ hơn",
+    "loadingOlder": "Đang tải tin cũ...",
+    "olderFailed": "Không tải được tin cũ, thử lại",
+    "sending": "Đang gửi...",
+    "sent": "Đã gửi",
+    "read": "Đã đọc",
+    "retrySend": "Gửi lại",
+    "discard": "Bỏ tin này",
+    "composeLabel": "Nội dung tin nhắn",
+    "placeholder": "Nhập tin nhắn...",
+    "enterHint": "Enter để gửi, Shift+Enter để xuống dòng",
+    "send": "Gửi",
+    "liveNew": "Tin mới từ {{name}}: {{content}}",
+    "messageCandidate": "Nhắn tin ứng viên",
+    "opening": "Đang mở...",
+    "conn": {
+      "reconnecting": "Mất kết nối, đang kết nối lại...",
+      "retry": "Kết nối lại",
+      "stopped": {
+        "ACCOUNT_UNAVAILABLE": "Tài khoản không còn dùng được chat.",
+        "TOO_MANY_CONNECTIONS": "Đang mở quá nhiều tab chat. Đóng bớt tab rồi kết nối lại.",
+        "INVALID_AUTH_OR_FRAME": "Không xác thực được kết nối chat.",
+        "AUTH_REQUIRED": "Không xác thực được kết nối chat.",
+        "SESSION_EXPIRED": "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.",
+        "OTHER": "Đã ngắt kết nối chat."
+      }
+    },
+    "err": {
+      "sendFailed": "Chưa gửi được.",
+      "conflict": "Tin này trùng mã với một tin khác nên không gửi được.",
+      "forbidden": "Không thể gửi tin trong hội thoại này.",
+      "invalid": "Tin không hợp lệ hoặc hội thoại không còn tồn tại.",
+      "openNotFound": "Không tìm thấy hồ sơ ứng tuyển để mở hội thoại.",
+      "openForbidden": "Tài khoản của bạn hiện không được phép nhắn tin.",
+      "openFailed": "Không mở được hội thoại. Vui lòng thử lại."
+    }
   }
 }

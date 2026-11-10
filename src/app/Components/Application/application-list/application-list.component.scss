@@ -297,6 +297,19 @@
   color: $muted;
 }
 
+// Đợt tuyển: một nhãn nhỏ ngay cạnh tên tin, khác hẳn "Vòng N" (vòng phỏng
+// vấn) nằm dưới trạng thái.
+.recruit-round {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: $tint-strong;
+  color: $brand-deep;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .when {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

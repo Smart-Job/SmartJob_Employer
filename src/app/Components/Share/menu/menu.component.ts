@@ -6,6 +6,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {Menu} from '../../../Models/menu';
 import {ResponseBackend} from '../../../Models/response';
 import {SubscriptionOverview} from '../../../Models/subscription';
+import {ChatService} from '../../../Services/chatService';
 import {NotificationHub} from '../../../Services/notificationHub';
 import {SubscriptionService} from '../../../Services/subscriptionService';
 import {TokenService} from '../../../Services/tokenService';
@@ -102,6 +103,14 @@ export class MenuComponent implements OnInit, OnDestroy {
       ]
     },
     {
+      labelKey: 'menu.messages',
+      path: '/messages',
+      badge: 'chat',
+      // Bong bóng hội thoại.
+      icon: 'M4.5 3.5h11A1.5 1.5 0 0 1 17 5v7.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h-1A1.5 1.5 0 0 1 3 12.5V5'
+        + 'a1.5 1.5 0 0 1 1.5-1.5ZM6.5 7.5h7M6.5 10.5h4.5'
+    },
+    {
       labelKey: 'menu.billing',
       path: '',
       // Thẻ ngân hàng với một vạch từ.
@@ -141,7 +150,8 @@ export class MenuComponent implements OnInit, OnDestroy {
   /** Cột đang thu về rãnh hẹp hay không. */
   collapsed: boolean = false;
 
-  constructor(private router: Router, private http: HttpClient, private hub: NotificationHub) {
+  constructor(private router: Router, private http: HttpClient, private hub: NotificationHub,
+              public chat: ChatService) {
   }
 
   userService: UserService = new UserService(this.http);
@@ -162,6 +172,8 @@ export class MenuComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.applyWidth();
     this.loadPlan();
+    // Idempotent: không mở thêm socket; chỉ bắt chuyện vừa đăng nhập / đổi tài khoản.
+    this.chat.start();
   }
 
   /**
@@ -295,6 +307,8 @@ export class MenuComponent implements OnInit, OnDestroy {
     // không tự bảo nó thôi thì kết nối realtime và hộp thư của người vừa thoát
     // còn nguyên cho người kế tiếp.
     this.hub.stop();
+    // Chat cũng là singleton: đóng socket và quên hộp thư của người vừa thoát.
+    this.chat.stop();
     // Truoc day phai reload khi dang dung o /home vi dieu huong ve chinh no
     // thi Angular khong ve lai gi. Bo trang home roi, dang xuat luon la mot
     // lan chuyen trang that sang /login nen khong can nhanh reload nua.

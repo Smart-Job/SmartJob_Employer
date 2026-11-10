@@ -152,12 +152,11 @@
             <tbody>
             <tr *ngFor="let row of rounds" [class.was-featured]="row.current">
               <td class="nowrap">{{ 'appList.roundNo' | translate: {no: row.number} }}</td>
-              <!-- Dữ liệu cũ (legacy) có thể thiếu mốc: để trống, không đoán. -->
-              <td class="nowrap">{{ dateText(row.openedAt ?? undefined) || '—' }} → {{ dateText(row.closedAt ?? undefined) || (row.current ? ('postRound.now' | translate) : '—') }}</td>
+              <!-- Dữ liệu cũ (legacy) có thể thiếu mốc: hiện '—', không đoán. -->
+              <td class="nowrap">{{ dateText(row.openedAt ?? undefined) || '—' }} → {{ roundEnd(row) }}</td>
               <td>{{ row.positions }}</td>
-              <td>
-                {{ (row.closeReason ? 'postRound.reason.' + row.closeReason : (row.current ? 'postRound.open' : 'postRound.closed')) | translate }}
-              </td>
+              <!-- Tình trạng từ closeReason/closedAt, không suy từ `current`. -->
+              <td class="round-state">{{ roundState(row) ? (roundState(row) | translate) : '—' }}</td>
               <td>
                 <button type="button" class="btn-ghost" (click)="goToRound(row.number)">
                   {{ 'postRound.applications' | translate }}

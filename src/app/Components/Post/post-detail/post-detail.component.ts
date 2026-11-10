@@ -162,12 +162,45 @@ export class PostDetailComponent implements OnInit {
     return !!this.rounds?.some(row => row.legacy);
   }
 
-  /** Hồ sơ của đúng một đợt; 'all' là mọi đợt của tin. */
+  /**
+   * Tình trạng của một đợt, khoá i18n trong postRound. Đọc từ closeReason /
+   * closedAt của chính đợt — `current` chỉ nói đây là đợt mới nhất, không nói
+   * tin còn nhận hồ sơ. "Đang nhận" chỉ khi đợt chưa đóng VÀ tin đang hiển thị
+   * (backend đã tự điền closedAt/EXPIRED cho đợt quá hạn). Không đủ dữ liệu
+   * (đợt cũ thiếu mốc) thì trả rỗng để hiện '—', không đoán.
+   */
+  roundState(row: RecruitmentRound): string {
+    if (row.closeReason) {
+      return 'postRound.reason.' + row.closeReason;
+    }
+    if (row.closedAt) {
+      return 'postRound.closed';
+    }
+    if (row.current && this.post?.status === 'ACTIVE') {
+      return 'postRound.open';
+    }
+    return '';
+  }
+
+  /** Mốc kết thúc của đợt. Đợt đang mở ghi "nay"; thiếu mốc (dữ liệu cũ) là '—'. */
+  roundEnd(row: RecruitmentRound): string {
+    const closed = this.dateText(row.closedAt ?? undefined);
+    if (closed) {
+      return closed;
+    }
+    return !row.legacy && this.roundState(row) === 'postRound.open' ? this.translate.instant('postRound.now') : '—';
+  }
+
+  /**
+   * Hồ sơ của đúng một đợt: ?postId=&recruitmentRound=. 'all' là mọi đợt của
+   * tin — chỉ gửi postId, màn danh sách hiểu vắng số đợt là mọi đợt.
+   */
   goToRound(round: number | 'all'): void {
-    const current = this.rounds?.find(row => row.current)?.number;
-    this.router.navigate(['/applications'], {
-      queryParams: {postId: this.postId, round: round === current ? null : round}
-    });
+    const queryParams: Record<string, number | null> = {postId: this.postId};
+    if (round !== 'all') {
+      queryParams['recruitmentRound'] = round;
+    }
+    this.router.navigate(['/applications'], {queryParams});
   }
 
   /* ---------- Điều hướng ---------- */

@@ -8,6 +8,7 @@ import {inject, Injector} from '@angular/core';
 import {Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {catchError, finalize, map, Observable, shareReplay, switchMap, throwError} from 'rxjs';
+import {ChatService} from './chatService';
 import {ToastService} from './toastService';
 import {TokenService} from './tokenService';
 import {UserService} from './userService';
@@ -47,6 +48,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // thì người dùng ăn một chồng thông báo giống nhau.
   const goToLogin = (message?: string): void => {
     tokenService.clearToken();
+    // Phiên chết hẳn: đóng luôn kết nối chat, không để socket của phiên cũ
+    // tiếp tục nối lại. Lấy lười qua Injector vì ChatService cần HttpClient.
+    injector.get(ChatService).stop();
     if (redirecting) {
       return;
     }
@@ -124,7 +128,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
  * Đổi access token mới. Nhiều request cùng phát hiện token chết thì chỉ một
  * lời gọi refresh thật sự được bắn đi, số còn lại chờ chung kết quả đó.
  */
-function refreshAccessToken(http: HttpClient): Observable<string> {
+export function refreshAccessToken(http: HttpClient): Observable<string> {
   if (refreshInFlight) {
     return refreshInFlight;
   }

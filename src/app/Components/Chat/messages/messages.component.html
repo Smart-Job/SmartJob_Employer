@@ -1,0 +1,184 @@
+<app-menu></app-menu>
+
+<main class="msg-page work" [class.has-thread]="selectedId() !== null">
+  <div class="msg-wrap">
+
+    <header class="msg-head">
+      <h1>{{ 'chat.title' | translate }}</h1>
+      <!-- Trạng thái kết nối: chỉ hiện khi KHÔNG ổn, và nói nhỏ. -->
+      <p class="conn" *ngIf="chat.connection() === 'reconnecting'" role="status">
+        <span class="conn-dot" aria-hidden="true"></span>{{ 'chat.conn.reconnecting' | translate }}
+      </p>
+      <p class="conn is-stopped" *ngIf="chat.connection() === 'stopped'" role="status">
+        <span class="conn-dot" aria-hidden="true"></span>
+        {{ 'chat.conn.stopped.' + (chat.stopReason() || 'OTHER') | translate }}
+        <button type="button" class="link-btn" (click)="chat.reconnectNow()"
+                *ngIf="chat.stopReason() !== 'ACCOUNT_UNAVAILABLE'">
+          {{ 'chat.conn.retry' | translate }}
+        </button>
+      </p>
+    </header>
+
+    <div class="panes">
+
+      <!-- ---------- Hộp thư ---------- -->
+      <section class="inbox" [attr.aria-label]="'chat.inbox' | translate">
+        <p class="state" *ngIf="!chat.inboxLoaded() && !chat.inboxError()">{{ 'common.loading' | translate }}</p>
+
+        <div class="state is-error" *ngIf="!chat.inboxLoaded() && chat.inboxError()" role="alert">
+          <span>{{ 'chat.inboxFailed' | translate }}</span>
+          <button type="button" class="btn-ghost" [disabled]="chat.inboxLoading()" (click)="chat.reloadInbox()">
+            {{ 'chat.retry' | translate }}
+          </button>
+        </div>
+
+        <p class="note is-error" *ngIf="chat.inboxLoaded() && chat.inboxError()" role="alert">
+          {{ 'chat.inboxStale' | translate }}
+          <button type="button" class="link-btn" [disabled]="chat.inboxLoading()" (click)="chat.reloadInbox()">
+            {{ 'chat.retry' | translate }}
+          </button>
+        </p>
+
+        <p class="state" *ngIf="chat.inboxLoaded() && !chat.conversations().length">
+          {{ 'chat.inboxEmpty' | translate }}
+        </p>
+
+        <ul class="conv-list" *ngIf="chat.conversations().length">
+          <li *ngFor="let conv of chat.conversations(); trackBy: trackConv">
+            <a class="conv" [id]="'conv-' + conv.id" routerLink="/messages" [queryParams]="{c: conv.id}"
+               [class.is-on]="conv.id === selectedId()"
+               [attr.aria-current]="conv.id === selectedId() ? 'true' : null">
+              <span class="avatar" aria-hidden="true">
+                {{ initials(conv.peerName) }}
+                <span class="presence" [class.is-online]="conv.peerOnline"></span>
+              </span>
+              <span class="conv-body">
+                <span class="conv-top">
+                  <b class="conv-name">{{ conv.peerName || ('chat.candidate' | translate) }}</b>
+                  <time class="conv-time num">{{ timeText(conv.lastMessage?.createdAt || conv.updatedAt) }}</time>
+                </span>
+                <span class="conv-bottom">
+                  <span class="conv-last" [class.is-unread]="conv.unreadCount > 0">{{ preview(conv) }}</span>
+                  <span class="unread" *ngIf="conv.unreadCount > 0" aria-hidden="true">
+                    {{ conv.unreadCount > 99 ? '99+' : conv.unreadCount }}
+                  </span>
+                </span>
+                <span class="sr-only">
+                  {{ (conv.peerOnline ? 'chat.online' : 'chat.offline') | translate }}<ng-container
+                  *ngIf="conv.unreadCount > 0">, {{ 'chat.unreadN' | translate: {n: conv.unreadCount} }}</ng-container>
+                </span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ---------- Hội thoại ---------- -->
+      <section class="thread" [attr.aria-label]="'chat.thread' | translate">
+
+        <p class="state pick" *ngIf="selectedId() === null">{{ 'chat.pickOne' | translate }}</p>
+
+        <ng-container *ngIf="selectedId() !== null">
+          <header class="thread-head">
+            <button type="button" class="back" (click)="back()" [attr.aria-label]="'chat.back' | translate">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 8H4m3.5-3.5L4 8l3.5 3.5"/>
+              </svg>
+            </button>
+            <span class="avatar" aria-hidden="true">
+              {{ initials(selected()?.peerName) }}
+              <span class="presence" [class.is-online]="selected()?.peerOnline"></span>
+            </span>
+            <div class="thread-who">
+              <h2 #threadTitle tabindex="-1">{{ selected()?.peerName || ('chat.candidate' | translate) }}</h2>
+              <span class="who-state">
+                {{ (selected()?.peerOnline ? 'chat.online' : 'chat.offline') | translate }}
+              </span>
+            </div>
+            <a class="link-btn" *ngIf="selected()?.sourceApplicationId as appId"
+               [routerLink]="['/applications', appId]">{{ 'chat.viewApplication' | translate }}</a>
+          </header>
+
+          <div class="scroller" #scroller (scroll)="onScroll()" tabindex="0"
+               [attr.aria-label]="'chat.history' | translate">
+
+            <p class="state" *ngIf="thread()?.loading && !thread()?.items?.length">{{ 'common.loading' | translate }}</p>
+
+            <div class="state is-error" *ngIf="thread()?.error && !thread()?.items?.length" role="alert">
+              <span>{{ 'chat.threadFailed' | translate }}</span>
+              <button type="button" class="btn-ghost" (click)="chat.retryThread(selectedId()!)">
+                {{ 'chat.retry' | translate }}
+              </button>
+            </div>
+
+            <p class="state" *ngIf="thread()?.loaded && !thread()?.items?.length && !thread()?.error">
+              {{ 'chat.threadEmpty' | translate }}
+            </p>
+
+            <div class="older" *ngIf="thread()?.loaded && thread()?.items?.length">
+              <span *ngIf="thread()?.loadingOlder">{{ 'chat.loadingOlder' | translate }}</span>
+              <button type="button" class="link-btn" *ngIf="!thread()?.loadingOlder && thread()?.hasMoreBefore"
+                      (click)="loadOlder()">
+                {{ (thread()?.olderError ? 'chat.olderFailed' : 'chat.loadOlder') | translate }}
+              </button>
+            </div>
+
+            <ol class="bubbles" *ngIf="thread()?.items?.length">
+              <li *ngFor="let item of thread()!.items; trackBy: trackItem"
+                  class="bubble-row" [class.is-mine]="isMine(item)" [attr.data-status]="item.status">
+                <div class="bubble">
+                  <!-- Chỉ text binding: nội dung là chữ người dùng, KHÔNG bao giờ innerHTML. -->
+                  <p class="bubble-text">{{ item.content }}</p>
+                </div>
+                <span class="bubble-meta num">
+                  <time>{{ timeText(item.createdAt) }}</time>
+                  <ng-container *ngIf="item.status === 'pending'"> · {{ 'chat.sending' | translate }}</ng-container>
+                  <ng-container *ngIf="item.status === 'sent' && item.key === receipts().lastReadOwn">
+                    · <b class="read">{{ 'chat.read' | translate }}</b>
+                  </ng-container>
+                  <ng-container *ngIf="item.status === 'sent' && item.key === receipts().lastOwn
+                                       && item.key !== receipts().lastReadOwn">
+                    · {{ 'chat.sent' | translate }}
+                  </ng-container>
+                </span>
+                <span class="bubble-fail" *ngIf="item.status === 'failed' || item.status === 'rejected'" role="alert">
+                  {{ (item.errorKey || 'chat.err.sendFailed') | translate }}
+                  <button type="button" class="link-btn" *ngIf="item.status === 'failed'" (click)="retry(item)">
+                    {{ 'chat.retrySend' | translate }}
+                  </button>
+                  <button type="button" class="link-btn" (click)="discard(item)">{{ 'chat.discard' | translate }}</button>
+                </span>
+              </li>
+            </ol>
+
+            <p class="note is-error" *ngIf="thread()?.error && thread()?.items?.length" role="alert">
+              {{ 'chat.syncFailed' | translate }}
+              <button type="button" class="link-btn" (click)="chat.retryThread(selectedId()!)">
+                {{ 'chat.retry' | translate }}
+              </button>
+            </p>
+          </div>
+
+          <!-- Tin mới đọc to cho trình đọc màn hình. -->
+          <p class="sr-only" aria-live="polite" aria-atomic="true">{{ liveText }}</p>
+
+          <form class="composer" (ngSubmit)="send()">
+            <label class="sr-only" for="chat-draft">{{ 'chat.composeLabel' | translate }}</label>
+            <textarea id="chat-draft" #composer name="draft" rows="2" [(ngModel)]="draft"
+                      [maxlength]="maxLength" (keydown)="onKeydown($event)"
+                      aria-describedby="chat-count chat-hint"
+                      [placeholder]="'chat.placeholder' | translate"></textarea>
+            <div class="composer-foot">
+              <span id="chat-hint" class="hint">{{ 'chat.enterHint' | translate }}</span>
+              <span id="chat-count" class="count num" [class.is-near]="draft.length > maxLength - 200">
+                {{ draft.length }}/{{ maxLength }}
+              </span>
+              <button type="submit" class="send" [disabled]="!canSend">{{ 'chat.send' | translate }}</button>
+            </div>
+          </form>
+        </ng-container>
+      </section>
+    </div>
+  </div>
+</main>

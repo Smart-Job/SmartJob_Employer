@@ -33,7 +33,8 @@
     "interviewList": "Interviews",
     "billing": "Plan & billing",
     "subscription": "Plan",
-    "payments": "Payment orders"
+    "payments": "Payment orders",
+    "messages": "Messages"
   },
   "notif": {
     "title": "Notifications",
@@ -589,10 +590,10 @@
     }
   },
   "appList": {
-    "roundNo": "Round {{no}}",
-    "roundCurrent": "current",
-    "allRounds": "All rounds",
-    "filterByRound": "Filter by recruitment round",
+    "roundNo": "Hiring round {{no}}",
+    "roundLatest": "latest",
+    "allRounds": "All hiring rounds",
+    "filterByRound": "Filter by hiring round",
     "pageTitle": "Applications",
     "pageSub": "Candidates who applied to your job posts.",
     "searchPlaceholder": "Search by name, email or phone",
@@ -627,7 +628,9 @@
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn"
     },
-    "filterByAppliedAt": "Filter by applied date"
+    "filterByAppliedAt": "Filter by applied date",
+    "roundInvalid": "The hiring round in the link no longer belongs to this post, so the round filter was removed. Showing all rounds.",
+    "roundsFailed": "Could not load the hiring rounds. Showing all rounds."
   },
   "appDetail": {
     "back": "Back to applications",
@@ -792,7 +795,12 @@
       "ONLINE": "Online",
       "ONSITE": "On site"
     },
-    "filterByDate": "Filter by interview date"
+    "filterByDate": "Filter by interview date",
+    "filterByRound": "Filter by hiring round",
+    "allRounds": "All hiring rounds",
+    "recruitmentRound": "Hiring round {{no}}",
+    "recruitmentRoundHint": "The application's hiring round, not the interview round",
+    "roundInvalid": "The hiring round in the link no longer belongs to this post, so the round filter was removed."
   },
   "ivForm": {
     "createTitle": "Schedule an interview",
@@ -1151,5 +1159,63 @@
   "combobox": {
     "empty": "No matching options",
     "clear": "Clear selection"
+  },
+  "chat": {
+    "title": "Messages",
+    "inbox": "Conversations",
+    "thread": "Conversation",
+    "history": "Message history",
+    "candidate": "Candidate",
+    "online": "Online",
+    "offline": "Offline",
+    "unreadN": "{{n}} unread messages",
+    "noMessageYet": "No messages yet",
+    "youPrefix": "You: {{content}}",
+    "pickOne": "Pick a conversation to read it. To message a new candidate, open their application and click \"Message candidate\".",
+    "inboxEmpty": "No conversations yet. Open an application and click \"Message candidate\" to start.",
+    "inboxFailed": "Could not load conversations.",
+    "inboxStale": "Could not refresh the list; showing older data.",
+    "threadFailed": "Could not load messages.",
+    "threadEmpty": "No messages yet. Say hello to the candidate.",
+    "syncFailed": "New messages are not synced yet.",
+    "retry": "Retry",
+    "back": "Back to conversations",
+    "viewApplication": "View application",
+    "loadOlder": "Load older messages",
+    "loadingOlder": "Loading older messages...",
+    "olderFailed": "Could not load older messages, retry",
+    "sending": "Sending...",
+    "sent": "Sent",
+    "read": "Seen",
+    "retrySend": "Resend",
+    "discard": "Discard",
+    "composeLabel": "Message",
+    "placeholder": "Type a message...",
+    "enterHint": "Enter to send, Shift+Enter for a new line",
+    "send": "Send",
+    "liveNew": "New message from {{name}}: {{content}}",
+    "messageCandidate": "Message candidate",
+    "opening": "Opening...",
+    "conn": {
+      "reconnecting": "Connection lost, reconnecting...",
+      "retry": "Reconnect",
+      "stopped": {
+        "ACCOUNT_UNAVAILABLE": "This account can no longer use chat.",
+        "TOO_MANY_CONNECTIONS": "Too many chat tabs are open. Close some and reconnect.",
+        "INVALID_AUTH_OR_FRAME": "The chat connection could not be authenticated.",
+        "AUTH_REQUIRED": "The chat connection could not be authenticated.",
+        "SESSION_EXPIRED": "Your session has expired, please sign in again.",
+        "OTHER": "Chat is disconnected."
+      }
+    },
+    "err": {
+      "sendFailed": "Not sent.",
+      "conflict": "This message clashes with another message's ID and was not sent.",
+      "forbidden": "You cannot send messages in this conversation.",
+      "invalid": "The message is invalid or the conversation no longer exists.",
+      "openNotFound": "Application not found, so the conversation could not be opened.",
+      "openForbidden": "Your account is not allowed to send messages right now.",
+      "openFailed": "Could not open the conversation. Please try again."
+    }
   }
 }

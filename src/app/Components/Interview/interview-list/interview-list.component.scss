@@ -112,6 +112,23 @@
   max-width: 320px;
 }
 
+.round-filter {
+  flex: 0 1 200px;
+  min-width: 150px;
+}
+
+// Đợt tuyển cạnh tên tin: một nhãn nhỏ, khác hẳn "Vòng N" của buổi phỏng vấn.
+.recruit-round {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: $tint-strong;
+  color: $brand-deep;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
 /* ---------- Bảng ---------- */
 
 .iv-table {

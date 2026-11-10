@@ -97,15 +97,28 @@ export class ApplicationService {
    * Có `postId` thì đếm trong phạm vi một tin, không có thì đếm cả tài khoản.
    * `recruitmentRound` phải là CÙNG số đang lọc danh sách, không thì số đếm và
    * danh sách nói hai chuyện khác nhau. Bỏ trống là gộp mọi đợt.
+   * `extra` là từ khoá và khoảng ngày nộp — cũng phải trùng với thân search.
+   * KHÔNG có `statuses`: overview tự trả số của mọi trạng thái.
    * Đây là tham số truy vấn chứ không phải thân yêu cầu — lệnh này là GET.
    */
-  getOverview(postId?: number | null, recruitmentRound?: number | null): Observable<ResponseBackend> {
+  getOverview(postId?: number | null, recruitmentRound?: number | null,
+              extra: {keyword?: string | null; appliedFrom?: string | null; appliedTo?: string | null} = {}
+  ): Observable<ResponseBackend> {
     const query: string[] = [];
     if (postId) {
       query.push('postId=' + postId);
     }
     if (recruitmentRound) {
       query.push('recruitmentRound=' + recruitmentRound);
+    }
+    if (extra.keyword) {
+      query.push('keyword=' + encodeURIComponent(extra.keyword));
+    }
+    if (extra.appliedFrom) {
+      query.push('appliedFrom=' + encodeURIComponent(extra.appliedFrom));
+    }
+    if (extra.appliedTo) {
+      query.push('appliedTo=' + encodeURIComponent(extra.appliedTo));
     }
     this.apiUrl = API_URL + 'employer/applications/overview' + (query.length ? '?' + query.join('&') : '');
     this.idToken = this.tokenService.getToken();

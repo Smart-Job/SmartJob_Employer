@@ -127,6 +127,11 @@ export interface Interview {
   id: number;
   applicationId?: number;
 
+  /**
+   * Đợt TUYỂN của hồ sơ (số đợt trong tin) — khác `roundNo` là vòng PHỎNG VẤN
+   * thứ mấy của hồ sơ đó. Hiện là "Đợt N"; đừng suy từ ngày phỏng vấn.
+   */
+  recruitmentRound?: number;
   roundNo?: number;
   roundTitle?: string;
   type?: InterviewType;
@@ -232,6 +237,8 @@ export interface InterviewFilter {
    */
   upcoming?: boolean | null;
   postId?: number | null;
+  /** Một đợt tuyển của tin; chỉ có nghĩa khi có postId. Bỏ là mọi đợt. */
+  recruitmentRound?: number | null;
   applicationId?: number | null;
   from?: string | null;
   to?: string | null;

@@ -7,7 +7,12 @@
     <!-- Đơn chưa mở lần nào: một chấm nhỏ, giống hàng trong dạng danh sách. -->
     <span class="bd-dot" *ngIf="row.viewed === false" [attr.title]="'appList.unread' | translate"></span>
     <span class="sr-only" *ngIf="row.viewed === false">{{ 'appList.unread' | translate }}</span>
-    <span class="bd-sub" *ngIf="showPost && row.postTitle">{{ row.postTitle }}</span>
+    <!-- Tên tin (khi xem mọi tin) kèm đợt tuyển của đơn, lấy từ response. -->
+    <span class="bd-sub" *ngIf="(showPost && row.postTitle) || row.recruitmentRound">
+      <ng-container *ngIf="showPost && row.postTitle">{{ row.postTitle }}</ng-container>
+      <ng-container *ngIf="showPost && row.postTitle && row.recruitmentRound"> · </ng-container>
+      <ng-container *ngIf="row.recruitmentRound">{{ 'appList.roundNo' | translate: {no: row.recruitmentRound} }}</ng-container>
+    </span>
     <app-ai-assessment [assessment]="row.aiAssessment" [compact]="true"></app-ai-assessment>
     <span class="bd-sub bd-time" *ngIf="timeText(row.appliedAt)">{{ timeText(row.appliedAt) }}</span>
   </li>

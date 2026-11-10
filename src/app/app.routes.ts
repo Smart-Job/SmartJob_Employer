@@ -113,6 +113,13 @@ export const routes: Routes = [
       .then(m => m.PaymentListComponent),
     canActivate: [authGuard]
   },
+  // Tin nhắn với ứng viên. ?c=<conversationId> mở sẵn một hội thoại.
+  {
+    path: 'messages',
+    loadComponent: () => import('./Components/Chat/messages/messages.component')
+      .then(m => m.MessagesComponent),
+    canActivate: [authGuard]
+  },
   {
     path: 'profile',
     loadComponent: () => import('./Components/Profile/profile/profile.component')

@@ -45,6 +45,7 @@ import {QuotaExceeded} from '../../../Models/payment';
 import {ResponseBackend} from '../../../Models/response';
 import {quotaFrom} from '../../../Services/apiError';
 import {ApplicationService} from '../../../Services/applicationService';
+import {ChatService} from '../../../Services/chatService';
 import {NotificationHub} from '../../../Services/notificationHub';
 import {InterviewService} from '../../../Services/interviewService';
 import {LookupService} from '../../../Services/lookupService';
@@ -253,7 +254,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
               private sanitizer: DomSanitizer,
               private translate: TranslateService,
               private toast: ToastService,
-              private hub: NotificationHub) {
+              private hub: NotificationHub,
+              private chat: ChatService) {
     // Ứng viên chấp nhận hay từ chối đề nghị ở phía họ, không qua màn này: nếu
     // không nghe dòng realtime thì nhà tuyển dụng ngồi trước một trang nói
     // "đang chờ trả lời" trong lúc câu trả lời đã có từ lâu. Thông báo nào trỏ
@@ -1271,8 +1273,46 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   /* ---------- Điều hướng ---------- */
 
+  /**
+   * Về danh sách. Mở từ danh sách thì danh sách gửi kèm đường dẫn của nó
+   * (history.state.listUrl) — quay lại đúng tin/đợt/bộ lọc đang xem. Chỉ nhận
+   * đường dẫn của chính màn danh sách, không đi theo thứ gì khác trong state.
+   */
   goToList(): void {
+    const back = typeof history !== 'undefined' ? history.state?.listUrl : null;
+    if (typeof back === 'string' && /^\/applications(\?|$)/.test(back)) {
+      this.router.navigateByUrl(back);
+      return;
+    }
     this.router.navigate(['/applications']);
+  }
+
+  /* ---------- Nhắn tin ứng viên ---------- */
+
+  /** Đang mở hội thoại: chặn bấm lần hai. */
+  chatOpening: boolean = false;
+
+  /**
+   * POST chat/conversations với MÃ ĐƠN này, rồi sang màn tin nhắn với hội thoại
+   * vừa lấy. Gọi lại nhiều lần vẫn ra đúng một hội thoại cho cặp tài khoản.
+   * 404: đơn không thuộc tin của mình; 403: tài khoản/công ty không được phép.
+   */
+  openChat(): void {
+    if (this.applicationId === null || this.chatOpening) {
+      return;
+    }
+    this.chatOpening = true;
+    this.chat.openForApplication(this.applicationId).then(conv => {
+      this.chatOpening = false;
+      this.router.navigate(['/messages'], {queryParams: {c: conv.id}});
+    }, (error: unknown) => {
+      this.chatOpening = false;
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      const key = status === 404 ? 'chat.err.openNotFound'
+        : status === 403 ? 'chat.err.openForbidden'
+          : 'chat.err.openFailed';
+      this.toast.error(this.translate.instant(key));
+    });
   }
 
   goToPost(): void {

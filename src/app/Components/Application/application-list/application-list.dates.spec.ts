@@ -98,7 +98,7 @@ describe('ApplicationListComponent — khoảng ngày nộp', () => {
   });
 
   it('lọc ngày cùng tin + đợt: cả ba trường cùng đi lên', () => {
-    setup({postId: '42', round: '1', from: '2026-11-01'});
+    setup({postId: '42', recruitmentRound: '1', from: '2026-11-01'});
     http.expectOne(request => request.url.endsWith('/employer/posts/42/recruitment-rounds')).flush({
       ...OK, data: [
         {number: 2, current: true, positions: 1, legacy: false},

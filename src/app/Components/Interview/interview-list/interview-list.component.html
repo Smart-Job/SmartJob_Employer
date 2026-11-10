@@ -44,6 +44,14 @@
                         [options]="postOptions" (changed)="onPostChange()"></app-combobox>
         </div>
 
+        <!-- Đợt tuyển: chỉ khi đã chọn một tin, vì "Đợt 2" của các tin khác
+             nhau không phải cùng một đợt. -->
+        <div class="post-filter round-filter" *ngIf="showRounds">
+          <label for="ivRound" class="sr-only">{{ 'ivList.filterByRound' | translate }}</label>
+          <app-combobox inputId="ivRound" name="ivRound" [(ngModel)]="round"
+                        [options]="roundOptions" (changed)="onRoundChange()"></app-combobox>
+        </div>
+
         <!-- Lọc theo ngày diễn ra buổi phỏng vấn (giờ bắt đầu). -->
         <app-date-range-filter [from]="from" [to]="to"
                                [label]="'ivList.filterByDate' | translate"
@@ -115,7 +123,15 @@
                     {{ 'ivList.needsAction' | translate }}
                   </span>
                 </b>
-                <span class="who-sub" *ngIf="row.post?.title">{{ row.post!.title }}</span>
+                <span class="who-sub" *ngIf="row.post?.title || row.recruitmentRound">
+                  <ng-container *ngIf="row.post?.title">{{ row.post!.title }}</ng-container>
+                  <!-- Đợt TUYỂN của hồ sơ, từ recruitmentRound. "Vòng N" ở cột
+                       bên cạnh là vòng phỏng vấn (roundNo) — việc khác. -->
+                  <span class="recruit-round" *ngIf="row.recruitmentRound"
+                        [attr.title]="'ivList.recruitmentRoundHint' | translate">
+                    {{ 'ivList.recruitmentRound' | translate: {no: row.recruitmentRound} }}
+                  </span>
+                </span>
               </div>
             </div>
           </td>

@@ -12,4 +12,6 @@ export interface Menu {
    */
   icon: string;
   children?: Menu[];
+  /** Mục mang huy hiệu số chưa đọc. 'chat' = tổng tin nhắn chưa đọc. */
+  badge?: 'chat';
 }

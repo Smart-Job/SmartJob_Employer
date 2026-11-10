@@ -60,6 +60,11 @@ export class InterviewService {
     }
     if (filter.postId) {
       body['postId'] = filter.postId;
+      // "Đợt 2" của tin khác nhau không phải cùng một đợt: không có tin thì
+      // không gửi đợt. Bỏ trường là mọi đợt.
+      if (filter.recruitmentRound) {
+        body['recruitmentRound'] = filter.recruitmentRound;
+      }
     }
     if (filter.applicationId) {
       body['applicationId'] = filter.applicationId;

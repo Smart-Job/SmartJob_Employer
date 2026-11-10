@@ -198,6 +198,30 @@
   min-width: 0;
 }
 
+// Số tin nhắn chưa đọc. Màu thương hiệu, không phải đỏ: chưa đọc không phải lỗi.
+.nav-badge {
+  flex: none;
+  min-width: 19px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 19px;
+  color: #fff;
+  text-align: center;
+  background-color: $brand-dark;
+  border-radius: 999px;
+}
+
+.site-header.is-collapsed .nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  min-width: 16px;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 16px;
+}
+
 // Cột dọc thì menu con mở sẵn nên mũi tên không còn nghĩa gì.
 .nav-caret {
   display: none;

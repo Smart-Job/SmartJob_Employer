@@ -41,6 +41,11 @@
               <path [attr.d]="item.icon"/>
             </svg>
             <span class="nav-label">{{ item.labelKey | translate }}</span>
+            <!-- Huy hiệu tin nhắn: số TIN chưa đọc (unreadMessages) của cả hộp thư. -->
+            <span class="nav-badge" *ngIf="item.badge === 'chat' && chat.unreadMessages() > 0">
+              <span aria-hidden="true">{{ chat.unreadMessages() > 99 ? '99+' : chat.unreadMessages() }}</span>
+              <span class="sr-only">{{ 'chat.unreadN' | translate: {n: chat.unreadMessages()} }}</span>
+            </span>
             <svg *ngIf="item.children?.length" class="nav-caret"
                  viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

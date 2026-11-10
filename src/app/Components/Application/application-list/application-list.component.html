@@ -93,15 +93,14 @@
       </button>
     </section>
 
-    <!-- Bảng cột. Số trên đầu cột lấy từ overview, nhưng overview không biết
-         từ khoá đang tìm hay khoảng ngày nộp — đang lọc theo hai thứ đó thì
-         đếm thẻ trên màn cho khớp với thứ thấy. -->
+    <!-- Bảng cột. Số trên đầu cột lấy từ overview, vốn nhận cùng tin, đợt, từ
+         khoá và khoảng ngày với danh sách nên khớp với thứ thấy. -->
     <section class="card" *ngIf="view === 'board' && !loading && !failed && items.length">
       <p class="hint board-note" *ngIf="boardTruncated" role="status">
         {{ 'appBoard.truncated' | translate: {shown: items.length, total: totalItems} }}
       </p>
       <app-application-board [items]="items" [picked]="picked"
-                             [overview]="searched || hasDateRange ? null : overview"
+                             [overview]="overview"
                              [showPost]="postId === null"></app-application-board>
     </section>
 
@@ -143,7 +142,9 @@
           <td>
             <span *ngIf="postTitleOf(row); else noPost">{{ postTitleOf(row) }}</span>
             <ng-template #noPost><span class="muted">—</span></ng-template>
-            <span class="round" *ngIf="rowRound(row)">{{ 'appList.roundNo' | translate: {no: rowRound(row)} }}</span>
+            <!-- Đợt tuyển của đơn, lấy thẳng từ response. Khác "Vòng N" ở cột
+                 trạng thái — đó là vòng phỏng vấn. -->
+            <span class="round recruit-round" *ngIf="rowRound(row)">{{ 'appList.roundNo' | translate: {no: rowRound(row)} }}</span>
           </td>
 
           <td>
