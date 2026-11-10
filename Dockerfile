@@ -8,7 +8,10 @@
 #
 # Đổi nền build KHÔNG làm image cuối nặng thêm một byte: giai đoạn 2 chỉ chép
 # sang thư mục tĩnh đã dựng xong.
-FROM node:20-bookworm-slim AS build
+# Node 22 chứ không phải 20: trên máy chủ (kernel 7.0) `npm install` của
+# npm 10.8.2 trong node:20 thoát mã 1 ngay khi khởi động, không một dòng lỗi.
+# node:22 cài bình thường.
+FROM node:22-bookworm-slim AS build
 
 # Trần vùng nhớ của Node, dùng cho cả bước cài lẫn bước dựng.
 #
