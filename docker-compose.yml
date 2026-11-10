@@ -14,6 +14,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Bước build dùng thẳng mạng và DNS của máy chủ. Mạng bridge mặc định
+      # của Docker trên máy chủ chỉ phân giải ra IPv6 nên `npm install` không
+      # tới được registry và chết sau ~2 giây.
+      network: host
       args:
         # Trần vùng nhớ của Node LÚC DỰNG. Không dính dáng gì tới mem_limit bên
         # dưới: mem_limit bó container đang chạy, cái này bó bước build.
