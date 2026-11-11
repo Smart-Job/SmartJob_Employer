@@ -1,4 +1,5 @@
-import {Routes} from '@angular/router';
+import {inject} from '@angular/core';
+import {ActivatedRouteSnapshot, Router, Routes} from '@angular/router';
 
 import {authGuard} from './Services/authGuard';
 
@@ -13,6 +14,16 @@ import {authGuard} from './Services/authGuard';
  * Dùng được cách này vì toàn bộ component trong dự án là standalone — không
  * phải khai NgModule trung gian nào.
  */
+/** /index.html?code=... (hoặc vnp_TxnRef) → /payment/result, còn lại → /dashboard. */
+export function fromIndexHtml(route: ActivatedRouteSnapshot) {
+  const router = inject(Router);
+  const query = route.queryParams;
+  if (query['code'] || query['vnp_TxnRef']) {
+    return router.createUrlTree(['/payment/result'], {queryParams: query});
+  }
+  return router.createUrlTree(['/dashboard'], {queryParams: query});
+}
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -129,4 +140,13 @@ export const routes: Routes = [
 
   // Chưa đăng nhập thì authGuard đưa về màn đăng nhập.
   {path: '', redirectTo: '/dashboard', pathMatch: 'full'},
+
+  // Trình duyệt có thể về /index.html (cấu hình địa chỉ trả về của cổng thanh
+  // toán, máy chủ tĩnh, bookmark cũ...). Không có route này thì Angular báo
+  // NG04002 và để trang TRẮNG. Có mã đơn đi kèm thì đó là cú quay về từ VNPay:
+  // giữ nguyên query, đưa sang màn kết quả thanh toán.
+  {path: 'index.html', children: [], canActivate: [fromIndexHtml]},
+
+  // Mọi địa chỉ lạ khác: về tổng quan thay vì một trang trắng.
+  {path: '**', redirectTo: '/dashboard'},
 ];
