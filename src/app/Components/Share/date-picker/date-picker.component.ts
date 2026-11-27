@@ -236,7 +236,8 @@ export class DatePickerComponent implements OnInit, OnChanges, OnDestroy, Contro
   }
 
   /** Đổi giờ hoặc phút ở chế độ `datetime`. Chưa chọn ngày thì lấy hôm nay. */
-  setTime(part: 'hour' | 'minute', raw: string): void {
+  setTime(part: 'hour' | 'minute', value: unknown): void {
+    const raw = value as string;
     const day = this.pickedDay || this.fallbackDay();
     const hour = part === 'hour' ? raw : (this.hour || DEFAULT_TIME.slice(0, 2));
     const minute = part === 'minute' ? raw : (this.minute || DEFAULT_TIME.slice(3, 5));

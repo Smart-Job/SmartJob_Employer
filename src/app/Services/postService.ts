@@ -3,27 +3,20 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {createdRange} from '../Components/Share/date-range-filter/date-range';
 import {CreatePostRequest, UpdatePostRequest} from '../DTO/Request/createPostRequest';
 import {SearchPostRequest} from '../DTO/Request/searchPostRequest';
 import {PostStatus} from '../Models/post';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class PostService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   createPost(request: CreatePostRequest): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, request, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/posts', request, {headers: authHeaders()});
   }
 
   /**
@@ -33,9 +26,6 @@ export class PostService {
    * enum nên chuỗi rỗng sẽ trả 'Invalid request body' thay vì hiểu là lấy hết.
    */
   searchPosts(request: SearchPostRequest): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/search';
-    this.idToken = this.tokenService.getToken();
-
     // companyId/employerId trong Swagger KHÔNG gửi: backend ghi đè companyId
     // bằng công ty của người đang đăng nhập, và mỗi công ty chỉ có một tài
     // khoản nhà tuyển dụng (owner) nên lọc theo employerId không thu hẹp gì.
@@ -55,14 +45,12 @@ export class PostService {
     // bằng createdRange chứ không phải endOfDay như appliedTo. Đầu trống thì bỏ.
     Object.assign(body, createdRange({from: request.createdFrom ?? '', to: request.createdTo ?? ''}));
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/posts/search', body, {headers: authHeaders()});
   }
 
   /** Một bài đăng kèm đầy đủ chi tiết — dùng cho màn xem/sửa. */
   getPost(postId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/posts/' + postId, {headers: authHeaders()});
   }
 
   /**
@@ -71,9 +59,7 @@ export class PostService {
    * nguyên. Vì vậy màn sửa luôn phải tải bài về trước rồi mới cho sửa.
    */
   updatePost(postId: number, request: UpdatePostRequest): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, request, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'employer/posts/' + postId, request, {headers: authHeaders()});
   }
 
   /**
@@ -89,9 +75,7 @@ export class PostService {
    * SUBSCRIPTION_QUOTA_EXCEEDED và tin KHÔNG đổi trạng thái.
    */
   updateStatus(postId: number, status: PostStatus): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId + '/status';
-    this.idToken = this.tokenService.getToken();
-    return this.http.patch<ResponseBackend>(this.apiUrl, {status: status}, {headers: buildHeaders(this.idToken)});
+    return this.http.patch<ResponseBackend>(API_URL + 'employer/posts/' + postId + '/status', {status: status}, {headers: authHeaders()});
   }
 
   /**
@@ -103,9 +87,7 @@ export class PostService {
    * chỉ muốn ngừng tuyển thì nên dùng updateStatus(id, 'CLOSED').
    */
   deletePost(postId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.delete<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.delete<ResponseBackend>(API_URL + 'employer/posts/' + postId, {headers: authHeaders()});
   }
 
   /**
@@ -117,9 +99,7 @@ export class PostService {
    * chối (FEATURED_EXCEEDS_PUBLICATION), không phải cắt ngắn.
    */
   featurePost(postId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId + '/feature';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/posts/' + postId + '/feature', {}, {headers: authHeaders()});
   }
 
   /**
@@ -133,14 +113,10 @@ export class PostService {
    * tin chưa từng đăng trả mảng rỗng.
    */
   getRecruitmentRounds(postId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId + '/recruitment-rounds';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/posts/' + postId + '/recruitment-rounds', {headers: authHeaders()});
   }
 
   getStats(postId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/posts/' + postId + '/stats';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/posts/' + postId + '/stats', {headers: authHeaders()});
   }
 }

@@ -22,6 +22,7 @@ import {forgetWork, rememberedWork} from '../../../Services/pendingWork';
 import {SubscriptionService} from '../../../Services/subscriptionService';
 import {ToastService} from '../../../Services/toastService';
 import {dateText, dateTimeText} from '../../../Services/dateText';
+import {moneyText} from '../../../Services/textFormat';
 
 /**
  * Gói dịch vụ — /subscription.
@@ -427,23 +428,14 @@ export class SubscriptionComponent implements OnInit {
 
   /** Tiền VND. Backend trả số nguyên đồng, không có phần lẻ. */
   money(amount?: number | null): string {
-    if (amount == null) {
-      return '';
-    }
-    return amount.toLocaleString(this.locale()) + 'đ';
+    return moneyText(amount, this.translate.currentLang);
   }
 
   dateText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateText(value);
   }
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
   }
 
@@ -454,9 +446,5 @@ export class SubscriptionComponent implements OnInit {
 
   goPayments(): void {
     this.router.navigate(['/payments']);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

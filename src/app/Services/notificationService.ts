@@ -8,25 +8,18 @@
 
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {NotificationFilter, NotificationTargetType} from '../Models/notification';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class NotificationService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   /** Mới nhất trước. */
   search(page: number, size: number, unreadOnly: boolean = false,
          targetType: NotificationTargetType | null = null): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'notifications/search';
-    this.idToken = this.tokenService.getToken();
     const filter: NotificationFilter = {
       page: page,
       size: size
@@ -39,31 +32,23 @@ export class NotificationService {
     if (targetType) {
       filter.targetType = targetType;
     }
-    return this.http.post<ResponseBackend>(this.apiUrl, filter, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'notifications/search', filter, {headers: authHeaders()});
   }
 
   getUnreadCount(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'notifications/unread-count';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'notifications/unread-count', {headers: authHeaders()});
   }
 
   markRead(id: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'notifications/' + id + '/read';
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'notifications/' + id + '/read', {}, {headers: authHeaders()});
   }
 
   markAllRead(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'notifications/read-all';
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'notifications/read-all', {}, {headers: authHeaders()});
   }
 
   remove(id: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'notifications/' + id;
-    this.idToken = this.tokenService.getToken();
-    return this.http.delete<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.delete<ResponseBackend>(API_URL + 'notifications/' + id, {headers: authHeaders()});
   }
 
   /**

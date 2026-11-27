@@ -54,7 +54,7 @@ export class TokenService {
   }
 
   /** Giải mã phần payload của JWT. Không kiểm tra chữ ký — việc đó của backend. */
-  private decodePayload(idToken: string): any | null {
+  private decodePayload(idToken: string): {exp?: unknown} | null {
     const parts = idToken.split('.');
     if (parts.length !== 3) {
       return null;

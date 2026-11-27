@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
-import {DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES} from '../app.config';
+import {DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES} from '../app.constants';
 
 export const LANGUAGE_STORAGE_KEY = 'language';
 

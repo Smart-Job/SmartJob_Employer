@@ -30,7 +30,7 @@ import {
   PageEnvelope,
   STATUS_TABS
 } from '../../../Models/application';
-import {PageResult, PostSummary, RecruitmentRound} from '../../../Models/post';
+import {postsOf, PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {ApplicationService} from '../../../Services/applicationService';
 import {PostService} from '../../../Services/postService';
@@ -40,9 +40,11 @@ import {AiAssessmentComponent} from '../ai-assessment/ai-assessment.component';
 import {ApplicationBoardComponent} from '../application-board/application-board.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
-import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {ComboOptionsCache, postFilterOptions} from '../../Share/combobox/combo-options';
 import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
 import {dateTimeText} from '../../../Services/dateText';
+import {initialsOf} from '../../../Services/textFormat';
+import {canGoToPage} from '../../../Services/paging';
 
 const PAGE_SIZE = 20;
 
@@ -102,10 +104,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
   get postOptions(): ComboOption[] {
     const all = this.translate.instant('appList.allPosts');
-    return this.combos.get('post', [this.posts, all], () => [
-      {value: null, label: all},
-      ...this.posts.map(post => ({value: post.id, label: post.title ?? ''}))
-    ]);
+    return this.combos.get('post', [this.posts, all], () => postFilterOptions(this.posts, all));
   }
 
   /** Các đợt trước, "Tất cả đợt" ở cuối — giữ đúng thứ tự của ô chọn cũ. */
@@ -350,7 +349,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     this.postService.getRecruitmentRounds(postId).subscribe({
       next: (response: ResponseBackend) => {
         const ok = !!response.success && Array.isArray(response.data);
-        pick(ok ? response.data : [], ok);
+        pick(ok ? response.data as RecruitmentRound[] : [], ok);
       },
       error: () => pick([], false)
     });
@@ -408,8 +407,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
       next: (response: ResponseBackend) => {
         // Vỏ phân trang của tin đăng là Page thô của Spring (content/...), khác
         // hẳn vỏ items/totalItems của hồ sơ ứng tuyển.
-        const page = (response.data ?? {}) as Partial<PageResult<PostSummary>>;
-        this.posts = Array.isArray(page.content) ? page.content : [];
+        this.posts = postsOf(response.data);
       },
       error: () => {
         this.posts = [];
@@ -417,7 +415,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
     });
   }
 
-  private readPage(data: any): void {
+  private readPage(data: unknown): void {
     const page = (data ?? {}) as Partial<PageEnvelope<Application>>;
     this.items = Array.isArray(page.items) ? page.items : [];
     this.totalPages = page.totalPages ?? 0;
@@ -622,7 +620,7 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
   }
 
   goToPage(next: number): void {
-    if (next < 0 || (this.totalPages && next >= this.totalPages) || next === this.page) {
+    if (!canGoToPage(next, this.page, this.totalPages)) {
       return;
     }
     this.page = next;
@@ -664,24 +662,11 @@ export class ApplicationListComponent implements OnInit, OnDestroy {
 
   /** Hai chữ cái đầu của tên ứng viên, dùng làm ảnh đại diện thay thế. */
   initials(row: Application): string {
-    const parts = (row.fullName ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-      return '?';
-    }
-    const first = parts[0].charAt(0);
-    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(row.fullName);
   }
 
   /** Ngày giờ nộp, theo ngôn ngữ đang dùng. */
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

@@ -19,6 +19,7 @@ import {MenuComponent} from '../../Share/menu/menu.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
 import {DayRange, dayRangeFrom} from '../../Share/date-range-filter/date-range';
 import {dateText} from '../../../Services/dateText';
+import {canGoToPage} from '../../../Services/paging';
 
 const PAGE_SIZE = 10;
 /** Còn từng này ngày nhận hồ sơ trở xuống thì hàng được tô màu nhắc. */
@@ -155,7 +156,7 @@ export class PostListComponent implements OnInit {
   }
 
   goToPage(next: number): void {
-    if (next < 0 || (this.totalPages && next >= this.totalPages) || next === this.page) {
+    if (!canGoToPage(next, this.page, this.totalPages)) {
       return;
     }
     this.page = next;
@@ -351,9 +352,6 @@ export class PostListComponent implements OnInit {
 
   /** Ngày ISO từ backend về dạng đọc được, theo ngôn ngữ đang dùng. */
   dateText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateText(value);
   }
 
@@ -392,7 +390,7 @@ export class PostListComponent implements OnInit {
    * Backend trả nguyên vỏ Page của Spring. Đọc thủ công từng trường thay vì ép
    * kiểu cả cục, để API đổi vỏ thì màn hình hỏng nhẹ chứ không văng.
    */
-  private readPage(data: any): void {
+  private readPage(data: unknown): void {
     const page = (data ?? {}) as Partial<PageResult<PostSummary>>;
     this.posts = this.featuredFirst(Array.isArray(page.content) ? page.content : []);
     this.totalPages = page.totalPages ?? 0;

@@ -499,9 +499,6 @@ export class PostDetailComponent implements OnInit {
 
   /** Chỉ ngày, dùng cho hạn nộp và ngày bắt đầu hiển thị. */
   dateText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateText(value);
   }
 

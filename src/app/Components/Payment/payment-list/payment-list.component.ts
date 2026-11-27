@@ -14,6 +14,7 @@ import {errorMessage} from '../../../Services/apiError';
 import {PaymentService} from '../../../Services/paymentService';
 import {ToastService} from '../../../Services/toastService';
 import {dateTimeText} from '../../../Services/dateText';
+import {moneyText} from '../../../Services/textFormat';
 
 const PAGE_SIZE = 20;
 
@@ -207,20 +208,10 @@ export class PaymentListComponent implements OnInit {
   /* ---------- Hiển thị ---------- */
 
   money(amount?: number | null): string {
-    if (amount == null) {
-      return '';
-    }
-    return amount.toLocaleString(this.locale()) + 'đ';
+    return moneyText(amount, this.translate.currentLang);
   }
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

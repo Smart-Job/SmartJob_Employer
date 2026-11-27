@@ -12,6 +12,7 @@ import {PaymentService} from '../../../Services/paymentService';
 import {PostService} from '../../../Services/postService';
 import {ToastService} from '../../../Services/toastService';
 import {dateTimeText} from '../../../Services/dateText';
+import {moneyText} from '../../../Services/textFormat';
 
 /** Mỗi 2 giây một lần, tối đa 30 giây — theo tài liệu tích hợp. */
 const POLL_EVERY = 2000;
@@ -290,20 +291,10 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
   }
 
   money(amount?: number | null): string {
-    if (amount == null) {
-      return '';
-    }
-    return amount.toLocaleString(this.locale()) + 'đ';
+    return moneyText(amount, this.translate.currentLang);
   }
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

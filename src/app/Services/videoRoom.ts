@@ -7,27 +7,8 @@
 // Bản này khác bản bên web ứng viên ở quyền trong phòng: nhà tuyển dụng là CHỦ
 // buổi phỏng vấn nên được kết thúc buổi và bật tắt ghi hình, ứng viên thì không.
 
+import {VIDEO_ROOM_URL} from '../app.constants';
 import {JoinRoom} from '../Models/interview';
-
-/**
- * Trang phòng họp dựng sẵn của VideoSDK.
- *
- * Ghim đúng số hiệu bản, giống bên web ứng viên: hai bên phải vào cùng một bản
- * thì hành vi trong phòng mới giống nhau, và bản mới của họ đổi tham số thì
- * phòng không tự hỏng dưới chân mình.
- *
- * DẤU GẠCH CHÉO CUỐI LÀ BẮT BUỘC. Thiếu nó thì máy chủ của VideoSDK trả 302 về
- * đúng địa chỉ có gạch chéo, mà `Location` của cú chuyển hướng ấy KHÔNG mang
- * theo query:
- *
- *   GET /rtc-js-prebuilt/0.3.43?token=...&meetingId=...
- *   302  Location: /rtc-js-prebuilt/0.3.43/        <- sạch trơn
- *
- * Trình duyệt đi tiếp và vào trang phòng họp với không một tham số nào — không
- * token, không mã phòng, không tên — nên SDK gãy ngay lúc dựng phòng. Lỗi trông
- * giống y như thiếu tên, nhưng thật ra cả URL đã bị tước trắng.
- */
-export const VIDEO_ROOM_URL = 'https://embed.videosdk.live/rtc-js-prebuilt/0.3.43/';
 
 /**
  * `backUrl` là địa chỉ tuyệt đối để quay về sau khi rời phòng.

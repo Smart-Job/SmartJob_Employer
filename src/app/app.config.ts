@@ -4,13 +4,9 @@ import {provideRouter, withViewTransitions} from '@angular/router';
 import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 
+import {DEFAULT_LANGUAGE} from './app.constants';
 import {routes} from './app.routes';
 import {authInterceptor} from './Services/authInterceptor';
-
-export const API_URL = 'https://api.phhjob.click/api/v1/';
-
-export const SUPPORTED_LANGUAGES = ['vi', 'en'] as const;
-export const DEFAULT_LANGUAGE = 'vi';
 
 export function httpLoaderFactory(http: HttpClient): TranslateHttpLoader {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');

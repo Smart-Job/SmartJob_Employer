@@ -55,9 +55,10 @@ import {InterviewFormComponent} from '../../Interview/interview-form/interview-f
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {dateText, dateTimeText} from '../../../Services/dateText';
+import {initialsOf, localeOf} from '../../../Services/textFormat';
 import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
-import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {ComboOptionsCache} from '../../Share/combobox/combo-options';
 
 /** Khổ A4 ở 96dpi, đúng khổ mà mẫu CV của backend dựng theo. */
 const PAGE_W = 794;
@@ -193,8 +194,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   get reasonOptions(): ComboOption[] {
     const choose = this.translate.instant('appDetail.chooseReason');
-    return this.combos.get('reason', [this.reasons, choose],
-      () => lookupOptions(this.reasons, {value: '', label: choose}));
+    return this.combos.lookup('reason', this.reasons, choose, '');
   }
 
   /* ---------- Ghi chú nội bộ ---------- */
@@ -457,7 +457,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
         if (applicationId !== this.applicationId) {
           return;
         }
-        const data = response.data;
+        const data = response.data as {resumeSource?: string; sourceFile?: ResumeSourceFile | null} | null;
         this.cvFile = response.success && data?.resumeSource === 'UPLOADED' && data.sourceFile?.filePath
           ? data.sourceFile as ResumeSourceFile
           : null;
@@ -1082,7 +1082,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
     if (value == null) {
       return '';
     }
-    return value.toLocaleString(this.locale()) + ' ₫';
+    return value.toLocaleString(localeOf(this.translate.currentLang)) + ' ₫';
   }
 
   /**
@@ -1223,8 +1223,8 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
    * Dựng hỏng thì trả rỗng để màn hình báo "không hiển thị được CV", chứ không
    * để lỗi nổ ra làm trắng cả trang — phần còn lại của hồ sơ vẫn đọc được.
    */
-  private sheetHtml(data: any): string {
-    const content = data ?? {};
+  private sheetHtml(data: unknown): string {
+    const content = (data ?? {}) as ResumeData & {html?: string; templateHtml?: string};
     const saved = (content.html ?? '').trim();
     if (saved) {
       return SHEET_DOC.test(saved) ? saved : wrapSheet(saved);
@@ -1235,7 +1235,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
       return '';
     }
     try {
-      const built = renderResume(template, content as ResumeData).trim();
+      const built = renderResume(template, content).trim();
       if (!built) {
         return '';
       }
@@ -1325,13 +1325,7 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
 
   /** Hai chữ cái đầu của tên ứng viên, dùng làm ảnh đại diện thay thế. */
   get initials(): string {
-    const parts = (this.app?.fullName ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-      return '?';
-    }
-    const first = parts[0].charAt(0);
-    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(this.app?.fullName);
   }
 
   /** Lý do từ chối: đổi mã sang chữ bằng danh mục, mã lạ thì hiện nguyên mã. */
@@ -1363,13 +1357,6 @@ export class ApplicationDetailComponent implements OnInit, OnDestroy {
   }
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

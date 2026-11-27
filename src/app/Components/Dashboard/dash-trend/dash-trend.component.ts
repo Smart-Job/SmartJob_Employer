@@ -22,7 +22,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {Observable, Subject, Subscription, catchError, map, of, switchMap} from 'rxjs';
 
 import {DashboardApplications, DashboardApplicationsFilter, DashboardGroupBy} from '../../../Models/dashboard';
-import {PageResult, PostSummary, RecruitmentRound} from '../../../Models/post';
+import {postsOf, PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {DashboardService} from '../../../Services/dashboardService';
 import {PostService} from '../../../Services/postService';
@@ -324,7 +324,7 @@ export class DashTrendComponent implements OnInit, OnDestroy {
    * Đổi tin thì xoá đợt cũ: số đợt của tin trước không có nghĩa gì ở tin này.
    * Khoảng ngày đã áp dụng vẫn giữ nguyên.
    */
-  setPost(value: number | string | null): void {
+  setPost(value: unknown): void {
     const id = Number(value);
     const postId = Number.isInteger(id) && id > 0 ? id : null;
     this.filter = {...this.filter, postId: postId, recruitmentRound: null};
@@ -337,7 +337,7 @@ export class DashTrendComponent implements OnInit, OnDestroy {
     this.load();
   }
 
-  setRound(value: number | string | null): void {
+  setRound(value: unknown): void {
     const no = Number(value);
     // Đợt chỉ có nghĩa khi đã chọn tin — BE trả 400 nếu thiếu postId.
     this.filter = {...this.filter, recruitmentRound: this.filter.postId && Number.isInteger(no) && no > 0 ? no : null};
@@ -347,8 +347,7 @@ export class DashTrendComponent implements OnInit, OnDestroy {
   private loadPosts(): void {
     this.postService.searchPosts({keyword: '', status: '', page: 0, size: POST_LIMIT}).subscribe({
       next: (response: ResponseBackend) => {
-        const page = (response?.data ?? {}) as Partial<PageResult<PostSummary>>;
-        this.posts = Array.isArray(page.content) ? page.content : [];
+        this.posts = postsOf(response?.data);
       },
       error: () => {
         // Không có danh sách tin thì vẫn xem được biểu đồ mọi tin.

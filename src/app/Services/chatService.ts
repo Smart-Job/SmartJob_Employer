@@ -22,7 +22,7 @@ import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {Inject, Injectable, InjectionToken, OnDestroy, signal} from '@angular/core';
 import {timeout} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {
   ChatConnection,
   ChatConversation,
@@ -43,10 +43,10 @@ import {TokenService} from './tokenService';
 /** Phần WebSocket mà service dùng — đủ để thay bằng bản giả trong bài kiểm. */
 export interface ChatSocket {
   readyState: number;
-  onopen: ((event: any) => void) | null;
-  onmessage: ((event: any) => void) | null;
-  onclose: ((event: any) => void) | null;
-  onerror: ((event: any) => void) | null;
+  onopen: ((event: Event) => void) | null;
+  onmessage: ((event: MessageEvent) => void) | null;
+  onclose: ((event: CloseEvent) => void) | null;
+  onerror: ((event: Event) => void) | null;
 
   send(data: string): void;
 
@@ -493,14 +493,16 @@ export class ChatService implements OnDestroy {
         }
         break;
       case 'presence.changed':
-        if (data && typeof data.userId === 'number') {
-          this.applyPresence(data.userId, !!data.online);
+        if (data && typeof (data as {userId?: unknown}).userId === 'number') {
+          const presence = data as {userId: number; online?: unknown};
+          this.applyPresence(presence.userId, !!presence.online);
         }
         break;
     }
   }
 
-  private onReady(data: any): void {
+  private onReady(payload: unknown): void {
+    const data = payload as {userId?: unknown; heartbeatSeconds?: unknown} | null | undefined;
     const ws = this.socket;
     this.authed = true;
     this.attempt = 0;
@@ -509,7 +511,7 @@ export class ChatService implements OnDestroy {
       this.myUserId = data.userId;
     }
     this.clearHeartbeat();
-    const seconds = Number(data?.heartbeatSeconds) > 0 ? Number(data.heartbeatSeconds) : 20;
+    const seconds = Number(data?.heartbeatSeconds) > 0 ? Number(data?.heartbeatSeconds) : 20;
     this.heartbeat = setInterval(() => {
       if (ws && ws === this.socket && ws.readyState === OPEN) {
         ws.send(JSON.stringify({type: 'PING'}));
@@ -667,7 +669,7 @@ export class ChatService implements OnDestroy {
         if (gen !== this.generation) {
           return;
         }
-        if (response?.success && response.data && Array.isArray(response.data.items)) {
+        if (response?.success && response.data && Array.isArray((response.data as ChatInbox).items)) {
           this.applyInbox(response.data as ChatInbox);
           this.inboxError.set(false);
           this.inboxLoaded.set(true);
@@ -726,7 +728,7 @@ export class ChatService implements OnDestroy {
     return new Promise((resolve, reject) => {
       this.api.open(applicationId).subscribe({
         next: (response: ResponseBackend) => {
-          if (response?.success && response.data && typeof response.data.id === 'number') {
+          if (response?.success && response.data && typeof (response.data as {id?: unknown}).id === 'number') {
             const conv = response.data as ChatConversation;
             this.upsertConversation(conv);
             resolve(conv);
@@ -1016,7 +1018,7 @@ export class ChatService implements OnDestroy {
           if (gen !== this.generation) {
             return;
           }
-          if (response?.success && response.data && typeof response.data.id === 'number') {
+          if (response?.success && response.data && typeof (response.data as {id?: unknown}).id === 'number') {
             this.applyMessage(response.data as ChatMessage, false);
           } else {
             this.setItem(item.conversationId, item.key, {status: 'failed', errorKey: 'chat.err.sendFailed'});

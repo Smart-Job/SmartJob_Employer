@@ -137,7 +137,7 @@ export function refreshAccessToken(http: HttpClient): Observable<string> {
 
   refreshInFlight = userService.refreshToken().pipe(
     map(response => {
-      const accessToken = response.success ? response.data?.accessToken : null;
+      const accessToken = response.success ? (response.data as {accessToken?: string} | null)?.accessToken : null;
       if (!accessToken) {
         // Backend trả 200 nhưng không kèm token thì vẫn coi là phiên chết.
         throw new Error('SESSION_EXPIRED');

@@ -27,6 +27,7 @@ import {ChatConversation, ChatItem} from '../../../Models/chat';
 import {lastSentSequence} from '../../../Services/chatMerge';
 import {CHAT_MAX_LENGTH, ChatService} from '../../../Services/chatService';
 import {dateTimeText} from '../../../Services/dateText';
+import {initialsOf} from '../../../Services/textFormat';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 const ZONE = 'Asia/Ho_Chi_Minh';
@@ -290,13 +291,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   }
 
   initials(name: string | null | undefined): string {
-    const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) {
-      return '?';
-    }
-    const first = words[0].charAt(0);
-    const last = words.length > 1 ? words[words.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(name);
   }
 
   preview(conv: ChatConversation): string {

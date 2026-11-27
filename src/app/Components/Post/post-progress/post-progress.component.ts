@@ -144,9 +144,6 @@ export class PostProgressComponent implements OnChanges {
   }
 
   dateText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateText(value);
   }
 }

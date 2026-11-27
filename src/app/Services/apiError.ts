@@ -22,8 +22,17 @@ import {SubscriptionQuote} from '../Models/subscription';
 
 const FEATURES: QuotaFeature[] = ['POST_PUBLISH', 'FEATURED', 'INTERVIEW_MINUTES'];
 
+/** Những trường của bao thư lỗi mà file này đọc tới. */
+interface ErrorBody {
+  code?: unknown;
+  errorCode?: unknown;
+  errors?: unknown;
+  message?: unknown;
+  data?: {feature?: unknown; planCode?: unknown; months?: unknown; amount?: unknown} | null;
+}
+
 /** Thân lỗi, hay chính là bao thư của backend. */
-function body(error: HttpErrorResponse): any {
+function body(error: HttpErrorResponse): ErrorBody | null {
   return error?.error ?? null;
 }
 
@@ -54,7 +63,7 @@ export function quotaFrom(error: HttpErrorResponse): QuotaExceeded | null {
   if (!data || typeof data !== 'object') {
     return null;
   }
-  return FEATURES.includes(data.feature) ? data as QuotaExceeded : null;
+  return FEATURES.includes(data.feature as QuotaFeature) ? data as QuotaExceeded : null;
 }
 
 /**

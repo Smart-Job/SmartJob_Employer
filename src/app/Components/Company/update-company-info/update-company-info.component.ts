@@ -236,7 +236,7 @@ export class UpdateCompanyInfoComponent implements OnInit {
 
     this.lookupService.getProvinces().subscribe({
       next: (response: ResponseBackend) => {
-        this.provinces = response.success ? (response.data ?? []) : [];
+        this.provinces = response.success ? (response.data ?? []) as Province[] : [];
       },
       error: () => {
         this.provinces = [];
@@ -247,7 +247,7 @@ export class UpdateCompanyInfoComponent implements OnInit {
   private fetchLookup(type: 'COMPANY_TYPE' | 'COMPANY_ACTIVITY' | 'COMPANY_MARKET' | 'COMPANY_TARGET_CUSTOMER',
                       assign: (list: Lookup[]) => void): void {
     this.lookupService.getLookup(type).subscribe({
-      next: (response: ResponseBackend) => assign(response.success ? (response.data ?? []) : []),
+      next: (response: ResponseBackend) => assign(response.success ? (response.data ?? []) as Lookup[] : []),
       error: () => assign([])
     });
   }
@@ -269,7 +269,7 @@ export class UpdateCompanyInfoComponent implements OnInit {
       next: (response: ResponseBackend) => {
         this.loadingWards = false;
         if (response.success) {
-          this.wards = response.data ?? [];
+          this.wards = (response.data ?? []) as Ward[];
           if (done) {
             done();
           }
@@ -315,20 +315,17 @@ export class UpdateCompanyInfoComponent implements OnInit {
 
   get companyTypeOptions(): ComboOption[] {
     const first = this.chooseOption();
-    return this.combos.get('companyType', [this.companyTypes, first.label],
-      () => lookupOptions(this.companyTypes, first));
+    return this.combos.lookup('companyType', this.companyTypes, first.label, first.value);
   }
 
   get provinceOptions(): ComboOption[] {
     const choose = this.translate.instant('company.choose');
-    return this.combos.get('province', [this.provinces, choose],
-      () => lookupOptions(this.provinces, {value: null, label: choose}));
+    return this.combos.lookup('province', this.provinces, choose);
   }
 
   get wardOptions(): ComboOption[] {
     const first = this.translate.instant(this.loadingWards ? 'common.loading' : 'company.choose');
-    return this.combos.get('ward', [this.wards, first],
-      () => lookupOptions(this.wards, {value: null, label: first}));
+    return this.combos.lookup('ward', this.wards, first);
   }
 
   /** Theo các ngành đã đánh dấu: mảng mã bị push/splice tại chỗ nên so bằng chuỗi ghép. */
@@ -340,13 +337,12 @@ export class UpdateCompanyInfoComponent implements OnInit {
 
   get marketOptions(): ComboOption[] {
     const first = this.chooseOption();
-    return this.combos.get('market', [this.markets, first.label], () => lookupOptions(this.markets, first));
+    return this.combos.lookup('market', this.markets, first.label, first.value);
   }
 
   get targetCustomerComboOptions(): ComboOption[] {
     const first = this.chooseOption();
-    return this.combos.get('targetCustomers', [this.targetCustomerOptions, first.label],
-      () => lookupOptions(this.targetCustomerOptions, first));
+    return this.combos.lookup('targetCustomers', this.targetCustomerOptions, first.label, first.value);
   }
 
   /** Ngành chính chỉ chọn trong số ngành đã đánh dấu, không phải cả danh mục. */
@@ -757,13 +753,6 @@ export class UpdateCompanyInfoComponent implements OnInit {
   /* ---------- Đổi dữ liệu thành chữ đọc được ---------- */
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

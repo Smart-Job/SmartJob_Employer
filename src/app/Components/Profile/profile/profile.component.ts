@@ -10,6 +10,7 @@ import {ResponseBackend} from '../../../Models/response';
 import {Profile} from '../../../Models/user';
 import {ToastService} from '../../../Services/toastService';
 import {UserService} from '../../../Services/userService';
+import {initialsOf} from '../../../Services/textFormat';
 import {MenuComponent} from '../../Share/menu/menu.component';
 
 const MIN_PASSWORD = 8;
@@ -69,13 +70,7 @@ export class ProfileComponent implements OnInit {
 
   /** Chữ cái đầu của tên, dùng làm ảnh đại diện khi tài khoản chưa có ảnh. */
   get initials(): string {
-    const parts = (this.profile?.fullName ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-      return '?';
-    }
-    const first = parts[0].charAt(0);
-    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(this.profile?.fullName);
   }
 
   get passwordError(): string {
@@ -126,8 +121,8 @@ export class ProfileComponent implements OnInit {
   }
 
   /** Nhận cả `data` phẳng lẫn `data.user` để khỏi phụ thuộc backend chốt kiểu nào. */
-  private readProfile(data: any): Profile | null {
-    const info = data?.user ?? data;
+  private readProfile(data: unknown): Profile | null {
+    const info = (data as {user?: unknown} | null)?.user ?? data;
     return info && typeof info === 'object' ? info as Profile : null;
   }
 }

@@ -22,7 +22,7 @@ import {LookupService} from '../../../Services/lookupService';
 import {ToastService} from '../../../Services/toastService';
 import {DatePickerComponent} from '../../Share/date-picker/date-picker.component';
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
-import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {ComboOptionsCache} from '../../Share/combobox/combo-options';
 
 /** Thời lượng hay dùng. Backend nhận 15..240 nên vẫn cho gõ số bất kỳ. */
 const COMMON_DURATIONS = [30, 45, 60, 90];
@@ -74,14 +74,12 @@ export class InterviewFormComponent implements OnInit {
 
   get provinceOptions(): ComboOption[] {
     const choose = this.translate.instant('ivForm.choose');
-    return this.combos.get('province', [this.provinces, choose],
-      () => lookupOptions(this.provinces, {value: null, label: choose}));
+    return this.combos.lookup('province', this.provinces, choose);
   }
 
   get wardOptions(): ComboOption[] {
     const first = this.translate.instant(this.loadingWards ? 'common.loading' : 'ivForm.choose');
-    return this.combos.get('ward', [this.wards, first],
-      () => lookupOptions(this.wards, {value: null, label: first}));
+    return this.combos.lookup('ward', this.wards, first);
   }
   loadingWards: boolean = false;
 
@@ -123,7 +121,7 @@ export class InterviewFormComponent implements OnInit {
   private loadProvinces(): void {
     this.lookupService.getProvinces().subscribe({
       next: (response: ResponseBackend) => {
-        this.provinces = response.success ? (response.data ?? []) : [];
+        this.provinces = response.success ? (response.data ?? []) as Province[] : [];
       },
       error: () => {
         this.provinces = [];
@@ -145,7 +143,7 @@ export class InterviewFormComponent implements OnInit {
       next: (response: ResponseBackend) => {
         this.loadingWards = false;
         if (response.success) {
-          this.wards = response.data ?? [];
+          this.wards = (response.data ?? []) as Ward[];
           if (done) {
             done();
           }

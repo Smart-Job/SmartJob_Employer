@@ -18,7 +18,7 @@ import {DatePickerComponent} from '../../Share/date-picker/date-picker.component
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {QuotaDialogComponent} from '../../Share/quota-dialog/quota-dialog.component';
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
-import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {ComboOptionsCache} from '../../Share/combobox/combo-options';
 
 /**
  * Một biểu mẫu, hai chế độ:
@@ -97,26 +97,22 @@ export class CreatePostComponent implements OnInit {
 
   get jobPositionOptions(): ComboOption[] {
     const choose = this.translate.instant('post.choose');
-    return this.combos.get('jobPosition', [this.jobPositions, choose],
-      () => lookupOptions(this.jobPositions, {value: '', label: choose}));
+    return this.combos.lookup('jobPosition', this.jobPositions, choose, '');
   }
 
   get experienceLevelOptions(): ComboOption[] {
     const choose = this.translate.instant('post.choose');
-    return this.combos.get('experienceLevel', [this.experienceLevels, choose],
-      () => lookupOptions(this.experienceLevels, {value: '', label: choose}));
+    return this.combos.lookup('experienceLevel', this.experienceLevels, choose, '');
   }
 
   get provinceOptions(): ComboOption[] {
     const choose = this.translate.instant('post.choose');
-    return this.combos.get('province', [this.provinces, choose],
-      () => lookupOptions(this.provinces, {value: null, label: choose}));
+    return this.combos.lookup('province', this.provinces, choose);
   }
 
   get wardOptions(): ComboOption[] {
     const choose = this.translate.instant('post.choose');
-    return this.combos.get('ward', [this.wards, choose],
-      () => lookupOptions(this.wards, {value: null, label: choose}));
+    return this.combos.lookup('ward', this.wards, choose);
   }
 
   /* ---------- Chế độ ---------- */
@@ -231,7 +227,7 @@ export class CreatePostComponent implements OnInit {
     this.lookupService.getProvinces().subscribe({
       next: (response: ResponseBackend) => {
         if (response.success) {
-          this.provinces = response.data ?? [];
+          this.provinces = (response.data ?? []) as Province[];
         }
       },
       error: () => this.toast.error(this.translate.instant('post.loadProvincesFailed'))
@@ -340,7 +336,7 @@ export class CreatePostComponent implements OnInit {
       next: (response: ResponseBackend) => {
         this.loadingWards = false;
         if (response.success) {
-          this.wards = response.data ?? [];
+          this.wards = (response.data ?? []) as Ward[];
           if (done) {
             done();
           }
@@ -482,7 +478,7 @@ export class CreatePostComponent implements OnInit {
     this.lookupService.getLookup(type).subscribe({
       next: (response: ResponseBackend) => {
         if (response.success) {
-          assign(response.data ?? []);
+          assign((response.data ?? []) as Lookup[]);
         }
       },
       error: () => this.toast.error(this.translate.instant('post.loadLookupFailed'))

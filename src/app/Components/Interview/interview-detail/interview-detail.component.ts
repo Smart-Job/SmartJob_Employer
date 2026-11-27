@@ -54,6 +54,7 @@ import {InterviewFormComponent} from '../interview-form/interview-form.component
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
 import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
 import {clockText, dateTimeText, weekdayText} from '../../../Services/dateText';
+import {initialsOf} from '../../../Services/textFormat';
 
 /** Thang điểm đánh giá, theo range 1..5 của backend. */
 const SCORES = [1, 2, 3, 4, 5];
@@ -756,13 +757,7 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
   /* ---------- Đổi dữ liệu thành chữ đọc được ---------- */
 
   get initials(): string {
-    const parts = (this.interview?.candidate?.fullName ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-      return '?';
-    }
-    const first = parts[0].charAt(0);
-    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(this.interview?.candidate?.fullName);
   }
 
   /** Địa chỉ gộp thành một dòng: số nhà, phường, tỉnh. */
@@ -811,9 +806,5 @@ export class InterviewDetailComponent implements OnInit, OnDestroy {
       return this.translate.instant('ivDetail.seconds', {s: rest});
     }
     return this.translate.instant('ivDetail.minutesSeconds', {m: minutes, s: rest});
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

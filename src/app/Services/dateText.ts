@@ -8,6 +8,8 @@
 //
 // Chỉ để HIỆN. Giá trị gửi lên API không đi qua file này.
 
+import {localeOf} from './textFormat';
+
 /** Ngày lịch trần 'yyyy-MM-dd' — không có giờ, không được đổi múi giờ. */
 const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -95,7 +97,7 @@ export function monthText(value: string | Date | null | undefined, timeZone?: st
 
 /** Ngôn ngữ để đặt TÊN thứ — chỉ tên thứ theo ngôn ngữ, khuôn ngày vẫn cố định. */
 export function weekdayLocale(lang: string | null | undefined): string {
-  return (lang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
+  return localeOf(lang);
 }
 
 /** Tên thứ trong tuần theo ngôn ngữ ứng dụng ("Thứ Ba" / "Tuesday"). */

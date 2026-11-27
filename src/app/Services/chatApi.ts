@@ -12,21 +12,12 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class ChatApi {
   constructor(private http: HttpClient) {
-  }
-
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
-  private get token(): string {
-    this.idToken = this.tokenService.getToken();
-    return this.idToken;
   }
 
   private base(): string {
@@ -36,12 +27,12 @@ export class ChatApi {
   /** Body là MÃ HỒ SƠ ỨNG TUYỂN, không phải mã bài đăng. 404 khi đơn không thuộc mình. */
   open(applicationId: number): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(), {applicationId},
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   inbox(page: number, size: number): Observable<ResponseBackend> {
     const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<ResponseBackend>(this.base(), {headers: buildHeaders(this.token), params});
+    return this.http.get<ResponseBackend>(this.base(), {headers: authHeaders(), params});
   }
 
   /** Chỉ một trong hai con trỏ; không truyền gì là lấy `size` tin mới nhất. */
@@ -54,16 +45,16 @@ export class ChatApi {
       params = params.set('afterSequence', cursor.afterSequence);
     }
     return this.http.get<ResponseBackend>(this.base() + '/' + conversationId + '/messages',
-      {headers: buildHeaders(this.token), params});
+      {headers: authHeaders(), params});
   }
 
   send(conversationId: number, clientMessageId: string, content: string): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base() + '/' + conversationId + '/messages',
-      {clientMessageId, content}, {headers: buildHeaders(this.token)});
+      {clientMessageId, content}, {headers: authHeaders()});
   }
 
   read(conversationId: number, throughSequence: number): Observable<ResponseBackend> {
     return this.http.patch<ResponseBackend>(this.base() + '/' + conversationId + '/read',
-      {throughSequence}, {headers: buildHeaders(this.token)});
+      {throughSequence}, {headers: authHeaders()});
   }
 }

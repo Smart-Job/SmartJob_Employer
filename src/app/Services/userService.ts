@@ -1,10 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { API_URL } from '../app.config';
+import { API_URL } from '../app.constants';
 import { ResponseBackend } from '../Models/response';
-import { buildHeaders } from './apiHeader';
+import {authHeaders, buildHeaders} from './apiHeader';
 import { TokenService } from './tokenService';
 import { User } from '../Models/user';
+
+/** Phần data của login/refresh: token nằm ngoài, thông tin người dùng nằm trong `user`. */
+interface AuthPayload {
+  user?: Partial<User> | null;
+  accessToken?: string;
+  refreshToken?: string;
+}
 
 /**
  * Mẫu service cho dự án mới. Cách dùng trong component giữ nguyên như cũ:
@@ -16,17 +23,14 @@ export class UserService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
   tokenService: TokenService = new TokenService();
 
   login(email: string, password: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/employer/login';
     const loginData = {
       email: email,
       password: password
     };
-    return this.http.post<ResponseBackend>(this.apiUrl, loginData, { headers: buildHeaders() })
+    return this.http.post<ResponseBackend>(API_URL + 'auth/employer/login', loginData, { headers: buildHeaders() })
       .pipe(tap(response => {
         if (response.success) {
           this.updateUserData(response.data);
@@ -34,9 +38,10 @@ export class UserService {
       }));
   }
 
-  updateUserData(data: any): void {
+  updateUserData(payload: unknown): void {
+    const data = (payload ?? {}) as AuthPayload;
     const stored = this.tokenService.getUser();
-    const info: any = data.user ?? stored ?? {};
+    const info = (data.user ?? stored ?? {}) as User;
     const user: User = {
       id: info.id,
       email: info.email,
@@ -53,11 +58,10 @@ export class UserService {
   }
 
   refreshToken(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/refresh-token';
     const body = {
       refreshToken: this.tokenService.getUser()?.refreshToken ?? ''
     }
-    return this.http.post<ResponseBackend>(this.apiUrl, body, { headers: buildHeaders() })
+    return this.http.post<ResponseBackend>(API_URL + 'auth/refresh-token', body, { headers: buildHeaders() })
       .pipe(tap(response => {
         if (response.success) {
           this.updateUserData(response.data);
@@ -74,47 +78,29 @@ export class UserService {
    * ra kể cả khi lệnh hỏng.
    */
   logout(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/logout';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'auth/logout', {}, {headers: authHeaders()});
   }
 
   register(fullName: string, email: string, password: string, confirmPassword: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/employer/register';
     const registerData = {
       fullName: fullName,
       email: email,
       password: password,
       confirmPassword: confirmPassword
     };
-    return this.http.post<ResponseBackend>(this.apiUrl, registerData, { headers: buildHeaders() });
+    return this.http.post<ResponseBackend>(API_URL + 'auth/employer/register', registerData, { headers: buildHeaders() });
   }
 
-  // registerEmployer(fullName: string, email: string, password: string, confirmPassword: string): Observable<ResponseBackend> {
-  //   this.apiUrl = API_URL + 'auth/employer/register';
-  //   const registerData = {
-  //     fullName: fullName,
-  //     email: email,
-  //     password: password,
-  //     confirmPassword: confirmPassword
-  //   };
-  //   return this.http.post<ResponseBackend>(this.apiUrl, registerData, {headers: buildHeaders()});
-  // }
-
   getCustomerInfo(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'user/info';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, { headers: buildHeaders(this.idToken) });
+    return this.http.get<ResponseBackend>(API_URL + 'user/info', { headers: authHeaders() });
   }
 
   editUser(name: string, address: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'user';
-    this.idToken = this.tokenService.getToken();
     const changeUserData = {
       name: name,
       address: address
     };
-    return this.http.put<ResponseBackend>(this.apiUrl, changeUserData, { headers: buildHeaders(this.idToken) });
+    return this.http.put<ResponseBackend>(API_URL + 'user', changeUserData, { headers: authHeaders() });
   }
 
   /**
@@ -128,19 +114,15 @@ export class UserService {
    * newPassword tối đa 50 ký tự.
    */
   changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/change-password';
-    this.idToken = this.tokenService.getToken();
     const changePasswordData = {
       currentPassword: currentPassword,
       newPassword: newPassword,
       confirmPassword: confirmPassword
     };
-    return this.http.post<ResponseBackend>(this.apiUrl, changePasswordData, { headers: buildHeaders(this.idToken) });
+    return this.http.post<ResponseBackend>(API_URL + 'auth/change-password', changePasswordData, { headers: authHeaders() });
   }
 
   getMe(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'auth/employer/me';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, { headers: buildHeaders(this.idToken) });
+    return this.http.get<ResponseBackend>(API_URL + 'auth/employer/me', { headers: authHeaders() });
   }
 }

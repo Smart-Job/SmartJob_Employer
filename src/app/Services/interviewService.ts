@@ -12,27 +12,17 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {FeedbackRequest, InterviewFilter, InterviewRequest, RescheduleAccept} from '../Models/interview';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class InterviewService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   private base(id: number): string {
     return API_URL + 'employer/interviews/' + id;
-  }
-
-  private get token(): string {
-    this.idToken = this.tokenService.getToken();
-    return this.idToken;
   }
 
   /**
@@ -43,8 +33,6 @@ export class InterviewService {
    * gửi false là "chỉ lấy những buổi KHÔNG cần xử lý", hai thứ khác hẳn nhau.
    */
   searchInterviews(filter: InterviewFilter): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/interviews/search';
-
     const body: Record<string, unknown> = {page: filter.page, size: filter.size};
     if (filter.keyword) {
       body['keyword'] = filter.keyword;
@@ -76,11 +64,11 @@ export class InterviewService {
       body['to'] = filter.to;
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.token)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/interviews/search', body, {headers: authHeaders()});
   }
 
   getInterview(interviewId: number): Observable<ResponseBackend> {
-    return this.http.get<ResponseBackend>(this.base(interviewId), {headers: buildHeaders(this.token)});
+    return this.http.get<ResponseBackend>(this.base(interviewId), {headers: authHeaders()});
   }
 
   /**
@@ -90,15 +78,14 @@ export class InterviewService {
    * vấn luôn thuộc về một đơn ứng tuyển cụ thể.
    */
   createInterview(applicationId: number, request: InterviewRequest): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/interviews';
-    return this.http.post<ResponseBackend>(this.apiUrl, this.cleanRequest(request),
-      {headers: buildHeaders(this.token)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/interviews', this.cleanRequest(request),
+      {headers: authHeaders()});
   }
 
   /** Sửa hoặc dời lịch. Thân giống hệt lúc tạo. */
   updateInterview(interviewId: number, request: InterviewRequest): Observable<ResponseBackend> {
     return this.http.put<ResponseBackend>(this.base(interviewId), this.cleanRequest(request),
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -135,7 +122,7 @@ export class InterviewService {
   /** Huỷ buổi. Lý do BẮT BUỘC — ứng viên đọc được nó. */
   cancelInterview(interviewId: number, reason: string): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/cancel', {reason: reason},
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -150,25 +137,25 @@ export class InterviewService {
       body['confirmConflict'] = true;
     }
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/reschedule-request/accept', body,
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /** Từ chối đổi giờ, giữ nguyên giờ cũ. Ghi chú không bắt buộc. */
   rejectReschedule(interviewId: number, note: string): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/reschedule-request/reject',
-      note ? {note: note} : {}, {headers: buildHeaders(this.token)});
+      note ? {note: note} : {}, {headers: authHeaders()});
   }
 
   /** Đánh dấu buổi đã diễn ra xong. */
   completeInterview(interviewId: number): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/complete', {},
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /** Đánh dấu ứng viên không tới. */
   markNoShow(interviewId: number): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/no-show', {},
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -195,7 +182,7 @@ export class InterviewService {
       body['comment'] = request.comment;
     }
     return this.http.put<ResponseBackend>(this.base(interviewId) + '/feedback', body,
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 
   /**
@@ -206,6 +193,6 @@ export class InterviewService {
    */
   joinInterview(interviewId: number): Observable<ResponseBackend> {
     return this.http.post<ResponseBackend>(this.base(interviewId) + '/join', {},
-      {headers: buildHeaders(this.token)});
+      {headers: authHeaders()});
   }
 }

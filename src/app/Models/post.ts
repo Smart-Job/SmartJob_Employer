@@ -129,6 +129,12 @@ export interface PostSummary {
  * Vỏ phân trang của Spring. API trả nguyên cả `pageable`, `sort`... nhưng màn
  * hình chỉ cần mấy trường dưới đây.
  */
+/** Danh sách tin trong vỏ Page của Spring; vỏ rỗng hay sai hình dạng thì trả mảng rỗng. */
+export function postsOf(data: unknown): PostSummary[] {
+  const page = (data ?? {}) as Partial<PageResult<PostSummary>>;
+  return Array.isArray(page.content) ? page.content : [];
+}
+
 export interface PageResult<T> {
   content: T[];
   totalElements: number;

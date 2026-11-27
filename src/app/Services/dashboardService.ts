@@ -7,11 +7,10 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {DashboardApplicationsFilter} from '../Models/dashboard';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 /** Số dòng xem trước của mỗi danh sách việc cần xử lý (BE nhận 1..20). */
 export const TASK_PREVIEW_LIMIT = 5;
@@ -45,32 +44,20 @@ export class DashboardService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
-  private get headers() {
-    this.idToken = this.tokenService.getToken();
-    return buildHeaders(this.idToken);
-  }
-
   getOverview(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/dashboard/overview';
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: this.headers});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/dashboard/overview', {headers: authHeaders()});
   }
 
   /** Việc cần xử lý hiện tại. Trả `DashboardTasks`. */
   getTasks(previewLimit: number = TASK_PREVIEW_LIMIT): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/dashboard/tasks';
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: this.headers, params: new HttpParams().set('previewLimit', previewLimit)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/dashboard/tasks',
+      {headers: authHeaders(), params: new HttpParams().set('previewLimit', previewLimit)});
   }
 
   /** Lượt ứng tuyển theo ngày/tháng. Trả `DashboardApplications`. */
   getApplications(filter: DashboardApplicationsFilter): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/dashboard/applications';
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: this.headers, params: applicationsParams(filter)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/dashboard/applications',
+      {headers: authHeaders(), params: applicationsParams(filter)});
   }
 
   /**
@@ -80,7 +67,6 @@ export class DashboardService {
    */
   getPosts(page: number, size: number = POST_PAGE_SIZE,
            postId: number | null = null, recruitmentRound: number | null = null): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/dashboard/posts';
     let params = new HttpParams();
     if (postId) {
       params = params.set('postId', postId);
@@ -89,6 +75,6 @@ export class DashboardService {
       }
     }
     params = params.set('page', page).set('size', size);
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: this.headers, params: params});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/dashboard/posts', {headers: authHeaders(), params: params});
   }
 }

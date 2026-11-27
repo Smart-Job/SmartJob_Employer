@@ -83,9 +83,6 @@ export class ApplicationBoardComponent {
   }
 
   timeText(value?: string): string {
-    if (!value) {
-      return '';
-    }
     return dateTimeText(value);
   }
 

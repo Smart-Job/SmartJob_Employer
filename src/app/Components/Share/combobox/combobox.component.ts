@@ -24,7 +24,7 @@ import {TranslateModule} from '@ngx-translate/core';
  * so bằng `===`, nên `null` hay `''` cũng là một mục bình thường ("Tất cả").
  */
 export interface ComboOption {
-  value: any;
+  value: unknown;
   label: string;
   disabled?: boolean;
   /** Tên nhóm. Mục liền nhau cùng nhóm đứng dưới một tiêu đề nhóm. */
@@ -80,11 +80,11 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, After
 
   @Input() options: ComboOption[] = [];
 
-  @Input() value: any = null;
-  @Output() valueChange = new EventEmitter<any>();
+  @Input() value: unknown = null;
+  @Output() valueChange = new EventEmitter<unknown>();
 
   /** Phát sau khi giá trị (và ngModel) đã cập nhật, chỉ khi giá trị thật sự đổi. */
-  @Output() changed = new EventEmitter<any>();
+  @Output() changed = new EventEmitter<unknown>();
 
   @Input() placeholder: string = '';
 
@@ -129,7 +129,7 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, After
 
   private scrollPending = false;
   private detach: (() => void) | null = null;
-  private onChange: (value: any) => void = () => undefined;
+  private onChange: (value: unknown) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   constructor(private host: ElementRef<HTMLElement>, private zone: NgZone) {
@@ -161,11 +161,11 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, After
 
   /* ---------- ControlValueAccessor ---------- */
 
-  writeValue(value: any): void {
+  writeValue(value: unknown): void {
     this.value = value === undefined ? null : value;
   }
 
-  registerOnChange(fn: (value: any) => void): void {
+  registerOnChange(fn: (value: unknown) => void): void {
     this.onChange = fn;
   }
 
@@ -393,7 +393,7 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, After
 
   /* ---------- Nội bộ ---------- */
 
-  private commit(value: any): void {
+  private commit(value: unknown): void {
     if (value === this.value) {
       return;
     }

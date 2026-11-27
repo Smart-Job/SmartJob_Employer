@@ -4,6 +4,7 @@ import {Component, Input} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {ResponseBackend} from '../../../Models/response';
 import {User} from '../../../Models/user';
 import {TokenService} from '../../../Services/tokenService';
 import {UserService} from '../../../Services/userService';
@@ -41,7 +42,7 @@ export class LoginComponent {
 
   onSubmit() {
     this.userService.login(this.email, this.password).subscribe(
-      (response: any) => {
+      (response: ResponseBackend) => {
         this.message = response.message;
         this.code = response.statusCode;
         if (response.success) {

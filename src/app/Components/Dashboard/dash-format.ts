@@ -9,6 +9,7 @@
 import {HttpErrorResponse} from '@angular/common/http';
 
 import {clockText, dateText, dateTimeText} from '../../Services/dateText';
+import {localeOf} from '../../Services/textFormat';
 
 export const VN_ZONE = 'Asia/Ho_Chi_Minh';
 
@@ -17,9 +18,7 @@ const HOUR_MS = 3600000;
 /** BE chặn DAYS.between(from, to) >= 366, tức tối đa 366 ngày tính cả hai đầu. */
 export const MAX_RANGE_DAYS = 366;
 
-export function localeOf(lang: string | null | undefined): string {
-  return (lang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
-}
+export {localeOf};
 
 /** Số đọc theo ngôn ngữ đang dùng (vi: 1.234). */
 export function numText(value: number | null | undefined, lang?: string | null): string {

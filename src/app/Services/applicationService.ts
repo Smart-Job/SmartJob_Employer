@@ -12,19 +12,14 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {ApplicationFilter, SendOffer, UpdateApplicationStatus} from '../Models/application';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class ApplicationService {
   constructor(private http: HttpClient) {
   }
-
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
 
   /**
    * Danh sách hồ sơ nhận được. Trả về `PageEnvelope<Application>` trong `data`.
@@ -34,9 +29,6 @@ export class ApplicationService {
    * giá trị rỗng là 'Invalid request body' chứ không phải "lấy hết".
    */
   searchApplications(filter: ApplicationFilter): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/search';
-    this.idToken = this.tokenService.getToken();
-
     const body: Record<string, unknown> = {
       page: filter.page,
       size: filter.size
@@ -61,14 +53,12 @@ export class ApplicationService {
       body['appliedTo'] = filter.appliedTo;
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/applications/search', body, {headers: authHeaders()});
   }
 
   /** Một đơn đầy đủ: có thêm `histories` và `previousApplications`. */
   getApplication(applicationId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/applications/' + applicationId, {headers: authHeaders()});
   }
 
   /**
@@ -79,16 +69,12 @@ export class ApplicationService {
    * `templateHtml` cộng dữ liệu từng mục để tự dựng lại.
    */
   getApplicationResume(applicationId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/resume';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/resume', {headers: authHeaders()});
   }
 
   /** Lịch sử của một đơn, khi cần đọc riêng mà không tải lại cả đơn. */
   getHistories(applicationId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/histories';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/histories', {headers: authHeaders()});
   }
 
   /**
@@ -120,9 +106,7 @@ export class ApplicationService {
     if (extra.appliedTo) {
       query.push('appliedTo=' + encodeURIComponent(extra.appliedTo));
     }
-    this.apiUrl = API_URL + 'employer/applications/overview' + (query.length ? '?' + query.join('&') : '');
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/applications/overview' + (query.length ? '?' + query.join('&') : ''), {headers: authHeaders()});
   }
 
   /**
@@ -135,9 +119,6 @@ export class ApplicationService {
    * Chỉ truyền trạng thái nằm trong `allowedNextStatuses` của chính đơn đó.
    */
   updateStatus(applicationId: number, request: UpdateApplicationStatus): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/status';
-    this.idToken = this.tokenService.getToken();
-
     const body: Record<string, unknown> = {
       toStatus: request.toStatus,
       version: request.version
@@ -152,7 +133,7 @@ export class ApplicationService {
       body['shareReasonWithCandidate'] = !!request.shareReasonWithCandidate;
     }
 
-    return this.http.patch<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+    return this.http.patch<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/status', body, {headers: authHeaders()});
   }
 
   /* ---------- Đề nghị làm việc ---------- */
@@ -174,9 +155,6 @@ export class ApplicationService {
    * `note` rỗng thì không gửi trường đó đi, để không ghi một ô trống vào đề nghị.
    */
   sendOffer(applicationId: number, request: SendOffer): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/offer';
-    this.idToken = this.tokenService.getToken();
-
     const body: Record<string, unknown> = {
       position: request.position,
       salary: request.salary,
@@ -188,35 +166,27 @@ export class ApplicationService {
       body['note'] = request.note;
     }
 
-    return this.http.put<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/offer', body, {headers: authHeaders()});
   }
 
   /* ---------- Ghi chú nội bộ ---------- */
 
   /** Ghi chú của nhà tuyển dụng về một đơn. Ứng viên KHÔNG đọc được. */
   getNotes(applicationId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/notes';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/notes', {headers: authHeaders()});
   }
 
   /** Thêm ghi chú. Nội dung tối đa 2000 ký tự. */
   addNote(applicationId: number, content: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/notes';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl, {content: content}, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/notes', {content: content}, {headers: authHeaders()});
   }
 
   updateNote(applicationId: number, noteId: number, content: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/notes/' + noteId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, {content: content}, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/notes/' + noteId, {content: content}, {headers: authHeaders()});
   }
 
   /** Xoá hẳn một ghi chú, không có đường hoàn tác — màn hình phải hỏi lại. */
   deleteNote(applicationId: number, noteId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/applications/' + applicationId + '/notes/' + noteId;
-    this.idToken = this.tokenService.getToken();
-    return this.http.delete<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.delete<ResponseBackend>(API_URL + 'employer/applications/' + applicationId + '/notes/' + noteId, {headers: authHeaders()});
   }
 }

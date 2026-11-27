@@ -8,10 +8,9 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable, switchMap, throwError, timer} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders, buildHeaders} from './apiHeader';
 
 /**
  * Nhóm tệp, đi kèm mỗi lần tải lên.
@@ -31,10 +30,6 @@ export class FileService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
   /**
    * Tải một tệp lên, trả về `UploadedFile` trong `data`.
    *
@@ -44,14 +39,11 @@ export class FileService {
    * các phần và trả 400.
    */
   upload(file: File, kind: FileKind): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'files/upload';
-    this.idToken = this.tokenService.getToken();
-
     const body = new FormData();
     body.append('file', file);
     body.append('type', kind);
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.idToken)});
+    return this.http.post<ResponseBackend>(API_URL + 'files/upload', body, {headers: authHeaders()});
   }
 
   /**
@@ -69,14 +61,11 @@ export class FileService {
     if (download) {
       url.searchParams.set('download', 'true');
     }
-    this.idToken = this.tokenService.getToken();
-    return this.http.get(url.href, {headers: buildHeaders(this.idToken), responseType: 'blob'});
+    return this.http.get(url.href, {headers: authHeaders(), responseType: 'blob'});
   }
 
   /** Giới hạn dung lượng và kiểu tệp do backend đặt. */
   getLimits(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'files/limits';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'files/limits', {headers: authHeaders()});
   }
 }

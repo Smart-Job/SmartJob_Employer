@@ -63,8 +63,8 @@ COPY . .
 # Thay URL backend bằng một chỗ giữ chỗ, để lúc chạy container mới điền vào.
 # Nhờ vậy một image dùng được cho cả dev / staging / production, không phải
 # build lại mỗi khi đổi backend.
-RUN sed -i "s#^export const API_URL = .*#export const API_URL = '__API_BASE_URL__/api/v1/';#" src/app/app.config.ts \
-    && grep -q "__API_BASE_URL__" src/app/app.config.ts
+RUN sed -i "s#^export const API_URL = .*#export const API_URL = '__API_BASE_URL__/api/v1/';#" src/app/app.constants.ts \
+    && grep -q "__API_BASE_URL__" src/app/app.constants.ts
 
 # Bước này mới là bước ngốn RAM, không phải bước cài. Đặt NODE_OPTIONS kiểu
 # tiền tố chỉ áp cho đúng một lệnh, nên phải lặp lại ở đây.

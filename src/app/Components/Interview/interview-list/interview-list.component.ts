@@ -14,7 +14,7 @@ import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 import {PageEnvelope} from '../../../Models/application';
 import {Interview, INTERVIEW_STATUSES, InterviewFilter, InterviewStatus} from '../../../Models/interview';
-import {PageResult, PostSummary, RecruitmentRound} from '../../../Models/post';
+import {postsOf, PostSummary, RecruitmentRound} from '../../../Models/post';
 import {ResponseBackend} from '../../../Models/response';
 import {InterviewService} from '../../../Services/interviewService';
 import {PostService} from '../../../Services/postService';
@@ -23,9 +23,11 @@ import {ToastService} from '../../../Services/toastService';
 import {MenuComponent} from '../../Share/menu/menu.component';
 import {DateRangeFilterComponent} from '../../Share/date-range-filter/date-range-filter.component';
 import {ComboboxComponent, ComboOption} from '../../Share/combobox/combobox.component';
-import {ComboOptionsCache, lookupOptions} from '../../Share/combobox/combo-options';
+import {ComboOptionsCache, postFilterOptions} from '../../Share/combobox/combo-options';
 import {DayRange, endOfDay, isDay, startOfDay} from '../../Share/date-range-filter/date-range';
 import {dateTimeText, weekdayText} from '../../../Services/dateText';
+import {initialsOf} from '../../../Services/textFormat';
+import {canGoToPage} from '../../../Services/paging';
 
 const PAGE_SIZE = 20;
 
@@ -63,10 +65,7 @@ export class InterviewListComponent implements OnInit {
 
   get postOptions(): ComboOption[] {
     const all = this.translate.instant('ivList.allPosts');
-    return this.combos.get('post', [this.posts, all], () => [
-      {value: null, label: all},
-      ...this.posts.map(post => ({value: post.id, label: post.title ?? ''}))
-    ]);
+    return this.combos.get('post', [this.posts, all], () => postFilterOptions(this.posts, all));
   }
 
   /**
@@ -250,8 +249,7 @@ export class InterviewListComponent implements OnInit {
     this.postService.searchPosts({keyword: '', status: '', page: 0, size: POST_LIMIT}).subscribe({
       next: (response: ResponseBackend) => {
         // Vỏ phân trang của tin đăng là Page thô của Spring, khác vỏ ở đây.
-        const page = (response.data ?? {}) as Partial<PageResult<PostSummary>>;
-        this.posts = Array.isArray(page.content) ? page.content : [];
+        this.posts = postsOf(response.data);
       },
       error: () => {
         this.posts = [];
@@ -259,7 +257,7 @@ export class InterviewListComponent implements OnInit {
     });
   }
 
-  private readPage(data: any): void {
+  private readPage(data: unknown): void {
     const page = (data ?? {}) as Partial<PageEnvelope<Interview>>;
     this.items = Array.isArray(page.items) ? page.items : [];
     this.totalPages = page.totalPages ?? 0;
@@ -363,7 +361,7 @@ export class InterviewListComponent implements OnInit {
   }
 
   goToPage(next: number): void {
-    if (next < 0 || (this.totalPages && next >= this.totalPages) || next === this.page) {
+    if (!canGoToPage(next, this.page, this.totalPages)) {
       return;
     }
     this.page = next;
@@ -377,13 +375,7 @@ export class InterviewListComponent implements OnInit {
   /* ---------- Đổi dữ liệu thành chữ đọc được ---------- */
 
   initials(row: Interview): string {
-    const parts = (row.candidate?.fullName ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) {
-      return '?';
-    }
-    const first = parts[0].charAt(0);
-    const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    return initialsOf(row.candidate?.fullName);
   }
 
   /** Buổi đã qua giờ mà chưa chốt kết quả — tô nhạt đi cho khác buổi sắp tới. */
@@ -398,9 +390,5 @@ export class InterviewListComponent implements OnInit {
     }
     const date = dateTimeText(value);
     return date ? weekdayText(value, this.translate.currentLang, 'short') + ' ' + date : '';
-  }
-
-  private locale(): string {
-    return (this.translate.currentLang ?? '').startsWith('en') ? 'en-GB' : 'vi-VN';
   }
 }

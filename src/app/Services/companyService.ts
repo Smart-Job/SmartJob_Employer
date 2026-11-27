@@ -7,19 +7,14 @@
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {UpdateCompany} from '../Models/company';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class CompanyService {
   constructor(private http: HttpClient) {
   }
-
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
 
   /**
    * Hồ sơ doanh nghiệp của tài khoản đang đăng nhập. Trả về `Company`.
@@ -28,16 +23,12 @@ export class CompanyService {
    * nên không cần bắt riêng trường hợp "chưa có hồ sơ".
    */
   getCompany(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/company';
-    this.idToken = this.tokenService.getToken();
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.idToken)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/company', {headers: authHeaders()});
   }
 
   /** Lưu hồ sơ. Thân phải đầy đủ — xem cảnh báo ở đầu tệp. */
   updateCompanyInfo(request: UpdateCompany): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/company';
-    this.idToken = this.tokenService.getToken();
-    return this.http.put<ResponseBackend>(this.apiUrl, request, {headers: buildHeaders(this.idToken)});
+    return this.http.put<ResponseBackend>(API_URL + 'employer/company', request, {headers: authHeaders()});
   }
 
   /**
@@ -50,10 +41,8 @@ export class CompanyService {
    * không đụng gì tới tình trạng xác minh và ngược lại.
    */
   submitBusinessRegistration(fileId: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/company/business-registration';
-    this.idToken = this.tokenService.getToken();
-    return this.http.post<ResponseBackend>(this.apiUrl,
+    return this.http.post<ResponseBackend>(API_URL + 'employer/company/business-registration',
       {businessRegistrationDocumentFileId: fileId},
-      {headers: buildHeaders(this.idToken)});
+      {headers: authHeaders()});
   }
 }

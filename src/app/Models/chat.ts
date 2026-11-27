@@ -109,5 +109,5 @@ export type ChatConnection = 'idle' | 'connecting' | 'open' | 'reconnecting' | '
 
 export interface ChatFrame {
   type: string;
-  data?: any;
+  data?: unknown;
 }

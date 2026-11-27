@@ -21,6 +21,7 @@ import {Injectable, NgZone, signal} from '@angular/core';
 import {Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {NotificationItem, NotificationTargetType} from '../Models/notification';
+import {PageEnvelope} from '../Models/application';
 import {ResponseBackend} from '../Models/response';
 import {NotificationService} from './notificationService';
 import {ToastService} from './toastService';
@@ -178,9 +179,10 @@ export class NotificationHub {
           return;
         }
         this.loading.set(false);
-        const rows: NotificationItem[] = response.data?.items ?? [];
+        const page = response.data as Partial<PageEnvelope<NotificationItem>> | null;
+        const rows = page?.items ?? [];
         this.items.update(list => (fresh ? rows : [...list, ...rows]));
-        this.done.set(response.data?.last !== false);
+        this.done.set(page?.last !== false);
         // Chỉ đếm lại ở lần lấy đầu: trang thứ hai không làm số chưa đọc đổi,
         // mà mỗi lần đếm là thêm một lượt gọi.
         if (fresh) {
@@ -208,7 +210,7 @@ export class NotificationHub {
   private countUnread(): void {
     this.notificationService.getUnreadCount().subscribe({
       next: (response: ResponseBackend) => {
-        const count = response.data?.unreadCount;
+        const count = (response.data as {unreadCount?: unknown} | null)?.unreadCount;
         if (typeof count === 'number') {
           this.unreadCount.set(count);
         }

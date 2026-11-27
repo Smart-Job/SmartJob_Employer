@@ -30,11 +30,29 @@ export class ComboOptionsCache {
     this.entries.set(key, {deps: [...deps], options});
     return options;
   }
+
+  /**
+   * Danh mục {code, name} kèm một mục đầu "chưa chọn" mang nhãn `label`.
+   * Dựng lại khi chính mảng danh mục hoặc nhãn đổi — đúng cặp deps mà các
+   * getter tỉnh / phường / danh mục vẫn tự viết tay.
+   */
+  lookup(key: string, items: readonly {code: unknown; name: string}[], label: string,
+         value: unknown = null): ComboOption[] {
+    return this.get(key, [items, label], () => lookupOptions(items, {value, label}));
+  }
 }
 
 /** Danh mục {code, name} → các mục chọn, có (hoặc không) một mục đầu cho "chưa chọn". */
-export function lookupOptions(items: readonly {code: any; name: string}[],
+export function lookupOptions(items: readonly {code: unknown; name: string}[],
                               first?: ComboOption): ComboOption[] {
   const rows = (items ?? []).map(item => ({value: item.code, label: item.name}));
   return first ? [first, ...rows] : rows;
+}
+
+/** Ô lọc theo tin đăng: mục "tất cả" đứng đầu, rồi từng tin theo tiêu đề (thiếu tiêu đề thì nhãn rỗng). */
+export function postFilterOptions(posts: readonly {id: number; title?: string}[], allLabel: string): ComboOption[] {
+  return [
+    {value: null, label: allLabel},
+    ...posts.map(post => ({value: post.id, label: post.title ?? ''}))
+  ];
 }

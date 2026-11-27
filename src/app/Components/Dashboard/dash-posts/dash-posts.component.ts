@@ -148,7 +148,7 @@ export class DashPostsComponent implements OnInit {
     return this.views[row.postId]?.item ?? row;
   }
 
-  pickRound(row: DashboardPostPerformance, value: string | number): void {
+  pickRound(row: DashboardPostPerformance, value: unknown): void {
     const round = Number(value);
     if (!Number.isInteger(round) || round < 1 || round === row.round?.number) {
       delete this.views[row.postId];
@@ -163,7 +163,7 @@ export class DashPostsComponent implements OnInit {
           return;
         }
         view.loading = false;
-        const item = (response?.data?.items ?? [])[0] as DashboardPostPerformance | undefined;
+        const item = ((response?.data as {items?: unknown[]} | null)?.items ?? [])[0] as DashboardPostPerformance | undefined;
         view.item = response?.success && item ? item : null;
         view.errorKey = view.item ? '' : 'dash.err.failed';
       },

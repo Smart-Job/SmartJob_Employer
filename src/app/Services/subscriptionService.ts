@@ -7,24 +7,14 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {DayRange, createdRange} from '../Components/Share/date-range-filter/date-range';
 import {CreateOrderRequest} from '../Models/payment';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class SubscriptionService {
   constructor(private http: HttpClient) {
-  }
-
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
-  private get token(): string {
-    this.idToken = this.tokenService.getToken();
-    return this.idToken;
   }
 
   /**
@@ -33,14 +23,12 @@ export class SubscriptionService {
    * Luôn có bản trả về: chưa mua gì thì là gói Miễn phí, không phải 404.
    */
   getOverview(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/subscription';
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.token)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/subscription', {headers: authHeaders()});
   }
 
   /** Bảng gói. Trả về mảng `SubscriptionPlan`, đã đánh dấu gói đang dùng. */
   getPlans(): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/subscription/plans';
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.token)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/subscription/plans', {headers: authHeaders()});
   }
 
   /**
@@ -50,10 +38,9 @@ export class SubscriptionService {
    * trừ giá trị còn lại của gói cũ khi nâng cấp.
    */
   getQuote(planCode: string, months: number): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/subscription/quote';
     const params = new HttpParams().set('planCode', planCode).set('months', months);
-    return this.http.get<ResponseBackend>(this.apiUrl,
-      {headers: buildHeaders(this.token), params: params});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/subscription/quote',
+      {headers: authHeaders(), params: params});
   }
 
   /**
@@ -64,8 +51,6 @@ export class SubscriptionService {
    * đồng ý lần nữa, tuyệt đối không tự gửi lại với số vừa nhận.
    */
   createOrder(request: CreateOrderRequest): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/subscription/orders';
-
     const body: Record<string, unknown> = {
       planCode: request.planCode,
       months: request.months,
@@ -83,7 +68,7 @@ export class SubscriptionService {
       body['returnContext'] = request.returnContext;
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.token)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/subscription/orders', body, {headers: authHeaders()});
   }
 
   /**
@@ -99,7 +84,7 @@ export class SubscriptionService {
     // cách và backend không đọc được mốc giờ. Đầu trống thì không có tham số.
     const query = Object.entries(createdRange(range))
       .map(([key, value]) => key + '=' + encodeURIComponent(value as string));
-    this.apiUrl = API_URL + 'employer/subscription/history' + (query.length ? '?' + query.join('&') : '');
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.token)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/subscription/history' + (query.length ? '?' + query.join('&') : ''),
+      {headers: authHeaders()});
   }
 }

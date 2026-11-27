@@ -7,29 +7,17 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 
-import {API_URL} from '../app.config';
+import {API_URL} from '../app.constants';
 import {PaymentOrderFilter} from '../Models/payment';
 import {ResponseBackend} from '../Models/response';
-import {buildHeaders} from './apiHeader';
-import {TokenService} from './tokenService';
+import {authHeaders} from './apiHeader';
 
 export class PaymentService {
   constructor(private http: HttpClient) {
   }
 
-  apiUrl: string | undefined;
-  idToken: string | undefined;
-  tokenService: TokenService = new TokenService();
-
-  private get token(): string {
-    this.idToken = this.tokenService.getToken();
-    return this.idToken;
-  }
-
   /** Danh sách đơn của công ty mình, mới nhất trước. Trả `PaymentPage`. */
   searchOrders(filter: PaymentOrderFilter): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/payments/orders/search';
-
     const body: Record<string, unknown> = {page: filter.page, size: filter.size};
     if (filter.status) {
       body['status'] = filter.status;
@@ -47,7 +35,7 @@ export class PaymentService {
       body['to'] = filter.to;
     }
 
-    return this.http.post<ResponseBackend>(this.apiUrl, body, {headers: buildHeaders(this.token)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/payments/orders/search', body, {headers: authHeaders()});
   }
 
   /**
@@ -57,8 +45,7 @@ export class PaymentService {
    * được đơn người khác bằng cách đoán mã.
    */
   getOrder(code: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/payments/orders/' + encodeURIComponent(code);
-    return this.http.get<ResponseBackend>(this.apiUrl, {headers: buildHeaders(this.token)});
+    return this.http.get<ResponseBackend>(API_URL + 'employer/payments/orders/' + encodeURIComponent(code), {headers: authHeaders()});
   }
 
   /**
@@ -69,8 +56,7 @@ export class PaymentService {
    * và gói vẫn được kích hoạt — nên đừng hứa với người dùng là "đã huỷ".
    */
   cancelOrder(code: string): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/payments/orders/' + encodeURIComponent(code) + '/cancel';
-    return this.http.post<ResponseBackend>(this.apiUrl, {}, {headers: buildHeaders(this.token)});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/payments/orders/' + encodeURIComponent(code) + '/cancel', {}, {headers: authHeaders()});
   }
 
   /**
@@ -81,9 +67,8 @@ export class PaymentService {
    * Đơn cũng phải được tạo với gateway MOCK thì mới dùng được.
    */
   completeMock(code: string, success: boolean): Observable<ResponseBackend> {
-    this.apiUrl = API_URL + 'employer/payments/mock/' + encodeURIComponent(code) + '/complete';
     const params = new HttpParams().set('success', success);
-    return this.http.post<ResponseBackend>(this.apiUrl, {},
-      {headers: buildHeaders(this.token), params: params});
+    return this.http.post<ResponseBackend>(API_URL + 'employer/payments/mock/' + encodeURIComponent(code) + '/complete', {},
+      {headers: authHeaders(), params: params});
   }
 }
