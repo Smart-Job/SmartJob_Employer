@@ -184,3 +184,28 @@ li.db-row {
 .tab-panels {
   min-height: 100vh;
 }
+
+// Tab mới hiện dần thay vì bật tức thì. Panel ẩn bằng [hidden] (display: none)
+// nên animation tự chạy lại mỗi lần panel được hiện ra, không cần code TS.
+// Chỉ mờ dần và nhích 6px: đủ để mắt theo kịp, không đủ để thấy chậm.
+.tab-panels > [role="tabpanel"] {
+  animation: tab-in .24s cubic-bezier(.2, .7, .3, 1);
+}
+
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panels > [role="tabpanel"] {
+    animation: none;
+  }
+}

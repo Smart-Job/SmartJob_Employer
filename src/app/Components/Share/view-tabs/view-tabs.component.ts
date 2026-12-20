@@ -57,7 +57,10 @@ export class ViewTabsComponent {
   private keepInView(): void {
     const host = this.host.nativeElement;
     if (host.getBoundingClientRect().top < 0) {
-      host.scrollIntoView({block: 'start'});
+      // Cuộn mượt cho khớp với hiệu ứng hiện dần của panel; ai bật giảm
+      // chuyển động thì nhảy thẳng.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      host.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
     }
   }
 
