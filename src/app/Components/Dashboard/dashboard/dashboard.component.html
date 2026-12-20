@@ -37,6 +37,9 @@
           <app-view-tabs idPrefix="db" [tabs]="tabs" [active]="tab" (activeChange)="setTab($event)"
                          [label]="'dash.tabs.label' | translate"></app-view-tabs>
 
+          <!-- Khung panel cao tối thiểu một màn hình: tab ngắn không làm trang co
+               lại, nên vị trí cuộn và thanh cuộn đứng yên khi chuyển tab. -->
+          <div class="tab-panels">
           <div role="tabpanel" id="db-panel-tasks" aria-labelledby="db-tab-tasks" [hidden]="tab !== 'tasks'">
             <app-dash-tasks></app-dash-tasks>
           </div>
@@ -56,6 +59,7 @@
 
           <div role="tabpanel" id="db-panel-plan" aria-labelledby="db-tab-plan" [hidden]="tab !== 'plan'">
             <app-dash-plan></app-dash-plan>
+          </div>
           </div>
         </ng-container>
 

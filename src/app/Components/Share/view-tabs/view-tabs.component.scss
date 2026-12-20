@@ -1,5 +1,18 @@
 @use '../../../../styles/tokens' as *;
 
+// scroll-margin-top: chừa khoảng trên khi keepInView() kéo thanh tab lên đầu.
+:host {
+  display: block;
+  scroll-margin-top: 12px;
+}
+
+// Màn hẹp: menu thành thanh ngang dính trên đầu, phải chừa thêm chiều cao của nó.
+@media (max-width: $sidebar-breakpoint) {
+  :host {
+    scroll-margin-top: 76px;
+  }
+}
+
 // Gạch chân thay cho nút bo tròn: tab là chỗ chuyển phần, không phải lệnh.
 .vt {
   display: flex;

@@ -175,3 +175,12 @@ li.db-row {
     transition: none;
   }
 }
+
+/* ---------- Khung panel của thanh tab ---------- */
+
+// Cao tối thiểu bằng khung nhìn: trang luôn đủ dài để giữ nguyên vị trí cuộn
+// và luôn có thanh cuộn, nên chuyển sang tab ngắn không làm trang nhảy dọc,
+// cũng không làm cả trang xô ngang vì thanh cuộn lúc có lúc không.
+.tab-panels {
+  min-height: 100vh;
+}

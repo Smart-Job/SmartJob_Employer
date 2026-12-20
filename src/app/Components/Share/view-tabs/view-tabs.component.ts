@@ -41,8 +41,23 @@ export class ViewTabsComponent {
   }
 
   select(key: string): void {
-    if (key !== this.active) {
-      this.activeChange.emit(key);
+    if (key === this.active) {
+      return;
+    }
+    this.keepInView();
+    this.activeChange.emit(key);
+  }
+
+  /**
+   * Đang cuộn quá thanh tab thì kéo thanh tab về đầu khung nhìn TRƯỚC khi đổi
+   * nội dung. Không làm thế thì tab mới ngắn hơn khiến trình duyệt tự kẹp vị
+   * trí cuộn, trang nhảy tới một chỗ ngẫu nhiên — chính là cái "giật" khi
+   * chuyển tab. Thanh tab còn trong khung nhìn thì giữ nguyên, không cuộn.
+   */
+  private keepInView(): void {
+    const host = this.host.nativeElement;
+    if (host.getBoundingClientRect().top < 0) {
+      host.scrollIntoView({block: 'start'});
     }
   }
 
