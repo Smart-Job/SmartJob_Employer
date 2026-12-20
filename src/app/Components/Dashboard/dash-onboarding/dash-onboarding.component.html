@@ -6,7 +6,7 @@
   </header>
 
   <ol class="ob-steps">
-    <li class="ob-step" *ngFor="let step of steps; let i = index" [class.is-done]="step.done">
+    <li class="ob-step" *ngFor="let step of steps; let i = index; trackBy: byKey" [class.is-done]="step.done">
       <span class="ob-mark" aria-hidden="true">{{ step.done ? '✓' : i + 1 }}</span>
       <span class="ob-text">
         <b>

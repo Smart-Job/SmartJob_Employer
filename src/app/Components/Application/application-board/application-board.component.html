@@ -19,7 +19,7 @@
 </ng-template>
 
 <div class="bd" [attr.aria-label]="'appBoard.label' | translate" role="region">
-  <section class="bd-col" *ngFor="let column of mainColumns">
+  <section class="bd-col" *ngFor="let column of mainColumns; trackBy: byStatus">
     <h2 class="bd-head">
       <span class="tab-dot" [ngClass]="'app-status--' + column.status" aria-hidden="true"></span>
       <span>{{ 'appList.status.' + column.status | translate }}</span>
@@ -37,7 +37,7 @@
 <!-- Từ chối và tự rút gập lại ở cuối: đơn đã dừng, không còn việc gì chờ làm,
      mở ra thì vẫn xem lại được. -->
 <div class="bd-stops" *ngIf="stopColumns.length">
-  <details class="bd-stop" *ngFor="let column of stopColumns">
+  <details class="bd-stop" *ngFor="let column of stopColumns; trackBy: byStatus">
     <summary class="bd-head">
       <span class="tab-dot" [ngClass]="'app-status--' + column.status" aria-hidden="true"></span>
       <span>{{ 'appList.status.' + column.status | translate }}</span>

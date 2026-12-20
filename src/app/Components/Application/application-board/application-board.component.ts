@@ -62,6 +62,15 @@ export class ApplicationBoardComponent {
     return !this.picked.length || this.picked.includes(status);
   }
 
+  /**
+   * Giữ nguyên cột theo trạng thái. mainColumns/stopColumns là getter, mỗi vòng
+   * soát thay đổi trả mảng mới; không có trackBy thì cả cột (và mọi thẻ trong
+   * nó) bị xoá vẽ lại — rê chuột là bấm thẻ hụt, và cột <details> đang mở tự gập.
+   */
+  byStatus(_: number, column: BoardColumn): string {
+    return column.status;
+  }
+
   get mainColumns(): BoardColumn[] {
     return boardColumns(this.items, STATUS_TRACK.filter(status => this.wanted(status)));
   }

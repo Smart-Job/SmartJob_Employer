@@ -11,7 +11,7 @@
 
 import {CommonModule} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnChanges, OnInit} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {TranslateModule} from '@ngx-translate/core';
 
@@ -83,7 +83,7 @@ export function onboardingSteps(overview: EmployerOverview,
   templateUrl: './dash-onboarding.component.html',
   styleUrl: './dash-onboarding.component.scss'
 })
-export class DashOnboardingComponent implements OnInit {
+export class DashOnboardingComponent implements OnInit, OnChanges {
 
   @Input() overview: EmployerOverview | null = null;
 
@@ -99,19 +99,37 @@ export class DashOnboardingComponent implements OnInit {
     this.subscriptionService.getOverview().subscribe({
       next: (response: ResponseBackend) => {
         this.subscription = response.success && response.data ? response.data as SubscriptionOverview : null;
+        this.rebuild();
       },
       error: () => {
         // Im lặng: thiếu bước gói thì danh sách vẫn đúng với hai bước còn lại.
         this.subscription = null;
+        this.rebuild();
       }
     });
   }
 
-  get steps(): OnboardingStep[] {
-    return this.overview ? onboardingSteps(this.overview, this.subscription) : [];
+  /**
+   * Danh sách bước, dựng lại CHỈ khi overview hoặc gói đổi.
+   *
+   * Trước đây là getter: mỗi vòng soát thay đổi (rê chuột là có) trả một mảng
+   * mới, *ngFor xoá và vẽ lại cả danh sách, link bị thay giữa lúc nhấn và lúc
+   * thả chuột nên trình duyệt bỏ cú click — bấm "Đăng tin"... không đi đâu cả.
+   */
+  steps: OnboardingStep[] = [];
+  doneCount: number = 0;
+
+  ngOnChanges(): void {
+    this.rebuild();
   }
 
-  get doneCount(): number {
-    return this.steps.filter(step => step.done).length;
+  private rebuild(): void {
+    this.steps = this.overview ? onboardingSteps(this.overview, this.subscription) : [];
+    this.doneCount = this.steps.filter(step => step.done).length;
+  }
+
+  /** Giữ nguyên thẻ của từng bước theo key, kể cả khi danh sách được dựng lại. */
+  byKey(_: number, step: OnboardingStep): string {
+    return step.key;
   }
 }
